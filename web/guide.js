@@ -1,0 +1,148 @@
+// JunyoungJung · 2026-12-14
+import {course} from './course.js'
+import {icon} from './icons.js'
+
+const number = n => String(n + 1).padStart(2, '0')
+const passed = (record,i) => record[i]?.answer === course[i].quiz[1]
+const count = record => course.filter((_,i)=>passed(record,i)).length
+export function resume(record) {
+ const i = record.last ?? 0
+ if (!passed(record,i)) return i
+ const next = course.findIndex((_,n)=>n>i&&!passed(record,n))
+ return next<0 ? Math.max(0,course.findIndex((_,n)=>!passed(record,n))) : next
+}
+
+export function continueLink(record) {
+ const i=resume(record), done=count(record)
+ return `<a class="guide-resume" href="#learn/${i}">${icon('cap',23)}<span><b>${done===course.length?'전체 복습':record.last==null?'첫 수업 시작하기':'이어서 학습하기'}</b>　${number(i)}. ${course[i].name}</span><small>${done} / ${course.length} 수업 완료</small>${icon('arrow')}</a>`
+}
+
+function outline(record, index) {
+ return `<nav class="syllabus" aria-label="수업 목차">
+ <div class="row spread"><strong>수업 목차</strong><span class="purple">${count(record)} / ${course.length} 완료</span></div>
+ <progress aria-label="완료한 수업" value="${count(record)}" max="${course.length}"></progress>
+ ${course.map((c,i)=>`<a href="#learn/${i}" ${i===index?'aria-current="step"':''}>
+ <span class="${passed(record,i)?'done':''}">${passed(record,i)?icon('check',14)+'<span class="sr-only">완료</span>':number(i)}</span>${c.name}<small>V${c.v}</small></a>`).join('')}
+ </nav>`
+}
+
+function tiles(values) {
+ return `<div class="guide-tiles">${values.map(value=>`<span>${value}</span>`).join('')}</div>`
+}
+
+function diagram(index,step,example) {
+ if(index===0 && step<2) {
+  const ids=['17','92','301','8','46']
+  return `<div class="piece-table">${['2','x','+3','=','11'].map((s,i)=>`<div><b>${s}</b>${step?`<small>↓</small><code>${ids[i]}</code>`:''}</div>`).join('')}</div>`
+ }
+ if(index===1&&step===1) return '<div class="mix"><span>x 위치 20%</span><span>5 위치 80%</span></div>'
+ return example.includes(' → ')?`<div class="chain">${example.split(' → ').map(v=>`<b>${v}</b>`).join(icon('arrow',17))}</div>`:`<strong>${example}</strong>`
+}
+
+export function showCourse({main,index,record,save,concepts,glossary,projectCode}) {
+ if(!course[index]) index=resume(record)
+ const c=course[index]
+ const local=record[index]??={step:0,variant:0}
+ record.last=index
+ save()
+ const [question,correct,...answers]=c.quiz
+ const next=index+1
+ const words=c.ids.map(id=>`<button type="button" class="term-tip" data-word="${id}">${concepts[id].title} ${icon('plus',13)}</button>`).join('')
+ const stepButtons=c.steps.map(([name],n)=>`<button data-step="${n}"><span>${n+1}</span>${name}</button>`).join('')
+ main.innerHTML=`<div class="guide">
+ <article>
+  <div class="row spread"><div class="eyebrow"><i></i>AI 튜터 만들기　/　${number(index)}　·　${c.name}</div>
+   <button class="textlink compact-outline">${icon('menu',16)} 목차</button></div>
+  <h1>${c.title}</h1><p class="lead">${c.goal}</p>
+  <div class="student"><span>학생</span><div><strong>${c.scene}</strong><p>${c.context}</p></div></div>
+  <div class="word-list"><b>${icon('book',16)} 용어 보기</b>${words}</div>
+  <section class="walk"><div class="walk-tabs" role="group" aria-label="원리 설명">${stepButtons}</div>
+   <div aria-live="polite" id="walk-body"></div>
+   <div class="row spread"><small id="step-count"></small><button class="textlink" id="step-next"></button></div>
+  </section>
+  <section class="try" id="try"><div class="guide-label">${icon('lab')} 비교 실험 <small>예시 데이터 · 외부 전송 없음</small></div>
+   <h2>${c.try}</h2>
+   <div class="row wrap variants">${c.variants.map(([label],n)=>`<button class="btn" data-variant="${n}">${label}</button>`).join('')}</div>
+   <div id="custom-trial"></div>
+   <div id="compare" aria-live="polite"></div>
+  </section>
+  <section class="test"><div class="guide-label">${icon('help')} 이해 확인</div>
+   <h2>${question}</h2>
+   ${answers.slice(0,2).map((label,n)=>`<button data-answer="${n}"><span>${n?'B':'A'}</span>${label}</button>`).join('')}
+   <div id="feedback" role="status"></div>
+  </section>
+  <details class="extend"><summary>더 실습하기 · V${c.v} 프로젝트와 연결</summary>
+   <div class="row wrap top"><a href="#project/${c.v}" class="btn">V${c.v} 프로젝트 ${icon('arrow',15)}</a>
+   ${c.sim!=null?`<a href="#sim/${c.sim}" class="btn">${icon('lab',15)} 시뮬레이터</a>`:''}
+   ${index===3?'<button class="btn" data-action="example:0">Playground에서 A와 B 비교</button>':''}</div>
+   ${index>=3?projectCode(c.v):c.ids.map(i=>`<a class="source" href="#read/${i}">${concepts[i].name} 자세히 읽기 ${icon('arrow',15)}</a>`).join('')}
+  </details>
+  <footer class="guide-footer">${index?`<a href="#learn/${index-1}" class="textlink">${icon('back',16)} 이전 수업</a>`:'<span></span>'}
+   <a class="primary" id="guide-next"></a></footer>
+ </article>
+ <div class="guide-index"></div></div>`
+ const find=s=>main.querySelector(s)
+ const controls=(attr,value)=>main.querySelectorAll('[data-'+attr+']').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset[attr])===value))
+ function walk(){
+  const [,example,explanation]=c.steps[local.step]
+  controls('step',local.step)
+  find('#walk-body').innerHTML=`<div class="lesson-art">${diagram(index,local.step,example)}</div><p>${explanation}</p>`
+  find('#step-count').textContent=`원리 ${local.step+1} / ${c.steps.length}`
+  find('#step-next').innerHTML=(c.steps[local.step+1]?.[0]??'비교 실험으로')+icon('arrow',16)
+ }
+ const sliders=c.ranges||[]
+ find('#custom-trial').innerHTML=sliders.map(([name,min,max,step])=>
+  `<label>${name}<output></output><input type="range" aria-label="${name}" min="${min}" max="${max}" step="${step}"></label>`
+ ).join('')
+ const inputs=[...main.querySelectorAll('#custom-trial input')]
+ inputs.forEach(el=>el.oninput=()=>{
+  local.values=inputs.map(input=>Number(input.value))
+  compare()
+ })
+ inputs.forEach(el=>el.onchange=save)
+ function compare(){
+  const variant=c.variants[local.variant]
+  const nums=sliders.length?(local.values??variant.slice(1)).map(Number):[]
+  const selected=sliders.length?c.variants.findIndex(row=>nums.every((n,i)=>n===row[i+1])):local.variant
+  controls('variant',selected)
+  inputs.forEach((input,i)=>{
+   input.value=nums[i]
+   input.previousElementSibling.textContent=nums[i]+sliders[i][4]
+  })
+  const [values,result,reason]=c.calculate?c.calculate(...nums):variant.slice(1)
+  find('#compare').innerHTML=tiles(values)+`<strong>${result}</strong><p>${reason}</p>`
+ }
+ function assess(){
+  const answer=local.answer, ok=answer===correct
+  controls('answer',answer)
+  find('#feedback').innerHTML=answer==null?'<small>답을 고르면 해설을 볼 수 있습니다.</small>':`<p class="${ok?'right':'again'}"><b>${ok?'정답입니다. 수업을 완료했습니다.':'다시 생각해 보세요.'}</b> ${answers[2+answer]}</p>`
+  find('.guide-index').innerHTML=outline(record,index)
+  const target=find('#guide-next')
+  const pending=course.findIndex((_,i)=>!passed(record,i))
+  const destination=course[next]?next:pending
+  target.href=destination<0?'#mine':'#learn/'+destination
+  target.innerHTML=(destination<0?'학습 현황 보기':(destination===next?'다음 수업':'미완료 수업')+' · '+course[destination].name)+icon('arrow',16)
+  if(destination===index){target.href='#learn/'+index;target.textContent='이해 확인으로 돌아가기'}
+ }
+ function change(key,value){
+  if(key==='variant') delete local.values
+  local[key]=value
+  save()
+  if(key==='step') walk()
+  else if(key==='variant') compare()
+  else assess()
+ }
+ find('.compact-outline').onclick=()=>glossary(null,outline(record,index))
+ main.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>glossary(+b.dataset.word))
+ for(const key of ['step','variant','answer']){
+  main.querySelectorAll('[data-'+key+']').forEach(b=>b.onclick=()=>change(key,+b.dataset[key]))
+ }
+ find('#step-next').onclick=()=>{
+  if(local.step+1<c.steps.length) change('step',local.step+1)
+  else {find('[data-variant]').focus({preventScroll:true});find('#try').scrollIntoView({block:'start'})}
+ }
+ find('#guide-next').onclick=e=>{
+  if(e.currentTarget.hash==='#learn/'+index){e.preventDefault();e.stopPropagation();find('[data-answer]').focus()}
+ }
+ walk();compare();assess()
+}

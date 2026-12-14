@@ -1,0 +1,17 @@
+# JunyoungJung · 2026-12-14
+.DS_Store
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.tutor-atlas/
+.playwright-cli/
+*.log
+
+# 로컬 디자인 비교 화면
+/web/blue.html
+/web/blue.css
+/web/blue.js
+/web/blue-*.svg
