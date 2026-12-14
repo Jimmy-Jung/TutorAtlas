@@ -51,8 +51,12 @@ const groupIcon=i=>`<span class="tile" style="--tone:${M[i][3]}">${I(M[i][2],22)
 const pill=c=>link('read/'+c.id,c.name,'chip')
 const glossary=i=>link('concept/'+i,'개념 사전 '+I('arrow',15),'btn')
 const related=i=>R.filter(r=>r[0]===Math.min(i,9)).map(([,t,u])=>`<a class="source" href="${u}" target="_blank" rel="noopener noreferrer">${t} ${I('external',14)}</a>`).join('')
+// FastAPI 서버가 허용하는 주소에서만 CLI 상태를 조회하고 질문을 전송한다.
+const localCLI=location.origin==='http://127.0.0.1:8765'
+const localGuide='<a class="textlink" href="https://github.com/Jimmy-Jung/TutorAtlas#playground" target="_blank" rel="noopener noreferrer">로컬 실습 방법 ↗</a>'
 const status=k=>`<span class="dot ${auth[k]===true?'green':auth[k]===false?'off':''}"></span> ${k==='codex'?'Codex':'Claude'}`
 async function connect(){
+ if(!localCLI)return
  try{let r=await (await fetch('/api/status')).json();auth=r.connected;session=r.session}catch{auth={codex:false,claude:false}}
  showStatus()
 }
@@ -540,15 +544,23 @@ function practiceLabel(result){
  return result.version===0&&i!==-1?[' · A 풀이 설명',' · B 첫 연산 질문'][i]:''
 }
 function playground(){
+ const controls=localCLI?`<div class="row wrap">${providers.map(k=>`<label class="btn"><input type="checkbox" value="${k}" name="provider" ${draft.selected.includes(k)?'checked':''}><span id="st${k}">${status(k)}</span></label>`).join('')}
+ <button class="textlink" data-action="connections">연결 확인</button></div>`:tag('온라인 · 프롬프트 연습')
+ const hint=localCLI?'같은 모델로 A를 실행해 결과를 저장한 뒤 B를 선택하세요. 지시문만 바뀝니다.':'A와 B를 번갈아 눌러 같은 질문에 어떤 지시문을 쓰는지 비교하세요.'
  main.innerHTML=section('Playground')+
- `<section class="panel roomy"><div class="row spread wrap"><div class="row wrap">${providers.map(k=>`<label class="btn"><input type="checkbox" value="${k}" name="provider" ${draft.selected.includes(k)?'checked':''}><span id="st${k}">${status(k)}</span></label>`).join('')}
- <button class="textlink" data-action="connections">연결 확인</button></div>
+ `<section class="panel roomy"><div class="row spread wrap">${controls}
  <select id="example" aria-label="실습 예제"><option value="">실습 예제 선택</option>${V.map((x,i)=>`<option value="${i}">V${i} · ${x[0]}</option>`).join('')}</select></div>
- ${draft.version===0?`<div class="v0-choices"><button class="btn" data-prompt="0">A · 풀이 설명</button><button class="btn" data-prompt="1">B · 첫 연산만 질문</button></div><small>같은 모델로 A를 실행해 결과를 저장한 뒤 B를 선택하세요. 지시문만 바뀝니다.</small>`:''}
+ ${draft.version===0?`<div class="v0-choices"><button class="btn" data-prompt="0">A · 풀이 설명</button><button class="btn" data-prompt="1">B · 첫 연산만 질문</button></div><small>${hint}</small>`:''}
  <label>지시문<textarea id="instructions" maxlength="3000">${esc(draft.instructions)}</textarea></label>
  <label>질문 · 참고 문맥<textarea id="question" maxlength="6500">${esc(draft.question)}</textarea></label>
- <div class="row spread wrap"><small>선택한 외부 서비스로 두 입력란이 전송되며 구독 한도가 사용됩니다.<br>실제 학생 정보, 비밀 키, 권한 없는 교재는 입력하지 마세요.</small><div id="runner"></div></div></section>
- <div id="answers"></div><details><summary>인증과 측정 방식</summary><p>입력은 CLI에 하나의 프롬프트로 전달합니다. Codex는 완료된 메시지를, Claude는 사용 가능한 텍스트 조각을 보여 줍니다. 시간에는 CLI 시작과 인증 확인이 포함됩니다. 표시한 토큰 수는 CLI가 보고한 출력 값입니다. 구독 요금과 실시간 토큰 속도는 추산하지 않습니다. 중단해도 제공자 측에서 이미 처리한 사용량은 남을 수 있습니다.</p></details>`
+ ${localCLI?`<div class="row spread wrap"><small>선택한 외부 서비스로 두 입력란이 전송되며 구독 한도가 사용됩니다.<br>실제 학생 정보, 비밀 키, 권한 없는 교재는 입력하지 마세요.</small><div id="runner"></div></div></section>
+ <div id="answers"></div><details><summary>인증과 측정 방식</summary><p>입력은 CLI에 하나의 프롬프트로 전달합니다. Codex는 완료된 메시지를, Claude는 사용 가능한 텍스트 조각을 보여 줍니다. 시간에는 CLI 시작과 인증 확인이 포함됩니다. 표시한 토큰 수는 CLI가 보고한 출력 값입니다. 구독 요금과 실시간 토큰 속도는 추산하지 않습니다. 중단해도 제공자 측에서 이미 처리한 사용량은 남을 수 있습니다.</p></details>`:
+ `<div class="row spread wrap">
+   <small>입력 내용은 외부로 전송되지 않습니다.</small>
+   ${btn('copy-prompt',I('copy',16)+'프롬프트 복사','primary')}
+  </div></section>
+  <p>실제 AI 응답 비교와 실험 저장은 로컬 앱에서 이용하세요. ${localGuide}</p>
+  ${link('sim/3','시뮬레이터에서 검산 과정 살펴보기','btn')}`}`
  $('#example').value=draft.version??''
  $('#example').onchange=e=>{if(e.target.value!=='')example(+e.target.value)}
  const highlight=()=>$$('[data-prompt]').forEach(b=>b.setAttribute('aria-pressed',draft.instructions===prompts[b.dataset.prompt]))
@@ -592,14 +604,14 @@ function comparePrompts(current){
  }).join('')
 }
 function showResults(){
- if(page!=='lab')return
+ if(!localCLI||page!=='lab')return
  $('#runner').innerHTML=busy?btn('cancel','실행 중단','btn'):btn('run',I('play',15)+(draft.selected.length===2?'두 모델 실행':'실행하기'),'primary')
  $$('#main textarea,#main select,#main [name=provider],#main [data-prompt]').forEach(e=>e.disabled=busy)
  $('#answers').innerHTML=run?`<div class="row spread top"><h2>실행 결과${practiceLabel(run)}</h2>${!busy&&run.selected.some(k=>run.answers[k].done)?btn('keep',I('save',16)+'실험 저장','btn'):''}</div><details><summary>실행에 사용한 입력</summary><p class="answer">${esc(run.instructions+'\n'+run.question)}</p></details>${results(run)}${comparePrompts(run)}`:''
  $$('[data-grade]').forEach(e=>e.onchange=()=>{let [k,i]=e.dataset.grade.split(':');run.answers[k].grade[i]=e.checked})
 }
 async function execute(){
- if(busy)return
+ if(!localCLI||busy)return
  if(!draft.question.trim()||!draft.selected.length)return toast('모델을 선택하고 질문을 입력하세요.')
  if(!session||draft.selected.some(k=>!auth[k])){await connect();if(draft.selected.some(k=>!auth[k]))return connections()}
  busy=true;abort=new AbortController()
@@ -632,6 +644,13 @@ async function execute(){
  busy=false;showResults()
 }
 function historyPage(){
+ if(!localCLI){
+  main.innerHTML=section('실험 기록')+`<section class="panel roomy">
+   <h2>실험 기록은 로컬 앱에서 확인할 수 있습니다.</h2>
+   <p>모델 응답과 평가 결과는 실험을 저장한 브라우저의 로컬 앱에만 남습니다. ${localGuide}</p>
+   ${link('mine','나의 학습 보기','btn')}</section>`
+  return
+ }
  main.innerHTML=section('실험 기록','직접 저장한 질문과 응답, 평가 결과입니다. 이 브라우저에서만 확인할 수 있습니다.')+
  (state.runs.length?state.runs.map((r,j)=>`<details class="panel"><summary>${esc(r.date)}${practiceLabel(r)} · ${esc(r.question.slice(0,46))}</summary><p class="answer">${esc(r.instructions+'\n\n'+r.question)}</p>${results(r)}<div class="row top">${btn('restore:'+j,'다시 열기','primary') }${btn('delete:'+j,'기록 삭제','btn')}</div></details>`).join(''):`<div class="panel empty">${I('history',32)}<h3>저장한 실험이 없습니다.</h3>${link('lab','첫 실험 시작하기','primary')}</div>`)
  $$('#main input').forEach(e=>e.disabled=true)
@@ -696,7 +715,7 @@ document.addEventListener('click',async e=>{
  case 'search':search();break
  case 'connections':connections();break
  case 'refresh':b.textContent='확인 중…';await connect();if(D.open)connections();break
- case 'help':modal(`<h2>Tutor Atlas 사용법</h2><p>교재 읽기에서는 196개 절을 순서대로 읽습니다. 목차에서 원하는 절을 고르거나 마지막으로 읽던 곳에서 계속하세요. 입문 수업은 12개 사례로 전체 흐름을 먼저 익힙니다. 원리와 실험 조건을 바꿔 보고 확인 문제를 맞히면 해당 수업이 완료됩니다.</p>${continueLink(guideProgress)}<p>지식맵의 폴더 구조에서 개념 사전 전체를 펼치거나 검색할 수 있습니다. 계층도에서 요청 흐름을 재생하고 관심 영역을 누르세요. ⌘ K로 기술 용어와 증상을 찾을 수 있습니다.</p><div class="callout">P0 · 시작 전 필수<br>P1 · 구현하며 학습<br>P2 · 목적 파악<br>P3 · 필요할 때 심화</div><p>시뮬레이터는 예시 값으로 작동합니다. Playground의 실행 버튼을 누르면 선택한 CLI에 입력을 보냅니다. 진도와 메모, 저장한 실험은 이 브라우저의 로컬 저장소에 남습니다.</p><p>JunyoungJung · 2026-12-14</p>${link('project/0','V0부터 시작하기','primary')}`);break
+ case 'help':modal(`<h2>Tutor Atlas 사용법</h2><p>교재 읽기에서는 196개 절을 순서대로 읽습니다. 목차에서 원하는 절을 고르거나 마지막으로 읽던 곳에서 계속하세요. 입문 수업은 12개 사례로 전체 흐름을 먼저 익힙니다. 원리와 실험 조건을 바꿔 보고 확인 문제를 맞히면 해당 수업이 완료됩니다.</p>${continueLink(guideProgress)}<p>지식맵의 폴더 구조에서 개념 사전 전체를 펼치거나 검색할 수 있습니다. 계층도에서 요청 흐름을 재생하고 관심 영역을 누르세요. ⌘ K로 기술 용어와 증상을 찾을 수 있습니다.</p><div class="callout">P0 · 시작 전 필수<br>P1 · 구현하며 학습<br>P2 · 목적 파악<br>P3 · 필요할 때 심화</div><p>시뮬레이터는 예시 값으로 작동합니다. ${localCLI?'Playground의 실행 버튼을 누르면 선택한 CLI에 입력을 보냅니다.':'온라인 Playground에서는 프롬프트를 작성하고 복사할 수 있습니다. 모델 실행은 로컬 앱에서 지원합니다.'} 진도와 메모는 이 브라우저에 저장됩니다.</p><p>JunyoungJung · 2026-12-14</p>${link('project/0','V0부터 시작하기','primary')}`);break
  case 'safety':clearInterval(playTimer);playTimer=null;updateTrace();modal(`<h2>Security · 보안</h2><p>학생의 요청이 들어와 기록으로 남을 때까지 각 단계의 권한과 데이터 범위를 확인합니다.</p>${[19,120,121,139,192,193,194].map(id=>link('read/'+id,C[id].name+' · '+C[id].title+I('chev',14),'result')).join('')}`);break
  case 'module':clearInterval(playTimer);playTimer=null;updateTrace();openModule(i);break
  case 'folders':case 'graph':{
@@ -719,6 +738,12 @@ document.addEventListener('click',async e=>{
  case 'level':state.progress[C[arg]?.id??0]=v;persist();$$('[data-action^="level:"]').forEach(el=>el.classList.toggle('active',el===b));break
  case 'example':if(busy)return toast('실행이 끝난 뒤 예제를 바꿀 수 있습니다.');example(i);break
  case 'ask':if(busy)return toast('실행이 끝난 뒤 질문을 바꿀 수 있습니다.');draft.instructions='iOS 개발자에게 한국어로 설명하는 AI Engineering 학습 멘토입니다.';draft.question=`${C[i].name} 개념을 Swift 개발 경험에 연결해 설명하고 중학교 수학 AI 튜터에 적용할 작은 실험을 제안해 줘.\n\n학습 자료\n${C[i].def}\n${C[i].why}\n${C[i].how}\n${C[i].math}\n${C[i].ex}`;draft.version=null;run=null;location.hash='lab';break
+ case 'copy-prompt':
+  try{
+   await navigator.clipboard.writeText([draft.instructions,draft.question].filter(Boolean).join('\n\n'))
+   toast('프롬프트를 복사했습니다.')
+  }catch{toast('지시문과 질문을 직접 선택해 복사하세요.')}
+  break
  case 'run':execute();break
  case 'cancel':abort?.abort();break
  case 'snippet':try{await navigator.clipboard.writeText(examples[i][3]);toast('예시를 복사했습니다.')}catch{toast('코드를 선택해 복사해 주세요.')}break

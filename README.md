@@ -7,11 +7,15 @@
 
 모델이 수식을 토큰으로 나누는 과정부터 교재 검색, 검산 도구 호출, 힌트 생성과 평가까지 따라갑니다. **교재와 시뮬레이터는 AI 계정 없이** 사용할 수 있습니다. 실제 모델의 응답을 비교할 때만 Codex CLI나 Claude Code가 필요합니다.
 
-[실행 방법](#실행-방법) · [첫 실험](#첫-실험) · [사용 가이드](docs/guide.md) · [개념 사전](web/Handbook.md) · [상세 해설](web/DeepDive.md)
+**[📖 바로 학습하기](https://jimmy-jung.github.io/TutorAtlas/)** · [로컬 실행 방법](#실행-방법) · [첫 실험](#첫-실험) · [사용 가이드](docs/guide.md) · [개념 사전](web/Handbook.md) · [상세 해설](web/DeepDive.md)
 
 ![교재 1.1절에서 2x+3을 토큰으로 나누고 번호로 바꾸는 과정](docs/book.png)
 
 ## 실행 방법
+
+**[온라인에서 열기](https://jimmy-jung.github.io/TutorAtlas/)** · 설치 없이 교재, 입문 수업, 지식맵과 시뮬레이터를 이용하세요. 온라인 Playground에서는 예제 지시문을 비교하고 작성한 프롬프트를 복사할 수 있습니다. 진도와 메모는 현재 브라우저에 저장되며 로컬 앱과 동기화되지 않습니다.
+
+### 로컬에서 AI 응답까지 비교하기
 
 저장소를 복제하거나 ZIP으로 내려받아 압축을 푼 뒤, `server.py`가 있는 폴더에서 실행하세요. 아래 절차는 macOS에서 확인했습니다.
 
@@ -30,7 +34,7 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 ## 첫 실험
 
-서버를 실행한 뒤 [24.6절 에이전트 반복 실행](http://127.0.0.1:8765/#book/103)을 열고 그림에서 **실험하기**를 누르세요. 학생이 제출한 `x = 5`를 검산하면 `2 × 5 + 3 = 13`이므로 양변이 다릅니다.
+[24.6절 에이전트 반복 실행](https://jimmy-jung.github.io/TutorAtlas/#book/103)을 열고 그림에서 **실험하기**를 누르세요. 학생이 제출한 `x = 5`를 검산하면 `2 × 5 + 3 = 13`이므로 양변이 다릅니다.
 
 **모델 호출 한도**를 바꿔 가며 **다음 단계**를 누르면 같은 검산 결과가 어떻게 다른 응답으로 이어지는지 볼 수 있습니다.
 
@@ -45,16 +49,16 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 | 하고 싶은 일 | 시작할 곳 |
 | --- | --- |
-| 수식 하나가 토큰과 벡터로 바뀌는 과정을 직접 따라가기 | [입문 수업 12개](http://127.0.0.1:8765/#learn/0) |
-| 모델의 원리부터 서비스 운영까지 순서대로 읽기 | [교재 11부 42장 196절](http://127.0.0.1:8765/#book/2) |
-| 질문이 앱, 검색 도구, 모델을 오가는 순서 보기 | [지식맵](http://127.0.0.1:8765/#map) → **요청 흐름 보기** |
-| 지시문 작성부터 응답 평가까지 단계별로 설계하기 | [실전 프로젝트 V0~V7](http://127.0.0.1:8765/#project/0) |
+| 수식 하나가 토큰과 벡터로 바뀌는 과정을 직접 따라가기 | [입문 수업 12개](https://jimmy-jung.github.io/TutorAtlas/#learn/0) |
+| 모델의 원리부터 서비스 운영까지 순서대로 읽기 | [교재 11부 42장 196절](https://jimmy-jung.github.io/TutorAtlas/#book/2) |
+| 질문이 앱, 검색 도구, 모델을 오가는 순서 보기 | [지식맵](https://jimmy-jung.github.io/TutorAtlas/#map) → **요청 흐름 보기** |
+| 지시문 작성부터 응답 평가까지 단계별로 설계하기 | [실전 프로젝트 V0~V7](https://jimmy-jung.github.io/TutorAtlas/#project/0) |
 
 [사용 가이드](docs/guide.md)에서 목차 검색, 메모, 학습 기록과 개념별 실험 방법을 확인할 수 있습니다.
 
 ## Playground
 
-실제 응답을 비교하려면 [Codex CLI](https://github.com/openai/codex) 또는 [Claude Code](https://code.claude.com/docs/en/overview)를 설치하고 터미널에서 로그인하세요. 둘 중 하나만 있어도 됩니다.
+[로컬 앱](#실행-방법)에서 실제 응답을 비교하려면 [Codex CLI](https://github.com/openai/codex) 또는 [Claude Code](https://code.claude.com/docs/en/overview)를 설치하고 터미널에서 로그인하세요. 둘 중 하나만 있어도 됩니다.
 
 | 사용할 CLI | 로그인 명령 | 앱이 확인하는 계정 |
 | --- | --- | --- |
@@ -75,6 +79,8 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 - 진도, 메모, 북마크와 직접 저장한 실험은 브라우저의 `localStorage`에 남습니다. 계정 간 동기화나 별도 암호화는 제공하지 않습니다. 사이트 데이터를 지우면 기록도 사라집니다.
 
 ## 기여하기
+
+`main` 브랜치에 푸시하면 [GitHub Actions](.github/workflows/pages.yml)가 `web/`의 정적 파일을 GitHub Pages에 배포합니다. Python 서버와 CLI는 로컬에서만 실행됩니다.
 
 교재 오류를 제보할 때는 절 번호와 문제가 된 문장을, 동작 오류에는 실행 환경과 재현 순서를 함께 적어 주세요.
 
