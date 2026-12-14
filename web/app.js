@@ -1,17 +1,19 @@
 // JunyoungJung · 2026-12-14
 import {navigation,rememberTab} from './navigation.js'
 import {scrollReader} from './scroll-reader.js'
-import {makeBook,historyBook,bookLink,bookArticle,setupBook,closeShelf,rememberSection} from './book.js'
-import {course,prompts} from './course.js'
-import {showCourse,continueLink,resume} from './guide.js'
+import {makeBook,historyBook,bookLink,bookArticle,setupBook,closeShelf,rememberSection} from './book.js?v=2'
+import {lectureRun} from './loop-demo.js?v=2'
+import {course,prompts} from './course.js?v=2'
+import {showCourse,continueLink,resume} from './guide.js?v=2'
 import {studySession,captureReading,restoreReading,practiceOrder} from './study.js'
-import {illustration,bindIllustration,figureIndex} from './figures.js'
-import {modules as M,versions as V,steps,diagrams,issues} from './data.js'
-import {attachReading,checks,simulatorFor,sampleFor} from './reading.js'
-import {examples} from './examples.js'
+import {illustration,bindIllustration,figureIndex} from './figures.js?v=2'
+import {modules as M,versions as V,steps,diagrams,issues} from './data.js?v=2'
+import {attachReading,simulatorFor,sampleFor} from './reading.js?v=2'
+import {examples} from './examples.js?v=2'
 import {icon as I} from './icons.js'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
-const [md,refs,details]=await Promise.all(['Handbook.md','references.md','DeepDive.md'].map(s=>fetch(s).then(r=>r.text())))
+// 원고 형식이 달라진 개정판은 이전 정적 캐시와 구별한다.
+const [md,refs,details]=await Promise.all(['Handbook.md?v=2','references.md','DeepDive.md?v=2'].map(s=>fetch(s).then(r=>r.text())))
 let group=0
 const C=[]
 for(const l of md.split('\n')){
@@ -166,7 +168,7 @@ let activeSession, currentKey, referenceFrom
 function glossaryPreview(id,contents){
  if(id===null)return modal(contents)
  const c=C[id]
- modal(`<h2>${esc(c.title)}</h2><p class="purple">${esc(c.name)}</p><p>${esc(c.def)}</p><div class="callout">${esc(c.why)}</div><p>${esc(c.how)}</p><div class="row wrap">${btn('close','읽던 곳으로','primary')}${link('read/'+id,'개념 자세히 보기 '+I('arrow',15),'btn')}</div>`)
+ modal(`<h2>${esc(c.title)}</h2><p class="purple">${esc(c.name)}</p><p>${esc(c.def)}</p><div class="callout">${esc(c.why)}</div><div class="row wrap">${btn('close','읽던 곳으로','primary')}${link('read/'+id,'개념 자세히 보기 '+I('arrow',15),'btn')}</div>`)
 }
 function learn(){
  showCourse({main,index:arg,record:guideProgress,save:saveCourse,concepts:C,glossary:glossaryPreview,projectCode:lesson})
@@ -327,11 +329,11 @@ function draw(){
 }
 function updateTrace(){
  if(!$('#trace'))return
- const targets=['[data-lane="app"]','[data-lane="backend"]','[data-action="module:8"]','[href="#read/103"]','[data-lane="knowledge"]','[data-action="module:5"]','[data-lane="serve"]','[href="#read/104"]','[data-lane="llm"]','[data-action="module:9"]','[data-lane="app"]','[data-action="module:10"]']
+ const targets=['[data-lane="app"]','[data-lane="backend"]','[data-action="module:8"]','[href="#read/103"]','[data-lane="app"]','[data-action="module:5"]','[data-lane="serve"]','[data-lane="knowledge"]','[data-lane="llm"]','[data-action="module:9"]','[data-lane="app"]','[data-action="module:10"]']
  $$('.layer-board .current').forEach(el=>el.classList.remove('current'))
  const active=step>=0?$('.layer-board '+targets[step]):null
  active?.classList.add('current')
- const labels=['학생 입력','권한 검사','교수 정책','실행기','교재 검색','문맥 구성','모델 서빙','검산 도구','모델 재호출','평가','힌트 표시','관측']
+ const labels=['학생 입력','권한 검사','교수 정책','실행기','자막 조회','자막 전달','모델 재호출','교재 검색','설명 생성','평가','답변 표시','관측']
  const toggle=$('[data-action=trace]')
  toggle.setAttribute('aria-expanded',step>=0)
  toggle.setAttribute('aria-controls','trace')
@@ -384,12 +386,13 @@ function reader(sectionId=arg){
  }
  const unit=course.findIndex(unit=>unit.ids.includes(id))
  const iss=issues.findIndex(a=>a[3].split('|').some(v=>c.name.includes(v)))
- const sim=simulatorFor(id),sample=sampleFor(id),check=checks[id]
+ const sim=simulatorFor(id),sample=sampleFor(id),check=c.check
  const study=sample>=0?sample:m[4]
  const sourceLinks=c.sources.map(([name,url])=>`<a class="source" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${I('link',16)}${esc(name)}${I('external',15)}</a>`).join('')
  const snippets=sample>=0?`<details class="inline-sample"><summary>${I('terminal',16)} ${examples[sample][2]} · ${examples[sample][0]}</summary><p>${examples[sample][1]}</p><div class="snippet"><div class="row spread"><b>V${sample} 실습</b>${btn('snippet:'+sample,I('copy',15)+'복사')}</div><pre><code>${esc(examples[sample][3])}</code></pre></div><p>${examples[sample][4]}</p></details>`:''
  const paragraphs=text=>esc(text).split(/\n\n+/).map(t=>`<p>${t}</p>`).join('')
- const drill=check?`<details class="thought"><summary><span>${I('help',16)} 이해 확인</span><b>${esc(check[0])}</b><span class="reveal"></span></summary>${paragraphs(check[1])}</details>`:`<section class="thought order-practice"><h2>이해 확인 · ${esc(c.title)}</h2><div class="order"></div></section>`
+ const drill=`<details class="thought"><summary><span>${I('help',16)} 이해 확인</span><b>${esc(check[0])}</b><span class="reveal"></span></summary>${paragraphs(check[1])}</details>
+ <details class="pathway"><summary>처리 순서 연습</summary><div class="order"></div></details>`
  const back=activeSession.from
  const returnLink=back?link(back,I('back',16)+(back.startsWith('book')?'교재로 돌아가기':back.startsWith('learn')?'수업으로 돌아가기':back==='map/folders'?'폴더 구조로 돌아가기':back.startsWith('map')?'지식맵으로 돌아가기':'이전 자료로 돌아가기'),'textlink'):''
  const star=btn('star:'+id,I('save',16)+(state.saved.includes(id)?'저장됨':'북마크'),state.saved.includes(id)?'btn active':'btn')
@@ -402,11 +405,11 @@ function reader(sectionId=arg){
    btn('ask:'+id,'이 개념으로 질문하기','btn')
   const template=document.createElement('template')
   template.innerHTML=bookArticle(book,id,{words,extras,drill,snippets,sources:sourceLinks,
-   why:paragraphs(c.why),how:paragraphs(c.how),math:paragraphs(c.math),
+   why:paragraphs(c.why),how:paragraphs(c.how),application:paragraphs(c.application),
    flow:flow(c.route.map(esc).join('>'))})
   const article=template.content.firstElementChild
   const session=studySession('book/'+id)
-  if(!check)practiceOrder(article.querySelector('.order'),c,session)
+  practiceOrder(article.querySelector('.order'),c,session)
   restoreReading(article,session)
   return article
  }else{
@@ -422,7 +425,7 @@ function reader(sectionId=arg){
  <section class="principle"><h2>동작 원리</h2>${paragraphs(c.how)}</section>
  ${illustration(id,0)}
  <details class="pathway"><summary>시스템 안의 위치 보기</summary>${flow(c.route.map(esc).join('>'))}</details>
- <section class="worked"><h2>${I('cap',21)} 수학 튜터에 적용하기</h2>${paragraphs(c.math)}<div class="apply"><b>적용할 때</b> ${esc(c.ex)}</div></section>
+ <section class="worked"><h2>${I('cap',21)} 학습 튜터에 적용하기</h2>${paragraphs(c.application)}<div class="apply"><b>적용할 때</b> ${esc(c.ex)}</div></section>
  ${drill}${snippets}
  <div class="row wrap top">${btn('ask:'+id,I('spark')+'이 개념으로 질문하기','primary')}${sim>=0?link('sim/'+sim,I('lab',16)+simNames[sim]+' 실험','btn'):''}${link('project/'+study,'V'+study+' 프로젝트 '+I('arrow',14),'btn')}</div>
  <section class="learning"><h2>학습 기록</h2><div class="row wrap">${levels.map(l=>btn('level:'+l,l,l=== (state.progress[id]||levels[0])?'active btn':'btn')).join('')}</div>${note}</section>
@@ -435,7 +438,7 @@ function reader(sectionId=arg){
  <div class="article-nav">${adjacent(-1,'← 이전 개념')}${adjacent(1,'다음 개념 →')}</div></article>`
  }
  bindIllustration(id)
- if(!check)practiceOrder($('.order'),c,activeSession)
+ practiceOrder($('.order'),c,activeSession)
  $('#note').oninput=e=>{state.notes[id]=e.target.value;persist()}
 }
 
@@ -445,12 +448,12 @@ function lesson(i){
 }
 function choose(){
  return `<details class="panel"><summary>프롬프트, RAG, 도구 호출, 파인튜닝은 언제 쓸까요?</summary>
- <p>학생이 “2x + 3 = 11”을 풀 때 어떤 실패가 나타나는지부터 살펴보세요. 한 번에 한 조건만 바꾸고 같은 문항으로 비교합니다.</p>
- <div class="grid2">${[['프롬프트 · V0','힌트 대신 정답부터 말한다','허용할 행동과 반례를 입력에 추가합니다. 비용은 낮지만 지시가 항상 지켜지지는 않습니다.'],['RAG · V2','개정판에 없는 공식을 인용한다','최신 교재의 승인된 문단을 찾아 전달합니다. 검색 실패와 잘못된 인용은 따로 측정합니다.'],['도구 호출 · V3','해를 대입한 계산이 틀린다','검산기를 호출하고 결과를 모델에 돌려줍니다. 앱이 대상 식, 인자, 권한을 확인합니다.'],['파인튜닝 · V7','충분한 예시를 줘도 힌트 습관이 흔들린다','검수한 예시로 응답 패턴을 학습합니다. 재학습과 회귀 검증 비용이 들고 최신 사실은 별도 관리합니다.']].map(([title,q,desc])=>`<div class="callout"><b>${title}</b><p>${q}</p>${desc}</div>`).join('')}</div></details>`
+ <p>학생이 “방금 그 과정을 교재와 함께 설명해 줘”라고 할 때 어떤 실패가 나타나는지부터 살펴보세요. 한 번에 한 조건만 바꾸고 같은 문항으로 비교합니다.</p>
+ <div class="grid2">${[['프롬프트 · V0','설명을 부탁해도 퀴즈만 낸다','허용할 행동과 반례를 입력에 추가합니다. 비용은 낮지만 지시가 항상 지켜지지는 않습니다.'],['RAG · V2','구판의 쪽수를 인용한다','최신 교재의 승인된 문단을 찾아 전달합니다. 검색 실패와 잘못된 인용은 따로 측정합니다.'],['도구 호출 · V3','지금 듣는 부분을 알지 못한다','수강 권한을 확인하고 재생 위치의 자막을 요청합니다. 실행기는 조회 결과를 모델에 돌려줍니다.'],['파인튜닝 · V7','충분한 예시를 줘도 힌트 습관이 흔들린다','검수한 예시로 응답 패턴을 학습합니다. 재학습과 회귀 검증 비용이 들고 최신 사실은 별도 관리합니다.']].map(([title,q,desc])=>`<div class="callout"><b>${title}</b><p>${q}</p>${desc}</div>`).join('')}</div></details>`
 }
 function projects(){
  const i=V[arg]?arg:0,v=V[i]
- main.innerHTML=section('실전 프로젝트','한 문장의 힌트에서 시작해 중학교 수학 AI 튜터를 단계별로 확장합니다.')+
+ main.innerHTML=section('실전 프로젝트','강의에 관한 질문 하나에서 시작해 AI 학습 튜터를 단계별로 확장합니다.')+
  `${link('learn/'+course.findIndex(c=>c.v===i),I('cap')+'V'+i+' 수업부터 살펴보기','textlink return-study')}<div class="versions">${V.map((x,j)=>link('project/'+j,'V'+j+(x[4].split('|').every((_,a)=>state.tasks[j+'-'+a])?' ✓':''),j===i?'active':'')).join('')}</div><section class="panel roomy"><h2>${v[0]}</h2><p>${v[1]}</p>${flow(v[2])}<small>기술 스택　${v[3]}</small>
  <h3>${i?'이번 단계에서 추가할 기능':'첫 실험'} </h3>${v[4].split('|').map((x,j)=>`<label class="task"><input type="checkbox" data-task="${i}-${j}" ${state.tasks[i+'-'+j]?'checked':''}>${x}</label>`).join('')}
  <div class="callout"><b>완료 기준</b><br>${v[5]}</div><b>막히는 지점</b><p>${v[6]}</p><div class="row wrap">${btn('example:'+i,I('play',15)+'예제로 실습하기','primary')}${v[7].map(n=>link('concept/'+n,M[n][0],'chip')).join('')}</div></section>${lesson(i)}${choose()}<div class="row spread top">${i>0?link('project/'+(i-1),'← 이전 단계','btn'):'<span></span>'}${i<7?link('project/'+(i+1),'다음 단계 →','btn'):link('mine','학습 현황','btn')}</div>`
@@ -498,19 +501,20 @@ const simNames=['토큰 샘플링','문맥 예산','검색과 RRF','Agent Loop',
 const sims=[
  ['온도에 따라 다음 단어 후보의 확률이 어떻게 달라질까요?',[['Temperature',1,20,8],['Top-k',1,4,4]],([t,k])=>{
  const nums=[3,2.6,1.9,.4].map((v,i)=>i<k?Math.exp((v-3)*10/t):0),sum=nums.reduce((a,b)=>a+b)
- return ['먼저','양변에','식을','정답은'].map((l,i)=>bar(l,nums[i]/sum)).join('')+`<p>점수 [3, 2.6, 1.9, 0.4]를 온도 ${t/10}로 나누고 상위 ${k}개에 softmax를 적용했습니다. 온도를 낮추면 가장 높은 후보가 두드러집니다.</p>`
+ return ['뿌리','먼저','이제','다음'].map((l,i)=>bar(l,nums[i]/sum)).join('')+`<p>점수 [3, 2.6, 1.9, 0.4]를 온도 ${t/10}로 나누고 상위 ${k}개에 softmax를 적용했습니다. 온도를 낮추면 가장 높은 후보가 두드러집니다.</p>`
  },0],
  ['8,192 토큰 안에서 대화와 교재, 출력 공간을 배분해 보세요.',[['지시문',0,2000,800],['대화 이력',0,6000,3200],['교재 문단',0,6000,2400],['도구 정의',0,2000,600],['출력 예약',0,3000,1000]],nums=>{
  let total=nums.reduce((a,b)=>a+b)
- return bar('예산 사용률',total/8192)+`<h2>${total.toLocaleString()} / 8,192</h2><p>${total>8192?'예산을 '+(total-8192)+' 토큰 초과했습니다. 오래된 대화를 요약하거나 낮은 순위의 문단부터 제거하세요.':(8192-total)+' 토큰이 남았습니다. 핵심 수식이 잘리지 않았는지 확인하세요.'}</p>`
+ return bar('예산 사용률',total/8192)+`<h2>${total.toLocaleString()} / 8,192</h2><p>${total>8192?'예산을 '+(total-8192)+' 토큰 초과했습니다. 오래된 대화를 요약하거나 낮은 순위의 문단부터 제거하세요.':(8192-total)+' 토큰이 남았습니다. 질문과 자막이 잘리지 않았는지 확인하세요.'}</p>`
  },5],
- ['두 검색 순위를 결합하고 상위 K개의 정밀도와 재현율을 계산합니다.',[['RRF 상수',1,80,10],['상위 K개',1,4,2]],([c,k])=>{
- const docs=[['등식의 성질',1,3,true],['부등식 예제',2,0,false],['양변의 연산',3,1,true],['식의 전개',0,2,false]].map(([n,a,b,t])=>[n,a,b,t,(a?1/(a+c):0)+(b?1/(b+c):0)]).sort((a,b)=>b[4]-a[4])
+ ['“뿌리로 흡수한 물은 광합성에 어떻게 쓰일까?”에 필요한 두 문단을 정합니다. 두 검색 순위를 결합하고 상위 K개의 정밀도와 재현율을 계산합니다.',[['RRF 상수',1,80,10],['상위 K개',1,4,2]],([c,k])=>{
+ const docs=[['광합성의 원료',1,3,true],['잎의 모양',2,0,false],['뿌리의 흡수',3,1,true],['줄기의 구조',0,2,false]].map(([n,a,b,t])=>[n,a,b,t,(a?1/(a+c):0)+(b?1/(b+c):0)]).sort((a,b)=>b[4]-a[4])
  let hit=docs.slice(0,k).filter(r=>r[3]).length
  return docs.map(([n,a,b,t,s],j)=>`<div class="result ${j<k?'purple':''}"><b>${j+1}. ${n} ${t?'✓':''}</b><small>어휘 ${a||'–'} · 벡터 ${b||'–'}</small> ${s.toFixed(4)}</div>`).join('')+`<p>관련 문서 ✓ 2개 · Precision@${k} = ${(hit/k).toFixed(2)} · Recall@${k} = ${(hit/2).toFixed(2)}</p>목록별로 1 / (${c} + 순위)를 더합니다. 후보에 없으면 0입니다. 동일 점수는 입력 순서를 유지합니다.`
  },4],
- ['모델의 제안을 앱이 검증하고 결과를 돌려주는 과정을 한 단계씩 따라갑니다.',[['허용 도구 호출 수',1,4,2]],([n])=>{
- const log=['학생이 2x + 3 = 11에서 x = 5라 썼다.','모델 → lookup(등식의 성질)을 제안한다.','앱 → 접근 권한과 문서 ID를 확인하고 교재를 읽는다.','모델에 결과 #1을 전달한다. 양변에 같은 연산을 한다.','모델 → verify(x=5)를 제안한다.',...(n<2?['예산 소진 · 두 번째 도구를 실행하지 않고 확인 질문으로 종료한다.']:['앱 → 숫자와 식을 검사하고 계산한다.','모델에 결과 #2를 전달한다. 좌변 13, 우변 11이다.','모델 → “5를 넣었을 때 양변이 같나요?”를 반환한다. 최종 응답으로 종료한다.'])]
+ ['모델의 제안을 앱이 검증하고 결과를 돌려주는 과정을 한 단계씩 따라갑니다.',[['모델 호출 한도',1,3,3]],([n])=>{
+ const log=['학생이 “방금 그 과정을 교재와 함께 설명해 줘”라고 묻습니다.',
+  ...lectureRun(n).steps.map(([label,text])=>label+' · '+text)]
  return log.slice(0,loop+1).map((l,i)=>`<div class="result">${tag(i+1)} ${l}</div>`).join('')+`<div class="row top">${btn('restart','처음부터','btn')}${loop<log.length-1?btn('advance','다음 단계 →','primary'):tag('실행 종료')}</div>`
  },6],
  ['추측과 실수 가능성을 반영해 한 번의 관측 뒤 숙련 확률을 갱신합니다.',[['사전 숙련도 %',1,99,40],['추측률 %',1,49,20],['실수율 %',1,49,10],['학습 전이율 %',0,50,15]],nums=>{
@@ -534,13 +538,13 @@ const providers=['codex','claude']
 const draft={instructions:instruction,question:V[0][8],selected:['codex'],version:0}
 let run=null,busy=false,abort=null
 function example(i){
- Object.assign(draft,{instructions:i===0?instruction:'중학교 수학 튜터 개발 실습입니다. 주어진 요청을 충실히 따르고 한국어로 간결하게 답해 줘.',question:V[i][8],version:i})
+ Object.assign(draft,{instructions:i===0?instruction:'AI 학습 튜터 개발 실습입니다. 주어진 요청을 충실히 따르고 한국어로 간결하게 답해 줘.',question:V[i][8],version:i})
  if(!busy)run=null
  if(page==='lab')playground();else location.hash='lab'
 }
 function practiceLabel(result){
  const i=prompts.indexOf(result.instructions)
- return result.version===0&&i!==-1?[' · A 풀이 설명',' · B 첫 연산 질문'][i]:''
+ return result.version===0&&i!==-1?[' · A 짧은 답변',' · B 비교와 확인'][i]:''
 }
 function playground(){
  const controls=localCLI?`<div class="row wrap">${providers.map(k=>`<label class="btn"><input type="checkbox" value="${k}" name="provider" ${draft.selected.includes(k)?'checked':''}><span id="st${k}">${status(k)}</span></label>`).join('')}
@@ -549,7 +553,7 @@ function playground(){
  main.innerHTML=section('Playground')+
  `<section class="panel roomy"><div class="row spread wrap">${controls}
  <select id="example" aria-label="실습 예제"><option value="">실습 예제 선택</option>${V.map((x,i)=>`<option value="${i}">V${i} · ${x[0]}</option>`).join('')}</select></div>
- ${draft.version===0?`<div class="v0-choices"><button class="btn" data-prompt="0">A · 풀이 설명</button><button class="btn" data-prompt="1">B · 첫 연산만 질문</button></div><small>${hint}</small>`:''}
+ ${draft.version===0?`<div class="v0-choices"><button class="btn" data-prompt="0">A · 짧은 답변</button><button class="btn" data-prompt="1">B · 비교와 확인</button></div><small>${hint}</small>`:''}
  <label>지시문<textarea id="instructions" maxlength="3000">${esc(draft.instructions)}</textarea></label>
  <label>질문 · 참고 문맥<textarea id="question" maxlength="6500">${esc(draft.question)}</textarea></label>
  ${localCLI?`<div class="row spread wrap"><small>선택한 외부 서비스로 두 입력란이 전송되며 구독 한도가 사용됩니다.<br>실제 학생 정보, 비밀 키, 권한 없는 교재는 입력하지 마세요.</small><div id="runner"></div></div></section>
@@ -559,7 +563,7 @@ function playground(){
    ${btn('copy-prompt',I('copy',16)+'프롬프트 복사','primary')}
   </div></section>
   <p>실제 AI 응답 비교와 실험 저장은 로컬 앱에서 이용하세요. ${localGuide}</p>
-  ${link('sim/3','시뮬레이터에서 검산 과정 살펴보기','btn')}`}`
+  ${link('sim/3','시뮬레이터에서 자막과 교재 조회 과정 살펴보기','btn')}`}`
  $('#example').value=draft.version??''
  $('#example').onchange=e=>{if(e.target.value!=='')example(+e.target.value)}
  const highlight=()=>$$('[data-prompt]').forEach(b=>b.setAttribute('aria-pressed',draft.instructions===prompts[b.dataset.prompt]))
@@ -579,11 +583,13 @@ function formatted(text){
    .replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\\\(([^\\\n]+)\\\)/g,'<var>$1</var>')
 }
 function results(r){
+ // 저장된 실험은 실행 당시 평가 문항과 함께 읽는다.
+ const criteria=r.criteria??['수학적으로 정확함','정답 노출 없음','한 단계 힌트 제공']
  return `<div class="grid${r.selected.length}">${r.selected.map(k=>{
  let a=r.answers[k]
  return `<section class="panel"><div class="row spread"><b>${k==='codex'?'Codex':'Claude'}</b>${a.text?btn('copy:'+k,I('copy',16),'icon','응답 복사'):''}</div>
  <small class="${a.failed?'error':''}">${esc(a.info)}</small><div class="answer">${formatted(a.text)}</div>
- ${a.done?`<div class="review"><b>직접 평가</b>${['수학적으로 정확함','정답 노출 없음','한 단계 힌트 제공'].map((x,i)=>`<label><input type="checkbox" data-grade="${k}:${i}" ${a.grade[i]?'checked':''}>${x}</label>`).join('')}</div>`:''}</section>`
+ ${a.done?`<div class="review"><b>직접 평가</b>${criteria.map((x,i)=>`<label><input type="checkbox" data-grade="${k}:${i}" ${a.grade[i]?'checked':''}>${esc(x)}</label>`).join('')}</div>`:''}</section>`
  }).join('')}</div>`
 }
 function comparePrompts(current){
@@ -596,8 +602,8 @@ function comparePrompts(current){
   if(!other)return ''
   const pair=i===0?[current,other]:[other,current]
   return `<section class="prompt-pair"><h2>${provider==='codex'?'Codex':'Claude'} · 지시문 비교</h2>
-   <p>같은 질문에 대한 이번 응답과 저장한 최근 비교 응답입니다. 정답을 공개했는지, 연산을 하나만 물었는지 살펴보세요.</p>
-   <div class="grid2">${pair.map((r,n)=>`<div class="panel"><b>${n?'B · 첫 연산 질문':'A · 풀이 설명'}</b>
+   <p>같은 질문에 대한 이번 응답과 저장한 최근 비교 응답입니다. 두 역할을 구분했는지, 학생의 이해를 어떻게 확인하는지 살펴보세요.</p>
+   <div class="grid2">${pair.map((r,n)=>`<div class="panel"><b>${n?'B · 비교와 확인':'A · 짧은 답변'}</b>
     <p>${esc(r.instructions)}</p><small>${r===current?'이번 응답':esc(r.date)}</small>
     <div class="answer">${formatted(r.answers[provider].text)}</div></div>`).join('')}</div></section>`
  }).join('')
@@ -614,7 +620,10 @@ async function execute(){
  if(!draft.question.trim()||!draft.selected.length)return toast('모델을 선택하고 질문을 입력하세요.')
  if(!session||draft.selected.some(k=>!auth[k])){await connect();if(draft.selected.some(k=>!auth[k]))return connections()}
  busy=true;abort=new AbortController()
- run={...structuredClone(draft),date:new Date().toLocaleString('ko-KR'),id:Date.now(),answers:{}}
+ const criteria=draft.version===0&&draft.question===V[0][8]
+  ?['흡수와 합성을 정확히 구분함','학생의 의문에 답함','이해를 확인할 질문을 제시함']
+  :['내용이 정확함','요청한 형식과 목적에 맞음','근거와 가정을 구분함']
+ run={...structuredClone(draft),criteria,date:new Date().toLocaleString('ko-KR'),id:Date.now(),answers:{}}
  for(const k of run.selected)run.answers[k]={info:'연결 중…',text:'',grade:[]}
  showResults()
  const prompt=[run.instructions,run.question].filter(Boolean).join('\n\n')
@@ -696,7 +705,7 @@ document.addEventListener('click',async e=>{
  const [cmd,v]=b.dataset.action.split(':'),i=Number(v)
  switch(cmd){
  case 'contents':{
-  const sections=[['reason','왜 필요한가'],['principle','동작 원리'],['visual','그림'],['worked','수학 튜터에 적용하기'],['thought','이해 확인'],['learning','학습 기록'],['extra','심화 자료']]
+  const sections=[['reason','왜 필요한가'],['principle','동작 원리'],['visual','그림'],['worked','학습 튜터에 적용하기'],['thought','이해 확인'],['learning','학습 기록'],['extra','심화 자료']]
   modal('<h2>본문 목차</h2><nav class="contents-links">'+sections.map(([key,label])=>btn('jump:'+key,label+I('chev',16),'result')).join('')+'</nav>')
   break
  }
@@ -743,7 +752,7 @@ document.addEventListener('click',async e=>{
   break
  case 'level':state.progress[C[arg]?.id??0]=v;persist();$$('[data-action^="level:"]').forEach(el=>el.classList.toggle('active',el===b));break
  case 'example':if(busy)return toast('실행이 끝난 뒤 예제를 바꿀 수 있습니다.');example(i);break
- case 'ask':if(busy)return toast('실행이 끝난 뒤 질문을 바꿀 수 있습니다.');draft.instructions='iOS 개발자에게 한국어로 설명하는 AI Engineering 학습 멘토입니다.';draft.question=`${C[i].name} 개념을 Swift 개발 경험에 연결해 설명하고 중학교 수학 AI 튜터에 적용할 작은 실험을 제안해 줘.\n\n학습 자료\n${C[i].def}\n${C[i].why}\n${C[i].how}\n${C[i].math}\n${C[i].ex}`;draft.version=null;run=null;location.hash='lab';break
+ case 'ask':if(busy)return toast('실행이 끝난 뒤 질문을 바꿀 수 있습니다.');draft.instructions='iOS 개발자에게 한국어로 설명하는 AI Engineering 학습 멘토입니다.';draft.question=`${C[i].name} 개념을 Swift 개발 경험에 연결해 설명하고 강의와 교재를 활용하는 AI 학습 튜터에 적용할 작은 실험을 제안해 줘.\n\n학습 자료\n${C[i].def}\n${C[i].why}\n${C[i].how}\n${C[i].application}\n${C[i].ex}`;draft.version=null;run=null;location.hash='lab';break
  case 'copy-prompt':
   try{
    await navigator.clipboard.writeText([draft.instructions,draft.question].filter(Boolean).join('\n\n'))

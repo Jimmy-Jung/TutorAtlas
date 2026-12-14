@@ -1,7 +1,7 @@
 // JunyoungJung · 2026-12-14
-import {manuscript,openingExamples} from './chapters.js'
-import {bookDiagram,hasLab,labTitle,simulator,updateExperiment} from './loop-demo.js'
-import {illustration,bindIllustration} from './figures.js'
+import {manuscript} from './chapters.js?v=2'
+import {bookDiagram,hasLab,labTitle,simulator,updateExperiment} from './loop-demo.js?v=2'
+import {illustration,bindIllustration} from './figures.js?v=2'
 import {studySession} from './study.js'
 import {icon as I} from './icons.js'
 
@@ -306,7 +306,7 @@ export function bookArticle(book,id,body){
  const item=book.byId.get(id), c=item.concept
  const {part,chapter,label}=item
  const custom=hasLab(id)
- const introduction=openingExamples[id]?`<p>${openingExamples[id]}</p>`:body.why
+ const introduction=body.why
  const definition=`<p class="book-definition"><b>${c.title}</b>　${c.def}</p>`
  return `<article class="reading textbook" data-book-id="${id}">
   <div class="book-part"><b>${part.number}부</b> ${part.title} ${I('chev',14)} ${chapter.number}장　${chapter.title}</div>
@@ -318,12 +318,12 @@ export function bookArticle(book,id,body){
   ${custom?definition+introduction:''}
   <h2>${id===103?'반복은 언제 끝날까?':'동작 원리'}</h2>${body.how}
   <div class="word-list"><b>${I('book',16)} 용어 풀이</b>${body.words}</div>
-  <h2>수학 튜터에서 살펴보기</h2>${body.math}
+  <h2>학습 튜터에 적용하기</h2>${body.application}
   <p class="book-apply"><b>직접 해 보기</b>　${c.ex}</p>
   <details class="pathway"><summary>시스템 안의 위치 보기</summary>${body.flow}</details>
   ${body.drill}${body.snippets}
   <details class="extra"><summary>참고 자료와 실습</summary>
-    ${openingExamples[id]?`<h3>다른 관점에서 보기</h3>${body.why}`:''}${body.sources}
+    ${body.sources}
     <div class="row wrap top"><a class="btn" href="#read/${id}">개념 사전에서 보기 ${I('arrow',15)}</a>${body.extras}</div>
   </details>
   <div class="book-mark">${readButton(id)}</div>

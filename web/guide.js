@@ -1,5 +1,5 @@
 // JunyoungJung · 2026-12-14
-import {course} from './course.js'
+import {course} from './course.js?v=2'
 import {icon} from './icons.js'
 
 const number = n => String(n + 1).padStart(2, '0')
@@ -32,10 +32,10 @@ function tiles(values) {
 
 function diagram(index,step,example) {
  if(index===0 && step<2) {
-  const ids=['17','92','301','8','46']
-  return `<div class="piece-table">${['2','x','+3','=','11'].map((s,i)=>`<div><b>${s}</b>${step?`<small>↓</small><code>${ids[i]}</code>`:''}</div>`).join('')}</div>`
+  const ids=['17','92','301']
+  return `<div class="piece-table">${['광','합성','은'].map((s,i)=>`<div><b>${s}</b>${step?`<small>↓</small><code>${ids[i]}</code>`:''}</div>`).join('')}</div>`
  }
- if(index===1&&step===1) return '<div class="mix"><span>x 위치 20%</span><span>5 위치 80%</span></div>'
+ if(index===1&&step===1) return '<div class="mix"><span>뿌리 위치 20%</span><span>물 위치 80%</span></div>'
  return example.includes(' → ')?`<div class="chain">${example.split(' → ').map(v=>`<b>${v}</b>`).join(icon('arrow',17))}</div>`:`<strong>${example}</strong>`
 }
 
@@ -101,7 +101,7 @@ export function showCourse({main,index,record,save,concepts,glossary,projectCode
  })
  inputs.forEach(el=>el.onchange=save)
  function compare(){
-  const variant=c.variants[local.variant]
+  const variant=c.variants[local.variant]??c.variants[0]
   const nums=sliders.length?(local.values??variant.slice(1)).map(Number):[]
   const selected=sliders.length?c.variants.findIndex(row=>nums.every((n,i)=>n===row[i+1])):local.variant
   controls('variant',selected)
