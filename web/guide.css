@@ -97,10 +97,6 @@
  .reading .article-nav{flex-direction:column}.reading .article-nav a{width:100%}
 }
 .return-study{margin-bottom:18px}
-.reading details.pathway .flow{margin-top:14px}
-.order-practice .btn:disabled{opacity:.45;cursor:default}
-.order-practice [hidden]{display:none}
-.order-practice .textlink{margin-top:10px}
 .reading [tabindex="-1"]{scroll-margin-top:20px}
 .reading [tabindex="-1"]:focus-visible{outline:2px solid #a7c9ff;outline-offset:5px}
 #custom-trial{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;margin:18px 0 0}

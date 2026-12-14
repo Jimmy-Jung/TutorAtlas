@@ -1,16 +1,18 @@
 // JunyoungJung · 2026-12-14
 import {navigation,rememberTab} from './navigation.js'
 import {scrollReader} from './scroll-reader.js'
-import {makeBook,historyBook,bookLink,bookArticle,setupBook,closeShelf,rememberSection} from './book.js?v=2'
+import {makeBook,historyBook,bookLink,bookArticle,setupBook,closeShelf,rememberSection} from './book.js?v=3'
 import {lectureRun} from './loop-demo.js?v=2'
 import {course,prompts} from './course.js?v=2'
 import {showCourse,continueLink,resume} from './guide.js?v=2'
-import {studySession,captureReading,restoreReading,practiceOrder} from './study.js'
+import {studySession,captureReading,restoreReading} from './study.js?v=3'
+import {flowExamples} from './flow-examples.js'
+import {addPartReview} from './part-review.js'
 import {illustration,bindIllustration,figureIndex} from './figures.js?v=2'
 import {modules as M,versions as V,steps,diagrams,issues} from './data.js?v=2'
 import {attachReading,simulatorFor,sampleFor} from './reading.js?v=2'
 import {examples} from './examples.js?v=2'
-import {icon as I} from './icons.js'
+import {icon as I} from './icons.js?v=3'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 // 원고 형식이 달라진 개정판은 이전 정적 캐시와 구별한다.
 const [md,refs,details]=await Promise.all(['Handbook.md?v=2','references.md','DeepDive.md?v=2'].map(s=>fetch(s).then(r=>r.text())))
@@ -376,6 +378,17 @@ function list(){
  activeSession.sequence=rows.map(c=>c.id)
  $('#list').innerHTML=`<p>${rows.length}개 개념</p><div class="grid2">${cards(rows)}</div>`
 }
+function readingSummary(c,paragraphs){
+ const examples=flowExamples[c.id]
+ const steps=c.route.map((label,i)=>{
+  const [icon,example]=examples[i]
+  return `<li>${I(icon,22)}<div><b>${esc(label)}</b><small>${esc(example)}</small></div>${i===c.route.length-1?'':I('arrow',19)}</li>`
+ })
+ return `<div class="thought">
+  <ol class="reading-flow" aria-label="처리 흐름">${steps.join('')}</ol>
+  <details><summary>${esc(c.check[0])}<span>해설 ${I('chev',16)}</span></summary>${paragraphs(c.check[1])}</details>
+ </div>`
+}
 function reader(sectionId=arg){
  const c=C[sectionId]||C[0],m=M[c.m],id=c.id
  const sequence=activeSession.sequence?.includes(id)?activeSession.sequence:C.map(c=>c.id)
@@ -386,13 +399,12 @@ function reader(sectionId=arg){
  }
  const unit=course.findIndex(unit=>unit.ids.includes(id))
  const iss=issues.findIndex(a=>a[3].split('|').some(v=>c.name.includes(v)))
- const sim=simulatorFor(id),sample=sampleFor(id),check=c.check
+ const sim=simulatorFor(id),sample=sampleFor(id)
  const study=sample>=0?sample:m[4]
  const sourceLinks=c.sources.map(([name,url])=>`<a class="source" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${I('link',16)}${esc(name)}${I('external',15)}</a>`).join('')
  const snippets=sample>=0?`<details class="inline-sample"><summary>${I('terminal',16)} ${examples[sample][2]} · ${examples[sample][0]}</summary><p>${examples[sample][1]}</p><div class="snippet"><div class="row spread"><b>V${sample} 실습</b>${btn('snippet:'+sample,I('copy',15)+'복사')}</div><pre><code>${esc(examples[sample][3])}</code></pre></div><p>${examples[sample][4]}</p></details>`:''
  const paragraphs=text=>esc(text).split(/\n\n+/).map(t=>`<p>${t}</p>`).join('')
- const drill=`<details class="thought"><summary><span>${I('help',16)} 이해 확인</span><b>${esc(check[0])}</b><span class="reveal"></span></summary>${paragraphs(check[1])}</details>
- <details class="pathway"><summary>처리 순서 연습</summary><div class="order"></div></details>`
+ const summary=readingSummary(c,paragraphs)
  const back=activeSession.from
  const returnLink=back?link(back,I('back',16)+(back.startsWith('book')?'교재로 돌아가기':back.startsWith('learn')?'수업으로 돌아가기':back==='map/folders'?'폴더 구조로 돌아가기':back.startsWith('map')?'지식맵으로 돌아가기':'이전 자료로 돌아가기'),'textlink'):''
  const star=btn('star:'+id,I('save',16)+(state.saved.includes(id)?'저장됨':'북마크'),state.saved.includes(id)?'btn active':'btn')
@@ -404,12 +416,11 @@ function reader(sectionId=arg){
    (unit>=0?link('learn/'+unit,'입문 수업 · '+course[unit].name,'btn'):'')+
    btn('ask:'+id,'이 개념으로 질문하기','btn')
   const template=document.createElement('template')
-  template.innerHTML=bookArticle(book,id,{words,extras,drill,snippets,sources:sourceLinks,
-   why:paragraphs(c.why),how:paragraphs(c.how),application:paragraphs(c.application),
-   flow:flow(c.route.map(esc).join('>'))})
+  template.innerHTML=bookArticle(book,id,{words,extras,summary,snippets,sources:sourceLinks,
+   why:paragraphs(c.why),how:paragraphs(c.how),application:paragraphs(c.application)})
   const article=template.content.firstElementChild
   const session=studySession('book/'+id)
-  practiceOrder(article.querySelector('.order'),c,session)
+  addPartReview(article,book.byId.get(id),session)
   restoreReading(article,session)
   return article
  }else{
@@ -424,9 +435,8 @@ function reader(sectionId=arg){
  <p class="definition">${esc(c.def)}</p>
  <section class="principle"><h2>동작 원리</h2>${paragraphs(c.how)}</section>
  ${illustration(id,0)}
- <details class="pathway"><summary>시스템 안의 위치 보기</summary>${flow(c.route.map(esc).join('>'))}</details>
  <section class="worked"><h2>${I('cap',21)} 학습 튜터에 적용하기</h2>${paragraphs(c.application)}<div class="apply"><b>적용할 때</b> ${esc(c.ex)}</div></section>
- ${drill}${snippets}
+ ${summary}${snippets}
  <div class="row wrap top">${btn('ask:'+id,I('spark')+'이 개념으로 질문하기','primary')}${sim>=0?link('sim/'+sim,I('lab',16)+simNames[sim]+' 실험','btn'):''}${link('project/'+study,'V'+study+' 프로젝트 '+I('arrow',14),'btn')}</div>
  <section class="learning"><h2>학습 기록</h2><div class="row wrap">${levels.map(l=>btn('level:'+l,l,l=== (state.progress[id]||levels[0])?'active btn':'btn')).join('')}</div>${note}</section>
  ${unit>=0?link('learn/'+unit,I('cap',17)+'수업에서 단계별로 보기 · '+course[unit].name,'textlink'):''}
@@ -438,7 +448,6 @@ function reader(sectionId=arg){
  <div class="article-nav">${adjacent(-1,'← 이전 개념')}${adjacent(1,'다음 개념 →')}</div></article>`
  }
  bindIllustration(id)
- practiceOrder($('.order'),c,activeSession)
  $('#note').oninput=e=>{state.notes[id]=e.target.value;persist()}
 }
 

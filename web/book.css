@@ -15,7 +15,6 @@
 .book-definition b,.book-apply b{color:var(--accent)}
 .textbook.reading .word-list{margin:18px 0 25px}
 .textbook.reading .book-apply{padding:17px 21px;background:var(--surface);border-radius:12px}
-.textbook .pathway{margin:25px 0}
 .textbook .book-mark{padding:8px 0 28px}
 .read-toggle[aria-pressed=true]{background:var(--surface);color:var(--teal);border-color:#b8e9de}
 #book-tools,#shelf,#toc-veil,#toc-toggle,#toc-close,#open-tools{display:none}

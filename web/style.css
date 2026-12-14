@@ -105,25 +105,14 @@ code{font-family:ui-monospace,Menlo,monospace}
 .reading .definition{font-size:18px;line-height:1.7;border-bottom:1px solid var(--line);padding:0 0 26px;margin:17px 0 0;color:var(--body)}
 .reading section{margin:31px 0}
 .reading h2{font-size:21px;line-height:1.4;letter-spacing:-.035em;margin-bottom:12px}
-.reading .pathway{padding:19px 22px 21px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-.pathway h2{font-size:14px;color:var(--muted);margin-bottom:13px}
-.pathway .flow{margin:0}
-.pathway .flow b{font-size:14px;padding:8px 12px;background:var(--surface);color:var(--accent);word-break:keep-all}
 .reading .worked{background:var(--surface);border-radius:16px;padding:23px 26px;margin-bottom:20px}
-.worked h2,.thought summary span,.inline-sample summary{display:flex;align-items:center;gap:8px;color:var(--accent)}
+.worked h2,.inline-sample summary{display:flex;align-items:center;gap:8px;color:var(--accent)}
 .worked .apply{border-top:1px solid var(--line);padding-top:15px;margin-top:16px;font-size:15px}
 .worked .apply b{margin-right:6px;color:var(--blue-ink)}
-.thought,.inline-sample{border:1px solid var(--line);padding:18px 22px;border-radius:14px}
-.thought summary{display:grid;grid-template-columns:1fr auto;gap:4px 16px}
-.thought summary span{font-size:13px;font-weight:640;color:var(--accent)}
-.thought summary b{grid-column:1;color:var(--ink);font-size:16px;font-weight:600}
-.thought summary .reveal{grid-column:2;grid-row:1 / span 2}
-.reveal:after{content:'해설 보기 ＋'}
-.thought[open] .reveal:after{content:'해설 닫기 −'}
-.thought p{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.inline-sample{border:1px solid var(--line);padding:18px 22px;border-radius:14px}
 .inline-sample pre{white-space:pre;max-width:100%;overflow-x:auto}
 .inline-sample .snippet{margin-top:16px}
-.thought:hover,.inline-sample:hover{border-color:#cfe2ff}
+.inline-sample:hover{border-color:#cfe2ff}
 .reading .quick{width:100%}
 .reading .learning{padding:24px 0 0;border-top:1px solid var(--line)}
 .reading .learning h2{margin-bottom:18px}
@@ -136,13 +125,7 @@ code{font-family:ui-monospace,Menlo,monospace}
 .reading p{font-size:15.5px;line-height:1.8}
 .reading section{margin:25px 0}
 .reading h2{font-size:19px}
-.reading .worked,.reading .pathway,.inline-sample,.thought{padding:16px}
-.pathway .flow{display:flex;flex-direction:column;gap:3px}
-.pathway .flow svg{transform:rotate(90deg)}
-.pathway .flow b{width:100%;text-align:center}
-.reading .pathway h2{font-size:14px;text-align:center}
-.thought summary{grid-template-columns:minmax(0,1fr)}
-.thought summary .reveal{grid-column:1;grid-row:auto;margin-top:6px}
+.reading .worked,.inline-sample{padding:16px}
 .reading .btn,.reading .primary{font-size:13px;padding:0 10px}
 .reading .eyebrow-line{gap:7px;font-size:13px}
 .reading .textlink{font-size:14px}
@@ -150,9 +133,76 @@ code{font-family:ui-monospace,Menlo,monospace}
 
 ::selection{background:#cfe3ff;color:#102946}
 .btn,.primary,.chip{border-radius:7px;box-shadow:none}
-.panel,.thought,.inline-sample,.reading .worked,.reading .pathway{border-radius:11px;box-shadow:none}
+.panel,.inline-sample,.reading .worked{border-radius:11px;box-shadow:none}
 .panel,.quick{box-shadow:none}
 .primary,.primary:hover{color:white;border-color:transparent;background:var(--accent)}
 .primary:hover{background:var(--blue-ink)}
 #main .btn[data-action^="delete:"]{color:var(--coral)}
 .reading p{color:var(--body)}
+
+/* 개념 사전과 교재에서 같은 순서로 읽는 단계별 예시 */
+.thought,.part-review{container-type:inline-size;word-break:keep-all;overflow-wrap:anywhere}
+.thought{margin:22px 0 18px}
+.reading-flow{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:0;padding:15px 6px;background:var(--surface);border-radius:10px}
+.reading-flow li{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 13px;position:relative;line-height:1.4;color:var(--ink);font-size:15px}
+.reading-flow li>svg:first-child{color:var(--accent)}
+.reading-flow li>svg:last-child{position:absolute;right:-9.5px;top:calc(50% - 9.5px);color:#819bbd}
+.reading-flow small{display:block;font-size:13px;line-height:1.45;color:var(--muted);margin-top:3px}
+.thought details{margin:4px 0 0}
+.thought summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;padding:9px 0;color:var(--ink);font-weight:600}
+.thought summary::-webkit-details-marker{display:none}
+.thought summary:hover{color:var(--blue-ink)}
+.thought summary span{display:flex;align-items:center;gap:4px;font-size:14px;white-space:nowrap;color:var(--accent)}
+.thought summary svg{transform:rotate(90deg)}
+.thought [open] summary svg{transform:rotate(-90deg)}
+.thought details p{margin:4px 0 12px}
+.reading .part-review{border-top:1px solid var(--line);padding:20px 0 4px;margin:18px 0}
+.review-label{font-size:14px;color:var(--accent);font-weight:650;margin-bottom:14px}
+.review-layout{display:grid;grid-template-columns: minmax(180px,29%) 1fr;gap:22px;align-items:center}
+.review-layout dl{display:grid;margin:0;gap:1px;background:var(--line);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.review-layout dl div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 10px;background:var(--surface)}
+.review-layout dt{font-size:12px;color:var(--muted);font-weight:550}
+.review-layout dd{margin:0;text-align:right;font-size:15px;font-weight:650}
+.review-layout dd:has(em){font:italic 600 18px Georgia,serif;white-space:nowrap}
+.review-layout em{display:inline-grid;place-items:center;font:normal 19px/1 Arial,sans-serif;border:1px solid #8bb7ff;border-radius:50%;width:24px;height:24px;color:var(--accent)}
+.reading .review-layout h2{font-size:17px;font-weight:650;letter-spacing:-.023em;line-height:1.55;margin:0 0 12px}
+.review-options{display:flex;gap:8px;flex-wrap:wrap}
+.review-options button{border:1px solid #ccdcf5;border-radius:8px;min-height:44px;padding:9px 12px;font-size:14px;font-weight:550;line-height:1.45;text-align:left}
+.review-options button:before{content:'';flex:none;width:13px;height:13px;border:1px solid #94acca;border-radius:50%}
+.review-options button:enabled:hover{border-color:var(--accent);background:var(--tint)}
+.review-options button:disabled{cursor:default;opacity:1;color:var(--muted)}
+.review-options button[aria-pressed=true]:before{border-color:currentColor;background:radial-gradient(currentColor 45%,transparent 50%)}
+.part-review[data-state=correct]{--result:var(--teal)}
+.part-review[data-state=retry]{--result:var(--amber)}
+.review-options button[aria-pressed=true]{color:var(--result);border-color:currentColor;background:color-mix(in srgb,currentColor 5%,white)}
+.review-result{display:flex;align-items:baseline;gap:12px;line-height:1.7;color:var(--result)}
+.review-result span:not(:empty){padding-top:12px}
+.review-result small{display:block;margin-top:5px;color:var(--body);font-weight:550}
+.review-result button{white-space:nowrap;min-height:44px}
+.review-result button[hidden]{display:none}
+.large-type .reading-flow li,.large-type .thought summary,.large-type .review-options button,.large-type .review-result{font-size:17px}
+.large-type .reading-flow small,.large-type .review-layout dt{font-size:15px}
+.large-type .thought details p,.large-type .review-layout h2{font-size:var(--text-size)}
+@container(max-width:665px){
+ .reading-flow li{flex-direction:column;justify-content:start;text-align:center;gap:6px;padding:0 10px}
+ .reading-flow li>svg:last-child{top:31px}
+ .review-layout{grid-template-columns:1fr;gap:14px}
+ .review-layout dl{grid-template-columns:1fr 1fr}
+ .review-layout dl div{justify-content:center;flex-wrap:wrap}
+}
+@container(max-width:480px){
+ .reading-flow{padding:14px 2px}
+ .reading-flow li{font-size:14px}
+ .reading-flow small{font-size:12px}
+ .reading-flow:has(li:nth-child(4)){grid-auto-flow:row;gap:15px;padding:13px 15px}
+ .reading-flow:has(li:nth-child(4)) li{flex-direction:row;text-align:left;align-items:center;padding:0;gap:12px}
+ .reading-flow:has(li:nth-child(4)) li div{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;align-items:center}
+ .reading-flow:has(li:nth-child(4)) small{margin:0;font-size:13px}
+ .reading-flow:has(li:nth-child(4)) li>svg:last-child{top:auto;bottom:-17px;left:1px;transform:rotate(90deg) scale(.75)}
+ .thought summary{font-size:14px;gap:10px}
+ .review-layout dl div{flex-direction:column;gap:5px}
+ .review-layout dd{text-align:center}
+ .review-options{display:grid}
+ .review-result{display:block}
+ .review-result span:not(:empty){display:block}
+}
