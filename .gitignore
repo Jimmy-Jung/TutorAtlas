@@ -17,6 +17,5 @@ __pycache__/
 /web/blue-*.svg
 /TutorAtlas-UI*.html
 /TutorAtlas-UI*.png
-/web/editions*.css
-/web/editions*.js
-/web/editions*.html
+/web/editions.*
+/web/editions-*
