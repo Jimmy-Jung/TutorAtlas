@@ -42,7 +42,7 @@ function toast(s){$('#toast').textContent=s;$('#toast').className='show';clearTi
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const link=(hash,label,style='')=>`<a class="${style}" href="#${hash}">${label}</a>`
 const btn=(action,label,style='',title='')=>`<button type="button" data-action="${action}" class="${style}" ${title?'aria-label="'+title+'" title="'+title+'"':''}>${label}</button>`
-let page,arg,auth={},session='',step=-1,view='map',zoom=1,playTimer,filter={q:'',p:'',m:'',v:'',s:''},lastModule='',currentSim=0
+let page,arg,auth={},session='',step=-1,view='map',zoom=1,filter={q:'',p:'',m:'',v:'',s:''},lastModule='',currentSim=0
 const D=$('#dialog'), main=$('#main')
 const section=(title,sub)=>sub?`<h1>${title}</h1><p class="lead">${sub}</p>`:`<h1 class="section-title">${title}</h1>`
 const tag=t=>`<span class="tag">${t}</span>`
@@ -234,7 +234,7 @@ function render(){
  }
  const from=currentKey
 
- lastModule=page;clearInterval(playTimer);playTimer=null;D.close()
+ lastModule=page;D.close()
  ;[page,arg]=location.hash.slice(1).split('/')
  const pages={book:textbook,learn,map:atlas,concept:concepts,read:reader,project:projects,issue:trouble,arch:architecture,refs:references,mine:mine,lab:playground,sim:simulation,runs:historyPage}
  if(!Object.hasOwn(pages,page))page='book'
@@ -273,7 +273,7 @@ function render(){
 function atlas(){
  main.innerHTML=`<div class="atlas-space">
    <div class="atlas-head"><h1>시스템 지식맵</h1>
-   <div class="row wrap">${btn('trace',I('play',15)+'요청 흐름 보기','primary')}
+   <div class="row wrap">${btn('trace',I('branch',15)+'요청 흐름 보기','primary')}
    <div class="toggle">${btn('graph',I('layers',15)+'계층도',view==='map'?'sel':'')}${btn('folders',I('folder',16)+'폴더 구조',view==='folders'?'sel':'')}</div></div></div>
    <div id="canvas"></div>
    <div class="map-bottom">${view==='folders'?link('concept','개념 사전 카드 보기 '+I('arrow',16),'textlink'):'<span>계층과 개념을 선택하면 관련 학습 자료가 열립니다.</span>'}${link('project/0','실전 프로젝트 '+I('arrow',16),'textlink')}</div>
@@ -331,20 +331,20 @@ function updateTrace(){
  $$('.layer-board .current').forEach(el=>el.classList.remove('current'))
  const active=step>=0?$('.layer-board '+targets[step]):null
  active?.classList.add('current')
- const label=['학생 입력','서버 권한 검사','교수 정책','Agent Loop','교재 검색','문맥 구성','모델 서빙','검산 도구','모델 재호출','평가','힌트 표시','관측'][step]
- $('#trace').innerHTML=step<0?'':`<div class="trace"><strong>${step+1} / ${steps.length} · ${label}</strong><span>${steps[step][1]}</span><div class="row compact">${btn('prev',I('back',16),'icon','이전 단계')}${btn('play',playTimer?'일시정지':'재생','mini') }${btn('next',I('arrow',16),'icon','다음 단계')}${btn('stop',I('close',16),'icon','흐름 닫기')}</div></div>`
- if(active){
-   const bounds=active.getBoundingClientRect()
-   const top=$('#trace').getBoundingClientRect().bottom+12
-   if(bounds.bottom>innerHeight-10||bounds.top<top||zoom>1)
-     active.scrollIntoView({block:'center',inline:'nearest'})
+ const labels=['학생 입력','권한 검사','교수 정책','실행기','교재 검색','문맥 구성','모델 서빙','검산 도구','모델 재호출','평가','힌트 표시','관측']
+ const toggle=$('[data-action=trace]')
+ toggle.setAttribute('aria-expanded',step>=0)
+ toggle.setAttribute('aria-controls','trace')
+ toggle.innerHTML=I('branch',15)+(step<0?'요청 흐름 보기':'요청 흐름 접기')
+ const trace=$('#trace')
+ if(step<0){trace.replaceChildren();return}
+ if(!trace.childElementCount){
+  trace.innerHTML=`<ol class="request-route" aria-label="질문부터 응답까지">${labels.map((label,i)=>
+   `<li>${btn('stage:'+i,`<small>${i+1}</small> ${label}`)}</li>`).join('')}</ol>
+   <div class="request-detail" aria-live="polite"></div>`
  }
-}
-function autoplay(){
- clearInterval(playTimer)
- if(step>=steps.length-1)step=0
- playTimer=setInterval(()=>{step++;if(step===steps.length-1){clearInterval(playTimer);playTimer=null}updateTrace()},4000)
- updateTrace()
+ trace.querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',i===step))
+ trace.querySelector('.request-detail').textContent=steps[step][1]
 }
 function openModule(i){
  const m=M[i], concepts=C.filter(c=>c.m===i)
@@ -403,10 +403,9 @@ function reader(sectionId=arg){
   const template=document.createElement('template')
   template.innerHTML=bookArticle(book,id,{words,extras,drill,snippets,sources:sourceLinks,
    why:paragraphs(c.why),how:paragraphs(c.how),math:paragraphs(c.math),
-   flow:flow(c.route.map(esc).join('>')),figure:illustration(id)})
+   flow:flow(c.route.map(esc).join('>'))})
   const article=template.content.firstElementChild
   const session=studySession('book/'+id)
-  bindIllustration(id,article)
   if(!check)practiceOrder(article.querySelector('.order'),c,session)
   restoreReading(article,session)
   return article
@@ -421,7 +420,7 @@ function reader(sectionId=arg){
  <section class="reason"><h2>왜 필요한가</h2>${paragraphs(c.why)}</section>
  <p class="definition">${esc(c.def)}</p>
  <section class="principle"><h2>동작 원리</h2>${paragraphs(c.how)}</section>
- ${illustration(id)}
+ ${illustration(id,0)}
  <details class="pathway"><summary>시스템 안의 위치 보기</summary>${flow(c.route.map(esc).join('>'))}</details>
  <section class="worked"><h2>${I('cap',21)} 수학 튜터에 적용하기</h2>${paragraphs(c.math)}<div class="apply"><b>적용할 때</b> ${esc(c.ex)}</div></section>
  ${drill}${snippets}
@@ -715,17 +714,24 @@ document.addEventListener('click',async e=>{
  case 'search':search();break
  case 'connections':connections();break
  case 'refresh':b.textContent='확인 중…';await connect();if(D.open)connections();break
- case 'help':modal(`<h2>Tutor Atlas 사용법</h2><p>교재 읽기에서는 196개 절을 순서대로 읽습니다. 목차에서 원하는 절을 고르거나 마지막으로 읽던 곳에서 계속하세요. 입문 수업은 12개 사례로 전체 흐름을 먼저 익힙니다. 원리와 실험 조건을 바꿔 보고 확인 문제를 맞히면 해당 수업이 완료됩니다.</p>${continueLink(guideProgress)}<p>지식맵의 폴더 구조에서 개념 사전 전체를 펼치거나 검색할 수 있습니다. 계층도에서 요청 흐름을 재생하고 관심 영역을 누르세요. ⌘ K로 기술 용어와 증상을 찾을 수 있습니다.</p><div class="callout">P0 · 시작 전 필수<br>P1 · 구현하며 학습<br>P2 · 목적 파악<br>P3 · 필요할 때 심화</div><p>시뮬레이터는 예시 값으로 작동합니다. ${localCLI?'Playground의 실행 버튼을 누르면 선택한 CLI에 입력을 보냅니다.':'온라인 Playground에서는 프롬프트를 작성하고 복사할 수 있습니다. 모델 실행은 로컬 앱에서 지원합니다.'} 진도와 메모는 이 브라우저에 저장됩니다.</p><p>JunyoungJung · 2026-12-14</p>${link('project/0','V0부터 시작하기','primary')}`);break
- case 'safety':clearInterval(playTimer);playTimer=null;updateTrace();modal(`<h2>Security · 보안</h2><p>학생의 요청이 들어와 기록으로 남을 때까지 각 단계의 권한과 데이터 범위를 확인합니다.</p>${[19,120,121,139,192,193,194].map(id=>link('read/'+id,C[id].name+' · '+C[id].title+I('chev',14),'result')).join('')}`);break
- case 'module':clearInterval(playTimer);playTimer=null;updateTrace();openModule(i);break
+ case 'help':modal(`<h2>Tutor Atlas 사용법</h2><p>교재 읽기에서는 196개 절을 순서대로 읽습니다. 목차에서 원하는 절을 고르거나 마지막으로 읽던 곳에서 계속하세요. 입문 수업은 12개 사례로 전체 흐름을 먼저 익힙니다. 원리와 실험 조건을 바꿔 보고 확인 문제를 맞히면 해당 수업이 완료됩니다.</p>${continueLink(guideProgress)}<p>지식맵의 폴더 구조에서 개념 사전 전체를 펼치거나 검색할 수 있습니다. 계층도에서 요청 순서를 살펴보고 관심 영역을 누르세요. ⌘ K로 기술 용어와 증상을 찾을 수 있습니다.</p><div class="callout">P0 · 시작 전 필수<br>P1 · 구현하며 학습<br>P2 · 목적 파악<br>P3 · 필요할 때 심화</div><p>시뮬레이터는 예시 값으로 작동합니다. ${localCLI?'Playground의 실행 버튼을 누르면 선택한 CLI에 입력을 보냅니다.':'온라인 Playground에서는 프롬프트를 작성하고 복사할 수 있습니다. 모델 실행은 로컬 앱에서 지원합니다.'} 진도와 메모는 이 브라우저에 저장됩니다.</p><p>JunyoungJung · 2026-12-14</p>${link('project/0','V0부터 시작하기','primary')}`);break
+ case 'safety':modal(`<h2>Security · 보안</h2><p>학생의 요청이 들어와 기록으로 남을 때까지 각 단계의 권한과 데이터 범위를 확인합니다.</p>${[19,120,121,139,192,193,194].map(id=>link('read/'+id,C[id].name+' · '+C[id].title+I('chev',14),'result')).join('')}`);break
+ case 'module':openModule(i);break
  case 'folders':case 'graph':{
    const next=cmd==='graph'?'map':cmd
    if(next!==view)location.hash=next==='map'?'map':'map/'+next
    break
  }
- case 'trace':if(view!=='map'){history.replaceState(null,'','#map');currentKey='map';activeSession=studySession('map');workspaceHeader()}view='map';step=0;atlas();autoplay();$('#canvas').scrollIntoView({block:'start'});break
- case 'prev':case 'next':case 'stop':clearInterval(playTimer);playTimer=null;step=cmd==='stop'?-1:Math.max(0,Math.min(steps.length-1,step+(cmd==='prev'?-1:1)));updateTrace();break
- case 'play':if(playTimer){clearInterval(playTimer);playTimer=null;updateTrace()}else autoplay();break
+ case 'trace':
+  if(view!=='map'){
+   studySession('map').step=0
+   location.hash='map'
+   break
+  }
+  step=step<0?0:-1
+  updateTrace()
+  break
+ case 'stage':step=i;updateTrace();break
  case 'fit':case 'plus':case 'minus':zoom=cmd==='fit'?1:Math.min(1.6,Math.max(.8,Math.round((zoom+(cmd==='plus'?.1:-.1))*10)/10));draw();break
  case 'reset':studySession('concept').filters=null;arg=null;if(location.hash!=='#concept')location.hash='concept';else concepts();break
  case 'star':state.saved=state.saved.includes(i)?state.saved.filter(x=>x!==i):[...state.saved,i];persist()

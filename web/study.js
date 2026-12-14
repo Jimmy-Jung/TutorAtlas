@@ -8,7 +8,8 @@ export function studySession(key) {
 
 export function captureReading(main,session,y=window.scrollY) {
  session.panels = [...main.querySelectorAll('details')].map(el=>el.open)
- session.figure = main.querySelector('[data-fig][aria-pressed=true]')?.dataset.fig
+ const choice=main.querySelector('[data-fig][aria-pressed=true]')
+ if(choice)session.figure=choice.dataset.fig
  session.y = y
 }
 

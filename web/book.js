@@ -1,6 +1,8 @@
 // JunyoungJung · 2026-12-14
 import {manuscript,openingExamples} from './chapters.js'
-import {loopArt,simulator,stepDemo} from './loop-demo.js'
+import {bookDiagram,hasLab,labTitle,simulator,updateExperiment} from './loop-demo.js'
+import {illustration,bindIllustration} from './figures.js'
+import {studySession} from './study.js'
 import {icon as I} from './icons.js'
 
 const storageKey='atlasBook1'
@@ -63,7 +65,7 @@ export function bookOutline(book,item,route,sectionLink,query=''){
  function matchesQuery(s){
   const {part,chapter,concept}=s
   if(number)return (number[2]==='부'?part:chapter).number===Number(number[1])
-  return [part.number+'부',part.title,chapter.number+'장',chapter.title,s.label,concept.title,concept.name].join(' ').toLowerCase().includes(q)
+  return [part.number+'부',part.title,chapter.number+'장',chapter.title,s.label,concept.title,concept.name,labTitle(s.id)||concept.figure?.title].join(' ').toLowerCase().includes(q)
  }
  return book.parts.map(part=>{
   const chapters=part.chapters.map(ch=>{
@@ -113,7 +115,8 @@ export function closeShelf(){
  $('#toc-toggle')?.setAttribute('aria-expanded','false')
 }
 export function setupBook(book,initial,{state,esc,preserve,activate,practice,saveNote,reading}){
- let item=initial,tab=reading.tool??(item.id===103?'sim':'words')
+ const experiment=s=>hasLab(s.id)||s.concept.figure.interactive
+ let item=initial,tab=reading.tool??(experiment(item)?'sim':'words')
  const initialOffset=chapterOffset(item.chapter)
  const shelf=$('#shelf'),bar=$('#bar'),tools=$('#book-tools'),body=document.body
  const icon=(id,key,name)=>`<button id="${id}" class="icon" aria-label="${name}" title="${name}">${I(key,19)}</button>`
@@ -124,7 +127,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
   <button class="icon" id="type-size" aria-label="큰 글자">가<span>+</span></button>
   ${icon('book-star','save','북마크')}${icon('focus-book','fit','집중 읽기')}${icon('open-tools','blocks','학습 도구 열기')}`
  shelf.innerHTML=`<div class="shelf-title"><b>교재 목차</b>${icon('toc-search','search','목차 검색')}${icon('toc-close','close','목차 닫기')}</div>
-  <input hidden type="search" id="toc-query" aria-label="교재 목차 검색" placeholder="부, 장, 절, 용어 검색">
+  <input hidden type="search" id="toc-query" aria-label="교재 목차 검색" placeholder="부, 장, 절, 용어, 그림 제목 검색">
   <nav id="toc-list" aria-label="교재 목차"></nav>
   <div class="shelf-bottom"><div class="row spread"><b id="book-count"></b><button class="textlink" id="toc-here" hidden>현재 절</button></div>
    <progress id="book-progress" max="${book.sections.length}" aria-label="교재 진도"></progress></div>`
@@ -141,7 +144,11 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  const narrow=matchMedia('(max-width:1119px)')
  const mobile=matchMedia('(max-width:900px)')
  narrow.addEventListener('change',closeShelf)
- mobile.addEventListener('change',closeShelf)
+ function layoutChanged(){
+  closeShelf()
+  if(!mobile.matches)requestAnimationFrame(()=>{if(!input.value.trim())revealCurrent()})
+ }
+ mobile.addEventListener('change',layoutChanged)
  const route=id=>'#book/'+id
  function sectionLink(s){
   return `<a href="${route(s.id)}" data-section="${s.id}" ${s===item?'aria-current="page"':''}>
@@ -203,6 +210,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  $('#open-tools').onclick=openTools
  function drawTools(){
   const {concept:c,id}=item
+  const session=studySession('book/'+id)
   const words=c.peerIDs.map(i=>{
    const s=book.byId.get(i)
    return `<details><summary>${esc(s.concept.title)}</summary><p>${esc(s.concept.def)}</p>
@@ -212,10 +220,14 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
   const title=`<div class="small-label">${item.label} · ${esc(c.name)}</div>${heading}`
   const panel=tab==='memo'?title+`<textarea aria-label="이 절의 메모" placeholder="읽다가 떠오른 생각을 적어 보세요.">${esc(state.notes[id]||'')}</textarea><p>이 브라우저에 자동 저장됩니다.</p>`:
    tab==='words'?heading+`<b>관련 개념</b>${words}`:
-   id===103?simulator():title+`<p>${esc(c.ex)}</p>${practice(c)}`
+   hasLab(id)?simulator(id,session.settings??[]):
+   c.figure.interactive?illustration(id,Number(session.figure??0)):title+`<p>${esc(c.ex)}</p>${practice(c)}`
   tools.innerHTML=`<header class="row spread"><b>학습 도구</b>${icon('close-tools','close','학습 도구 접기')}</header>
    <div class="book-tabs">${[['sim','lab','실험'],['words','book','개념'],['memo','pen','메모']].map(([k,key,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${I(key,15)}${t}</button>`).join('')}</div>
    <div class="tool-body">${panel}</div>`
+  if(tab==='sim'&&c.figure.interactive&&!hasLab(id)){
+   bindIllustration(id,tools,i=>{session.figure=i})
+  }
   if(tab==='memo')tools.querySelector('textarea').oninput=e=>saveNote(id,e.target.value)
  }
  tools.onclick=e=>{
@@ -224,8 +236,15 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
    else preserve(()=>body.classList.remove('tools-pinned'))
    $('#open-tools').focus({preventScroll:true})
   }
+  const setting=e.target.closest('[data-setting]')
+  if(setting){
+   const {id}=item
+   const session=studySession('book/'+id)
+   updateExperiment(id,session.settings??=[],setting)
+   return
+  }
   const choice=e.target.closest('[data-tab]')
-  if(choice){tab=choice.dataset.tab;drawTools();tools.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+  if(choice){tab=choice.dataset.tab;drawTools();tools.querySelector('.book-tabs [aria-pressed=true]').focus({preventScroll:true})}
  }
  function progress(){
   $('#book-count').textContent=read.size+' / '+book.sections.length+'절 읽음'
@@ -245,15 +264,13 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
    progress()
    store()
   }
-  const action=e.target.closest('[data-go]')?.dataset.go
-  if(!action)return
-  if(action==='sim'){activate(e.target.closest('article'));tab='sim';openTools();drawTools();return}
-  if(!stepDemo(...action.split(':')))return
-  const art=$('.loop-art'),sim=tools.querySelector('.sim')
-  if(art)art.outerHTML=loopArt()
-  if(sim)sim.outerHTML=simulator()
-  const control=$(e.target.closest('.loop-art')?'.loop-art':'.sim')?.querySelector(`[data-go="${action}"]`)
-  control?.focus({preventScroll:true})
+  if(e.target.closest('.book-practice')){
+   activate(e.target.closest('article'))
+   tab='sim'
+   openTools()
+   drawTools()
+   tools.querySelector('[data-tab=sim]').focus({preventScroll:true})
+  }
  }
  document.addEventListener('click',click)
  function show(s){
@@ -279,7 +296,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  return {show,get tool(){return tab},stop(){
   resize.disconnect()
   narrow.removeEventListener('change',closeShelf)
-  mobile.removeEventListener('change',closeShelf)
+  mobile.removeEventListener('change',layoutChanged)
   document.removeEventListener('click',click)
   tools.onclick=null
  }}
@@ -288,17 +305,20 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
 export function bookArticle(book,id,body){
  const item=book.byId.get(id), c=item.concept
  const {part,chapter,label}=item
+ const custom=hasLab(id)
+ const introduction=openingExamples[id]?`<p>${openingExamples[id]}</p>`:body.why
+ const definition=`<p class="book-definition"><b>${c.title}</b>　${c.def}</p>`
  return `<article class="reading textbook" data-book-id="${id}">
   <div class="book-part"><b>${part.number}부</b> ${part.title} ${I('chev',14)} ${chapter.number}장　${chapter.title}</div>
   <h1><span>${label}</span> ${c.title} <small>${c.name}</small></h1>
   <p class="opening">${item.intro} ${item.question}</p>
-  ${openingExamples[id]?`<p>${openingExamples[id]}</p>`:body.why}
-  <p class="book-definition"><b>${c.title}</b>　${c.def}</p>
-  ${id===103?loopArt():body.figure}
+  ${custom?'':introduction+definition}
+  ${custom?bookDiagram(id):illustration(id)}
+  ${custom||c.figure.interactive?`<button class="book-practice" aria-controls="book-tools">${I('lab',16)} 실험하기 ${I('arrow',15)}</button>`:''}
+  ${custom?definition+introduction:''}
   <h2>${id===103?'반복은 언제 끝날까?':'동작 원리'}</h2>${body.how}
   <div class="word-list"><b>${I('book',16)} 용어 풀이</b>${body.words}</div>
   <h2>수학 튜터에서 살펴보기</h2>${body.math}
-  ${id===103?body.figure:''}
   <p class="book-apply"><b>직접 해 보기</b>　${c.ex}</p>
   <details class="pathway"><summary>시스템 안의 위치 보기</summary>${body.flow}</details>
   ${body.drill}${body.snippets}
