@@ -78,3 +78,5 @@ playwright-cli -s=atlas-v4 close
 학생이 “정답 말고 단서만 줘”라고 요청했다면 어떤 문장을 전송해도 될까요? [V5](https://jimmy-jung.github.io/TutorAtlas/#project/5)에서는 시도 이력과 과제에 따라 설명과 힌트를 선택합니다.
 
 [과제 해설](explanation.md) · [모범 구현](v4_stream.py)
+
+[다음 로컬 실습 · V5 개인화 튜터](../v5-adaptive/README.md)

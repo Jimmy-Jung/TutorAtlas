@@ -82,3 +82,5 @@ curl -fsS http://127.0.0.1:8003/turns | python3 -m json.tool --no-ensure-ascii
 `citations`의 42쪽 원문과 답변을 비교하고 서버를 Ctrl+C로 종료하세요. 지금은 두 도구와 세 번의 모델 호출이 끝나야 화면에 결과를 보여 줄 수 있습니다. [V4](https://jimmy-jung.github.io/TutorAtlas/#project/4)에서는 도중에 진행 상황을 보여 주고 학생이 중지를 누르면 어떻게 처리할지 살펴봅니다.
 
 [과제 해설](explanation.md) · [모범 구현](v3_agent.py)
+
+[다음 로컬 실습 · V4 실시간 튜터 앱](../v4-streaming/README.md)

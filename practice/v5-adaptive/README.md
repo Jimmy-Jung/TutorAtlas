@@ -79,3 +79,5 @@ playwright-cli -s=atlas-v5 close
 [과제 해설](explanation.md) · [모범 구현](v5_adaptive.py)
 
 대체 힌트만 보면 원래 모델이 몇 번이나 정답을 말했는지 놓칠 수 있습니다. V6에서는 변경 전후를 문항별로 짝지어 새로 생긴 노출을 찾습니다.
+
+[다음 로컬 실습 · V6 평가와 회귀 검사](../v6-evaluation/README.md)

@@ -26,6 +26,13 @@ class PracticeExcerpts(unittest.TestCase):
             cwd=self.root, capture_output=True, text=True,
         )
 
+    def test_each_core_guide_links_to_the_next_local_practice(self):
+        guides = sorted((self.root / "practice").glob("v[0-6]-*/README.md"))
+        self.assertEqual(len(guides), 7)
+        for guide, following in zip(guides, guides[1:]):
+            with self.subTest(guide=guide.parent.name):
+                self.assertIn(f"](../{following.parent.name}/README.md)", guide.read_text())
+
     def test_regeneration_follows_the_executable_starter(self):
         source = self.root / "practice/v0-playground/starter.py"
         for comment in ("바꾸기 전", "바꾼 뒤 <질문> & 답변"):
