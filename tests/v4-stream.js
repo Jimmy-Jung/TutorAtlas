@@ -66,6 +66,17 @@ async page => {
  await complete(e)
  check((await find('trace').textContent()).includes(d+' · 이전 턴 제외'), '지연 도착')
  check(requests.filter(path=>path.startsWith('/turns/'+d+'/events')).length === 1, '중지한 턴 재구독')
+ // 실제 요청 실패 뒤에는 동일한 턴으로 복구한다.
+ await page.route('**/events?*', route=>route.abort('connectionreset'), {times:1})
+ const f = await ask('normal')
+ await status('연결 끊김')
+ check((await saved(f)).delivery.state === 'streaming', '요청 실패를 완료로 기록함')
+ await find('resume').click()
+ await status('답변 수신 중')
+ await find('stop').click()
+ await status('서버 취소 확인')
+ const active = await saved(f)
+ check(active.delivery.state === 'cancelled' && active.delivery.text === await find('answer').textContent(), '전송 중 취소')
  check(errors.length === 0, errors.join(', '))
  return '단절·중복·누락·중지·지연 도착과 기록 일치'
 }
