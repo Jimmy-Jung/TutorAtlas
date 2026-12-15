@@ -8,5 +8,6 @@
 | --- | --- | --- |
 | [V0 첫 번째 튜터](v0-playground/README.md) | 학생 질문을 고정하고 지시문에 따라 답변이 어떻게 달라지는지 확인합니다. | [시작 코드](v0-playground/starter.py) · [테스트](v0-playground/tests/test_playground.py) |
 | [V1 튜터 서버](v1-server/README.md) | 질문과 답변을 저장하고 재전송과 충돌을 구분합니다. 교재에서 확인할 주장도 찾습니다. | [시작 코드](v1-server/starter.py) · [테스트](v1-server/tests/test_server.py) |
+| [V2 교재를 읽는 튜터](v2-retrieval/README.md) | 문단을 검색하고 각 주장의 출처를 확인합니다. 근거 누락과 잘못된 인용을 구분합니다. | [시작 코드](v2-retrieval/starter.py) · [테스트](v2-retrieval/tests/test_retrieval.py) |
 
 가상 모델은 [광합성 수업의 공통 사례](../content/scenarios/photosynthesis.json)를 사용합니다. 로그인이나 API 키가 필요하지 않습니다. 각 단계에서 직접 실행하고 테스트한 뒤 해설과 모범 구현을 열어 비교해 보세요.
