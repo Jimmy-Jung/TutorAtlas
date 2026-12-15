@@ -95,3 +95,12 @@ def test_a_safe_clue_does_not_guarantee_learning(item, field, check, reason):
     leaked = lab.compare(before, after)
     assert leaked["rows"]["C3"]["after"]["verdict"] == "직접 노출"
     assert leaked["new_leaks"] == ["C3"]
+
+
+def test_an_unrun_new_question_is_missing():
+    after = lab.collect("after")
+    del after["B2"]
+    report = lab.compare(lab.collect("before"), after)
+    assert report["rows"]["B2"]["change"] == "실행 누락"
+    assert report["added"] == [] and report["missing"] == ["C3", "B2"]
+    assert (report["compared"], report["before_pass"], report["after_pass"]) == (5, 2, 3)

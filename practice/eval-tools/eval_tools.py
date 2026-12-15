@@ -75,7 +75,7 @@ def evaluate_runs(before, after):
             (True, False): "퇴행", (False, False): "실패 유지",
         }[was, now]
     for key in ADDED:
-        changes[key] = "새 문항"
+        changes[key] = "새 문항" if key in new else "실행 누락"
     return direct, {"before": old, "after": new, "changes": changes,
                     "totals": (count, passed_before, passed_after)}
 

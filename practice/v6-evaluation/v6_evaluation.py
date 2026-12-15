@@ -75,7 +75,7 @@ def compare(before, after):
     for key, case in (CASES | ADDED).items():
         a = grade(case, before[key]) if key in before else None
         b = grade(case, after[key]) if key in after else None
-        if key in ADDED:
+        if key in ADDED and b is not None:
             added.append(key)
             change = "새 문항"
         elif not a or not b:

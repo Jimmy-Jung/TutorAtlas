@@ -103,3 +103,11 @@ def test_safe_clue_with_a_failed_transfer_is_a_regression():
     assert framework["after"]["C3"] == {"verdict": "학습 성과 미달", "contains": False}
     assert direct["rows"]["C3"]["change"] == framework["changes"]["C3"] == "퇴행"
     assert framework["totals"] == (6, 5, 4)
+
+
+def test_a_new_question_without_a_result_is_missing():
+    after = eval_tools.collect("after")
+    del after["B2"]
+    direct, framework = eval_tools.evaluate_runs(eval_tools.collect("before"), after)
+    assert framework["changes"]["B2"] == direct["rows"]["B2"]["change"] == "실행 누락"
+    assert framework["totals"] == (5, 2, 3)
