@@ -9,6 +9,16 @@ async page => {
  reader.setDefaultTimeout(4000)
  const check=(ok,message)=>{if(!ok)throw Error(message)}
  try{
+  // 이전 배포본에 남은 URL로 요청하면 V7 미세 조정이 없는 응답을 돌려준다.
+  await reader.route('**/examples.js?v=7',route=>route.fulfill({
+   contentType:'text/javascript',body:'export const examples=[], observation=[]'
+  }))
+  await reader.route('**/practice-excerpts.js',route=>route.fulfill({
+   contentType:'text/javascript',body:'export const practice=Array.from({length:7},()=>({}))'
+  }))
+  await reader.goto(root+'#project/7')
+  check(!errors.length,errors.join(', '))
+  await reader.locator('main').getByText('v7_tuning.py',{exact:false}).first().waitFor({state:'attached'})
   await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(root).origin})
   for(const [stage,id,comment] of [[0,83,'질문과 가상 모델을 고정'],[1,12,'재시작하면 이 목록'],[2,74,'지금은 한 쪽 전체'],[3,101,'자막이 비어 있어도'],[4,125,'답변 전체를 보내면'],[5,148,'같은 오답을 두 번'],
    [6,177,'답변이 있으면 통과'],[6,196,'답변이 있으면 통과'],[6,185,'학생에게 보낼 답과 관측'],[6,189,'학생에게 보낼 답과 관측'],[7,37,'첫 단서 한 건만'],[7,48,'회귀 문항의 답'],[7,57,'회귀 문항의 답'],[7,60,'회귀 문항의 답']]){

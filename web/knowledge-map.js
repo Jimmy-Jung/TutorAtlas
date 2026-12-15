@@ -1,7 +1,7 @@
 // JunyoungJung · 2026-12-15
 import {curriculum} from './curriculum.js?v=7'
 import {topics} from './foundation-data.js?v=7'
-import {modules,versions} from './data.js?v=3'
+import {modules,versions} from './data.js?v=8'
 
 const views=['전체 구조','요청 흐름','선수 지식','구현 흐름']
 // 실습에서 손으로 작성하는 범위와 외부 모델·실행 환경이 맡는 범위를 구별한다.

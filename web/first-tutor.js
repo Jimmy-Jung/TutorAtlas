@@ -1,7 +1,7 @@
 // JunyoungJung · 2026-12-15
 import {esc} from './html.js'
 import {lesson} from './retrieval-data.js'
-import {practice} from './practice-excerpts.js'
+import {practice} from './practice-excerpts.js?v=8'
 import {topics} from './foundation-data.js?v=7'
 import {renderCases,bindCases} from './foundation-server.js'
 

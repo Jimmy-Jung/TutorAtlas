@@ -1,5 +1,5 @@
 // JunyoungJung · 2026-12-14
-import {course} from './course.js?v=2'
+import {course} from './course.js?v=8'
 import {icon} from './icons.js?v=7'
 
 const number = n => String(n + 1).padStart(2, '0')

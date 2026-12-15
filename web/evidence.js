@@ -1,6 +1,6 @@
 // JunyoungJung · 2026-12-15
 import {projectFoundations} from './foundations.js?v=7'
-import {practice} from './practice-excerpts.js'
+import {practice} from './practice-excerpts.js?v=8'
 import {lesson} from './retrieval-data.js'
 import {retrievalExperiment,bindRetrievalExperiment,localSearch} from './retrieval-lab.js'
 import {studySession} from './study.js?v=7'

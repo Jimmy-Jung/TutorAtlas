@@ -1,5 +1,5 @@
 // JunyoungJung · 2026-12-14
-import {question} from './course.js?v=2'
+import {question} from './course.js?v=8'
 export const modules=[
 ['LLM 기초','LLM Fundamentals','brain','var(--accent)',0,'학생의 질문을 모델이 처리할 토큰으로 바꾸고 다음 출력을 선택한다.','Swift의 String.count와 토큰 수는 다르다. 같은 질문도 표현과 토크나이저에 따라 입력 길이가 달라진다.'],
 ['백엔드','Backend Engineering','server','var(--accent)',1,'사용자를 확인하고 학습 시도와 요청의 생명주기를 관리한다.','Swift의 Task와 Python 코루틴 모두 중단 지점이 중요하다. 블로킹 작업은 이벤트 루프에서 분리한다.'],

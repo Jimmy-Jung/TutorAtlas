@@ -5,6 +5,20 @@ import {readFileSync} from 'node:fs'
 import {site} from './book-site.mjs'
 
 const {examples,observation}=await import(new URL('examples.js',site))
+test('이전 배포의 캐시가 남아도 V7을 표시하는 모듈과 생성한 실습은 같은 새 버전으로 읽는다',()=>{
+ const read=name=>readFileSync(new URL(name,site),'utf8')
+ const entry=read('index.html').match(/src="app\.js\?v=([^"]+)"/)?.[1]
+ assert.ok(entry && entry!=='7','이전 앱 주소를 재사용하면 새 모듈에 도달하지 못한다')
+ for(const [parent,children] of Object.entries({
+  app:['examples','reading','data','course','knowledge-map','guide','evidence','first-tutor'],
+  examples:['practice-excerpts'],evidence:['practice-excerpts'],'first-tutor':['practice-excerpts'],
+  'knowledge-map':['data'],data:['course'],guide:['course']
+ })){
+  const imports=Array.from(read(parent+'.js').matchAll(/from ['"]\.\/([^'"]+)['"]/g),m=>m[1])
+  for(const child of children)assert.ok(imports.includes(child+'.js?v='+entry),parent+' → '+child)
+ }
+})
+
 const stages=[
  ['v0-playground','tests/test_playground.py','solution.py'],
  ['v1-server','tests/test_server.py','v1_server.py'],
