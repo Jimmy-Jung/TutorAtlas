@@ -40,6 +40,10 @@ jobs:
           python3 -m unittest discover -s tests
           python3 build_book.py --output "$RUNNER_TEMP/site"
           BOOK_SITE="$RUNNER_TEMP/site" node --test tests/*.test.mjs
+      - name: Chrome에서 지식맵 네 관점과 연결 검사
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-save --ignore-scripts @playwright/cli@0.1.22
+          PATH="$RUNNER_TEMP/browser/node_modules/.bin:$PATH" BOOK_SITE="$RUNNER_TEMP/site" python3 tests/check_knowledge_map.py
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/site

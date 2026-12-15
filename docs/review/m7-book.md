@@ -25,7 +25,7 @@
 
 ## 자동 검사
 
-로컬 정적 생성본을 Python 3.14.4, Node.js 26.7.0, Chrome 159.0.8154.59로 검사했다. [Pages 작업](../../.github/workflows/pages.yml)의 Python·Node 검사 명령을 로컬에서 실행했다. 브라우저 검사와 외부 주소 조회는 별도로 수행했다.
+로컬 정적 생성본을 Python 3.14.4, Node.js 26.7.0, Chrome 159.0.8154.59로 검사했다. [Pages 작업](../../.github/workflows/pages.yml)은 Python·Node 검사에 이어 업로드할 정적 교재에서 Chrome으로 [지식맵 전수 검사](../../tests/knowledge-map.js)를 실행한다. 나머지 브라우저 검사와 외부 주소 조회는 별도로 수행했다.
 
 | 검사 | 결과 |
 |---|---|
@@ -39,20 +39,23 @@
 
 [참고 자료 원본](../../content/references/)에서 절별 410건과 영역별 111건의 URL을 합쳐 중복을 제외한 220개를 조회했다. 리디렉션을 따른 GET에서 219개는 HTTP 200, [JMIR 논문](https://games.jmir.org/2024/1/e55231/)은 HTTP 202였다. JMIR은 별도 원문 조회로 제목과 본문을 확인했다. 응답 코드만으로 각 문헌의 내용이나 접근 권한까지 판정할 수는 없다.
 
+[Pages의 지식맵 검사 명령](../../tests/check_knowledge_map.py)을 Python 3.12.13, Node.js 22.24.0, Playwright CLI 0.1.22로 로컬에서 재현했다. 자산 판본 검사까지 포함한 Python 35건, Node 113건과 정상본의 지식맵 788건을 통과했다. 정적 사본의 관련 절 링크를 `#book/999`로 바꾸면 기존 Node 검사 113건은 통과했지만 Chrome 검사에서 `#map/2 · 전체 구조 · 토큰과 토크나이저 → #book/999`를 출력하고 종료 코드 1을 반환했다.
+
 ## 재현
 
-[실습 의존성](../../practice/requirements.txt)을 설치한 Python 환경에서 저장소 루트를 기준으로 실행한다. BOOK_SITE는 원본과 분리한 정적 출력 경로로 지정한다.
+[실습 의존성](../../practice/requirements.txt)을 설치한 Python 환경에서 저장소 루트를 기준으로 실행한다. `BOOK_SITE`는 원본과 분리한 정적 출력 경로로 지정한다. Chrome과 Playwright CLI 0.1.22가 필요하다.
 
 ```sh
 python3 -m unittest discover -s tests
 python3 build_book.py --output "$BOOK_SITE"
 BOOK_SITE="$BOOK_SITE" node --test tests/*.test.mjs
+BOOK_SITE="$BOOK_SITE" python3 tests/check_knowledge_map.py
 ```
 
-정적 출력 폴더를 HTTP로 제공한 뒤 해당 주소를 Chrome의 Playwright CLI 세션에서 열고 다음 명령을 실행한다. 실패한 검사는 출력의 개념 ID나 주소를 기준으로 재현한다.
+나머지 브라우저 검사는 정적 출력 폴더를 HTTP로 제공한 뒤 해당 주소를 Chrome의 Playwright CLI 세션에서 열고 다음 명령을 실행한다. 실패한 검사는 출력의 개념 ID나 주소를 기준으로 재현한다.
 
 ```sh
-for test in knowledge-map learning-workspace foundation-workspace foundation-math vector-experiment retrieval-experiment reading-records m4-book
+for test in learning-workspace foundation-workspace foundation-math vector-experiment retrieval-experiment reading-records m4-book
 do
   playwright-cli --raw run-code --filename="tests/$test.js"
 done

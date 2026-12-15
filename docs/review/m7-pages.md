@@ -8,7 +8,7 @@
 
 [개편 전 공개본](https://github.com/Jimmy-Jung/TutorAtlas/actions/runs/49232778774)은 `bc216be3`이다. 이 판본과 비교하면 `book.css`, `guide.css`, `workspace.css`의 내용이 바뀌었어도 기존 브라우저가 같은 주소에서 예전 스타일을 가져올 수 있었다. 이제 [생성기](../../build_book.py)가 출력 파일 이름과 내용으로 판본을 정한다. 진입 화면과 모듈, 스타일, Markdown 요청에 같은 판본을 붙인다. 본문만 수정해도 자산 주소가 함께 바뀐다. 독자가 저장한 링크와 학습 기록의 ID는 그대로 둔다.
 
-Python 3.12 가상 환경과 Node.js 22에서 저장소 루트를 기준으로 실행한다. `BOOK_SITE`는 원본과 분리한 빈 출력 폴더의 절대 경로로 지정하고 환경 변수로 내보낸다. 이 검사가 통과한 커밋과 마지막 정상 배포 실행 번호를 기록해 둔다.
+Python 3.12 가상 환경과 Node.js 22, Chrome, Playwright CLI 0.1.22가 설치된 환경에서 저장소 루트를 기준으로 실행한다. `BOOK_SITE`는 원본과 분리한 빈 출력 폴더의 절대 경로로 지정하고 환경 변수로 내보낸다. 이 검사가 통과한 커밋과 마지막 정상 배포 실행 번호를 기록해 둔다.
 
 ```sh
 git rev-parse HEAD
@@ -18,7 +18,10 @@ python3 -m pytest -q practice
 python3 -m unittest discover -s tests
 python3 build_book.py --output "${BOOK_SITE:?}"
 BOOK_SITE="$BOOK_SITE" node --test tests/*.test.mjs
+BOOK_SITE="$BOOK_SITE" python3 tests/check_knowledge_map.py
 ```
+
+[지식맵 검사](../../tests/check_knowledge_map.py)는 정적 출력 폴더만 임시 포트로 제공하고 Chrome에서 [네 관점과 연결](../../tests/knowledge-map.js)을 검사한 뒤 서버와 브라우저를 닫는다. 오류가 나면 Pages 업로드 전에 작업이 실패한다. 로그에서 주소와 개념 ID, 관점, 문제가 된 링크를 확인한다.
 
 로컬 앱은 요청마다 캐시를 쓰지 않도록 응답한다. 아래 비교는 로컬 앱의 HTTP 응답과 정적 교재에서 JS·CSS·HTML의 버전 매개변수만 빼고 대조한다. Markdown은 바이트 그대로 비교한다.
 
