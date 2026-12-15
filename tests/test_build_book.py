@@ -55,6 +55,27 @@ class PublishedBook(unittest.TestCase):
         self.assertIn("| Tokenizer / Token |", (self.site / "Handbook.md").read_text())
         self.assertIn("Attention Is All You Need", (self.site / "references.md").read_text())
 
+    def test_reference_page_rejects_invisible_sources_with_line_number(self):
+        source = self.root / "content/references/modules.md"
+        original = source.read_text()
+        for row in ("11 [이름](https://example.org)", "1 [사라진 주소](https://)",
+                    "2 [로컬](http://localhost:8000)", "3 [빈 주소]()"):
+            with self.subTest(row=row):
+                source.write_text(original.rstrip() + "\n" + row + "\n")
+                result = self.publish()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"modules.md:{len(original.splitlines()) + 1}", result.stderr)
+                self.assertIn(row, result.stderr)
+
+    def test_reference_page_reports_missing_categories(self):
+        source = self.root / "content/references/modules.md"
+        rows = source.read_text().splitlines()
+        source.write_text("\n".join(row for row in rows if not row.startswith("10 ")))
+        result = self.publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("modules.md", result.stderr)
+        self.assertIn("영역 누락 · 10", result.stderr)
+
     def test_prediction_keeps_the_original_section_and_answer(self):
         exercise = self.root / "content/exercises/70.md"
         exercise.write_text("개념 질문\n\n개념 풀이\n\n## 결과 예측\n\n예측 질문\n\n예측 풀이")

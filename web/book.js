@@ -6,7 +6,7 @@ import {forConcept,showFoundations} from './foundations.js?v=7'
 import {conceptMap} from './knowledge-map.js?v=8'
 import {hasChapterLab} from './workshop.js?v=7'
 import {studySession} from './study.js?v=7'
-import {setupShelf,closeShelf,openOverlay,cycleTab,resizePanel,trackPanel} from './shelf.js'
+import {setupShelf,closeShelf,openOverlay,cycleTab,resizePanel,trackPanel,showPosition,showProgress} from './shelf.js'
 import {icon as I} from './icons.js?v=7'
 
 function basicsMenu(id,title,esc){
@@ -78,9 +78,11 @@ export function rememberSection(id,session){
  store()
 }
 
+const readCount=book=>`${book.sections.length}절 중 ${read.size}절 읽음`
+
 export function bookLink(book){
  const item=book.byId.get(historyBook.last)??book.sections[0]
- return `<a class="guide-resume" href="#book/${item.id}">${I('book',22)}<span><b>교재 ${historyBook.last==null?'읽기':'이어서 읽기'}</b>　${item.label} ${item.concept.title}</span><small>${read.size} / ${book.sections.length}절 읽음</small>${I('arrow')}</a>`
+ return `<a class="guide-resume" href="#book/${item.id}">${I('book',22)}<span><b>교재 ${historyBook.last==null?'읽기':'이어서 읽기'}</b>　${item.label} ${item.concept.title}</span><small>${readCount(book)}</small>${I('arrow')}</a>`
 }
 
 const $=selector=>document.querySelector(selector)
@@ -143,7 +145,6 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  const bar=$('#bar'),tools=$('#book-tools'),body=document.body
  const icon=(id,key,name)=>`<button id="${id}" class="icon" aria-label="${name}" title="${name}">${I(key,19)}</button>`
  $('#page-controls').innerHTML=`
-  <span class="page-count"></span>
   <button class="icon" data-action="search" aria-label="통합 검색">${I('search',19)}</button>
   <button class="icon" id="type-size" aria-label="큰 글자">가<span>+</span></button>
   ${icon('book-star','save','북마크')}${icon('focus-book','fit','집중 읽기')}${icon('open-tools','blocks','학습 도구 열기')}`
@@ -242,7 +243,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
   }).join('')
   const heading=`<h3>${esc(c.title)}</h3>`
   const title=`<div class="small-label">${item.label} · ${esc(c.name)}</div>${heading}`
-  const panel=tab==='memo'?title+`<textarea aria-label="이 절의 메모" placeholder="읽다가 떠오른 생각을 적어 보세요.">${esc(state.notes[id]||'')}</textarea><p>이 브라우저에 자동 저장됩니다.</p>`:
+  const panel=tab==='memo'?title+`<textarea aria-label="이 절의 메모" placeholder="읽다가 떠오른 생각을 적어 보세요."></textarea><p>이 브라우저에 자동 저장됩니다.</p>`:
    tab==='basics'?heading+basicsMenu(id,c.title,esc):
    tab==='words'?heading+`<b>관련 개념</b>${words}<a href="#map/${id}" class="textlink">이 개념의 네 관점 보기</a>`:
    hasLab(id)?simulator(id,session.settings??[]):
@@ -255,7 +256,11 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
   if(tab==='sim'&&c.figure.interactive&&!hasLab(id)){
    bindIllustration(id,tools,i=>{session.figure=i})
   }
-  if(tab==='memo')tools.querySelector('textarea').oninput=e=>saveNote(id,e.target.value)
+  if(tab==='memo'){
+   const editor=tools.querySelector('textarea')
+   editor.value=state.notes[id]||''
+   editor.oninput=e=>saveNote(id,e.target.value)
+  }
  }
  tools.onclick=e=>{
   const link=plainLink(e)
@@ -291,8 +296,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
   if(choice){tab=choice.dataset.tab;drawTools();tools.querySelector('.book-tabs [aria-pressed=true]').focus({preventScroll:true})}
  }
  function progress(){
-  $('#book-count').textContent=read.size+' / '+book.sections.length+'절 읽음'
-  $('#book-progress').value=read.size
+  showProgress('#book-count',read.size,readCount(book))
  }
  function click(e){
   const toggle=e.target.closest('.read-toggle')
@@ -321,7 +325,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  function show(s){
   const changed=item.chapter!==s.chapter
   item=s
-  $('.page-count').textContent=(item.position+1)+' / '+book.sections.length
+  showPosition(item.label,item.concept.title)
   const star=$('#book-star')
   star.dataset.action='star:'+item.id
   star.setAttribute('aria-pressed',state.saved.includes(item.id))
@@ -338,7 +342,15 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  }
  progress()
  show(item)
- return {show,get tool(){return tab},stop(){
+ function editMemo(){
+  tab='memo'
+  drawTools()
+  openTools()
+  const editor=tools.querySelector('textarea')
+  editor.focus({preventScroll:true})
+  editor.setSelectionRange(editor.value.length,editor.value.length)
+ }
+ return {show,editMemo,get tool(){return tab},stop(){
   $('.book-basics')?.close()
   resize.disconnect()
   narrow.removeEventListener('change',resizeTools)

@@ -9,6 +9,7 @@ async page => {
  const check=(ok,msg)=>{if(!ok)throw Error(reader.viewportSize().width+'px · '+msg)}
  const contents=name=>reader.getByRole('navigation',{name,exact:true})
  const lessons=contents('수업 목차')
+ const position=name=>reader.getByRole('banner').getByText(name,{exact:true}).waitFor()
  const current=lessons.locator('[aria-current]')
  const root=page.url().split('#')[0]
  try{
@@ -18,6 +19,7 @@ async page => {
    const book=await contents('교재 목차').boundingBox()
    await reader.getByRole('link',{name:'입문 수업',exact:true}).click()
    await current.waitFor()
+   await position('01 토큰과 임베딩')
    const list=await lessons.boundingBox()
    const article=await reader.getByRole('article').boundingBox()
    check(list.x===book.x&&list.width===book.width&&list.x+list.width<=article.x,'교재와 같은 왼쪽 목차')
@@ -56,23 +58,30 @@ async page => {
   const answer=reader.getByRole('button',{name:/각 토크나이저가 나눈 조각/})
   const choice=reader.getByRole('button',{name:'합성 제외'})
   const progress=reader.getByRole('progressbar',{name:'완료한 수업'})
+  await position('01 토큰과 임베딩')
+  await toggle.click()
+  check(await reader.getByText('12개 수업 중 0개 완료',{exact:true}).isVisible(),'수업 열기만으로 완료하지 않음')
+  await close.click()
   await choice.click()
   await answer.click()
   for(const width of [390,901,1360,900]){
    await reader.setViewportSize({width,height:740})
    if(width<=900)await toggle.click()
    await lessons.getByRole('link',{name:/완료.*토큰과 임베딩.*V0/}).waitFor()
-   check(await progress.evaluate(el=>el.value===1&&el.max===12),'1 / 12 완료')
+   check(await progress.evaluate(el=>el.value===1&&el.max===12),'12개 수업 중 1개 완료')
    await lessons.getByRole('link',{name:/02.*어텐션/}).press('Enter')
    await reader.getByRole('heading',{name:'‘그 물’은 어디에서 왔을까?'}).waitFor()
+   await position('02 어텐션')
    check(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'본문 너비')
    if(width<=900){
     check(!await lessons.isVisible(),'수업 이동 후 패널 닫기')
     await toggle.click()
    }
+   check(await reader.getByText('12개 수업 중 1개 완료',{exact:true}).isVisible(),'수업 이동 후 완료 수 유지')
    check((await current.innerText()).includes('어텐션'),'02 어텐션 강조')
    await lessons.getByRole('link',{name:/토큰과 임베딩/}).click()
    await answer.waitFor()
+   await position('01 토큰과 임베딩')
    check(await answer.getAttribute('aria-pressed')==='true'&&await choice.getAttribute('aria-pressed')==='true','풀이와 실험 유지')
   }
   check(!errors.length,errors.join(', '))

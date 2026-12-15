@@ -25,7 +25,8 @@ html:has(.book-mode){overflow-anchor:none}
 .book-mode.large-type{--text-size:20px}
 .book-mode #bar [aria-pressed=true]{color:var(--accent);background:var(--tint)}
 #book-star[aria-pressed=true] svg{fill:var(--accent)}
-.page-count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.reading-position{min-width:0;font-size:13px;line-height:1.45;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;word-break:keep-all}
 .has-shelf #shelf,.book-mode #book-tools{position:fixed;display:flex;flex-direction:column;z-index:5;background:#fff;inset:var(--bar-height) auto 0 var(--rail);width:var(--tree);border-right:1px solid var(--line)}
 .shelf-title,#book-tools header{display:flex;align-items:center;gap:5px;padding:15px 14px 12px 20px;font-size:16px}
 .shelf-title b{margin-right:auto;display:flex;align-items:center;min-height:32px}
@@ -76,7 +77,7 @@ html:has(.book-mode){overflow-anchor:none}
  .has-shelf #shelf{display:none}
  .has-shelf.toc-open #shelf{display:flex;inset:0 auto 0 0;width:min(340px,92vw);z-index:9}
  .toc-open{overflow:hidden}
- .page-count{border-left:1px solid var(--line);padding-left:12px}
+ .reading-position{border-left:1px solid var(--line);padding-left:8px}
  #toc-close,#toc-toggle{display:inline-flex}
  #toc-toggle{color:var(--accent);font-weight:620;gap:6px;min-height:38px}
  .book-mode #main{padding:0 5vw 48px}
@@ -84,7 +85,7 @@ html:has(.book-mode){overflow-anchor:none}
 }
 @media(max-width:560px){
  .book-mode #bar .icon{min-width:30px;min-height:38px}
- .book-mode #bar .page-count{font-size:12px;padding-left:6px;margin-left:3px;white-space:nowrap}
+ .reading-position{font-size:12px;padding-left:6px}
  .textbook .book-part{font-size:12px}
  .textbook.reading h1{font-size:26px}
  .textbook h1 small{display:block;margin:5px 0 0;font-size:14px}
@@ -97,7 +98,6 @@ html:has(.book-mode){overflow-anchor:none}
 @media print{body[data-page=learn] #main,.book-mode #main,.book-mode .page{margin:0}.has-shelf #shelf,.book-mode #book-tools,.book-mode #bar,.book-mark{display:none}}
 
 .book-mode #book-tools{background:white}
-.page-count:before{content:'위치 ';font-size:12px}
 .textbook.reading h1{font-weight:730;letter-spacing:-.04em;word-break:keep-all;overflow-wrap:anywhere}
 .textbook.reading h1 span{margin-right:.14em}
 .textbook.reading h1 small{color:var(--muted);word-break:normal}
@@ -106,5 +106,4 @@ html:has(.book-mode){overflow-anchor:none}
 .textbook.reading>p,.textbook.reading .opening{color:var(--body)}
 #book-tools p{color:#455a74}
 .book-practice{display:flex;margin:-18px 0 22px auto}
-@media(max-width:900px){.page-count:before{content:none}}
 @media print{.book-mode #book-tools,.book-practice{display:none}}

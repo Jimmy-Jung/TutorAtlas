@@ -75,6 +75,18 @@ export function closeShelf(){
  ;(returnTo.isConnected?returnTo:trigger).focus({preventScroll:true})
 }
 
+export function showPosition(number,title){
+ const position=$('.reading-position')
+ position.textContent=position.title=number+' '+title
+}
+
+export function showProgress(counter,value,text){
+ const bar=$('#shelf progress')
+ $(counter).textContent=text
+ bar.value=value
+ bar.setAttribute('aria-valuetext',text)
+}
+
 export function setupShelf({label,search='',query='',footer,reveal}){
  const shelf=$('#shelf')
  shelf.setAttribute('aria-label',label+' 탐색')
@@ -83,7 +95,8 @@ export function setupShelf({label,search='',query='',footer,reveal}){
   ${query}<nav id="toc-list" aria-label="${label} 목차"></nav>
   <div class="shelf-bottom">${footer}</div>`
  $('#page-controls').insertAdjacentHTML('afterbegin',
-  `<button id="toc-toggle">${icon('book',19)} 목차</button>`)
+  `<button id="toc-toggle">${icon('book',19)} 목차</button>
+   <span class="reading-position"></span>`)
  trackPanel(shelf,$('#toc-toggle'))
  $('#toc-toggle').onclick=e=>{
   openOverlay(shelf,e.currentTarget)
