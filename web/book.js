@@ -5,7 +5,7 @@ import {illustration,bindIllustration} from './figures.js?v=7'
 import {forConcept,foundationLinks} from './foundations.js?v=7'
 import {hasChapterLab} from './workshop.js?v=7'
 import {studySession} from './study.js?v=7'
-import {setupShelf,closeShelf} from './shelf.js'
+import {setupShelf,closeShelf,showPosition,showProgress} from './shelf.js'
 import {icon as I} from './icons.js?v=7'
 
 const storageKey='atlasBook1'
@@ -28,9 +28,11 @@ export function rememberSection(id,session){
  store()
 }
 
+const readCount=book=>`${book.sections.length}절 중 ${read.size}절 읽음`
+
 export function bookLink(book){
  const item=book.byId.get(historyBook.last)??book.sections[0]
- return `<a class="guide-resume" href="#book/${item.id}">${I('book',22)}<span><b>교재 ${historyBook.last==null?'읽기':'이어서 읽기'}</b>　${item.label} ${item.concept.title}</span><small>${read.size} / ${book.sections.length}절 읽음</small>${I('arrow')}</a>`
+ return `<a class="guide-resume" href="#book/${item.id}">${I('book',22)}<span><b>교재 ${historyBook.last==null?'읽기':'이어서 읽기'}</b>　${item.label} ${item.concept.title}</span><small>${readCount(book)}</small>${I('arrow')}</a>`
 }
 
 const $=selector=>document.querySelector(selector)
@@ -93,7 +95,6 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  const bar=$('#bar'),tools=$('#book-tools'),body=document.body
  const icon=(id,key,name)=>`<button id="${id}" class="icon" aria-label="${name}" title="${name}">${I(key,19)}</button>`
  $('#page-controls').innerHTML=`
-  <span class="page-count"></span>
   <button class="icon" data-action="search" aria-label="통합 검색">${I('search',19)}</button>
   <button class="icon" id="type-size" aria-label="큰 글자">가<span>+</span></button>
   ${icon('book-star','save','북마크')}${icon('focus-book','fit','집중 읽기')}${icon('open-tools','blocks','학습 도구 열기')}`
@@ -226,8 +227,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
   if(choice){tab=choice.dataset.tab;drawTools();tools.querySelector('.book-tabs [aria-pressed=true]').focus({preventScroll:true})}
  }
  function progress(){
-  $('#book-count').textContent=read.size+' / '+book.sections.length+'절 읽음'
-  $('#book-progress').value=read.size
+  showProgress('#book-count',read.size,readCount(book))
  }
  function click(e){
   const toggle=e.target.closest('.read-toggle')
@@ -255,7 +255,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  function show(s){
   const changed=item.chapter!==s.chapter
   item=s
-  $('.page-count').textContent=(item.position+1)+' / '+book.sections.length
+  showPosition(item.label,item.concept.title)
   const star=$('#book-star')
   star.dataset.action='star:'+item.id
   star.setAttribute('aria-pressed',state.saved.includes(item.id))

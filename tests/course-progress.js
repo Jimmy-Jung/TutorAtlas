@@ -10,7 +10,7 @@ async page => {
  const right=reader.getByRole('button',{name:'B 각 토크나이저가 나눈 조각'})
  const first=reader.getByRole('navigation',{name:'수업 목차'}).getByRole('link',{name:/완료/}).filter({hasText:'토큰과 임베딩'})
  const completed=async()=>{
-  check(await reader.getByText('1 / 12 완료',{exact:true}).isVisible(),'수업 목차의 완료 수')
+  check(await reader.getByText('12개 수업 중 1개 완료',{exact:true}).isVisible(),'수업 목차의 완료 수')
   check(await first.isVisible(),'01 완료 표시')
  }
  const review=async()=>{
@@ -27,7 +27,7 @@ async page => {
   await reader.reload()
   await review()
   await reader.goto(root+'#mine')
-  const next=reader.getByRole('link',{name:/이어서 학습하기.*02\. 어텐션.*1 \/ 12 수업 완료/})
+  const next=reader.getByRole('link',{name:/이어서 학습하기.*02\. 어텐션.*12개 수업 중 1개 완료/})
   await next.click()
   await reader.waitForURL('**/#learn/1')
   await reader.goto(root+'#learn/0')
