@@ -27,6 +27,7 @@ async page => {
  }
  try{
   await reader.goto(root+'#mine')
+  await reader.getByRole('heading',{name:'나의 학습'}).waitFor()
   await reader.evaluate(()=>{
    localStorage.setItem('atlas1',JSON.stringify({saved:[3],progress:{3:'이해 완료'},notes:{3:'임베딩 메모'}}))
    localStorage.setItem('atlasBook1',JSON.stringify({last:3,read:[3],view:{y:180}}))
