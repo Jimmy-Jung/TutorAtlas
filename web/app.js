@@ -240,8 +240,13 @@ function render(){
  lastModule=page;D.close()
  ;[page,arg]=location.hash.slice(1).split('/')
  if(page==='evidence'&&lastModule==='book')evidenceStart??=from
- if(page==='foundations'&&lastModule!=='foundations')foundationOrigin=from
- const pages={foundations:()=>showFoundations(main,arg,foundationOrigin,book,esc),book:textbook,evidence:()=>showEvidence(main,arg,{esc,codeSnippet,exampleBody,evidenceStart}),learn,map:atlas,concept:concepts,read:reader,project:projects,issue:trouble,arch:architecture,refs:references,mine:mine,lab:playground,sim:simulation,runs:historyPage}
+ if(page==='foundations'){
+  // 관련 절에서 뒤로 온 경우에도 이 방문을 시작한 원래 절과 위치로 돌아간다.
+  foundationOrigin=history.state?.foundationOrigin??(lastModule==='foundations'
+   ?foundationOrigin:{key:from,y:activeSession?.y,panels:activeSession?.panels})
+  history.replaceState({...history.state,foundationOrigin},'')
+ }
+ const pages={foundations:()=>showFoundations(main,arg,foundationOrigin.key,book,esc),book:textbook,evidence:()=>showEvidence(main,arg,{esc,codeSnippet,exampleBody,evidenceStart}),learn,map:atlas,concept:concepts,read:reader,project:projects,issue:trouble,arch:architecture,refs:references,mine:mine,lab:playground,sim:simulation,runs:historyPage}
  if(!Object.hasOwn(pages,page))page='book'
  document.body.classList.toggle('book-mode',page==='book')
  if(page!=='book'){
@@ -724,6 +729,10 @@ function connections(){
 document.addEventListener('change',e=>{if(e.target.name==='provider')showResults()})
 document.addEventListener('click',async e=>{
  const a=e.target.closest('a')
+ if(page==='foundations'&&a?.matches('.return-study')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
+  const {key,y,panels}=foundationOrigin
+  Object.assign(studySession(key.startsWith('map/')&&key!=='map/folders'?'map':key),{y,panels})
+ }
  if(a?.hasAttribute('data-evidence-return')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)evidenceStart=undefined
  if(a?.closest('#workspace-rail')){
   if(a.hasAttribute('aria-current')&&!e.metaKey&&!e.ctrlKey)e.preventDefault()

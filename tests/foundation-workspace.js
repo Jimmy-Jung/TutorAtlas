@@ -53,6 +53,39 @@ async page=>{
    await entry.waitFor()
    check(reader.url().endsWith('#'+route),label+' 돌아가기')
   }
+  const probability=reader.getByRole('article',{name:'확률과 조건부 확률'})
+  const back=link('읽던 교재로 돌아가기').first()
+  const related=probability.locator('footer a[href="#book/159"]')
+  const openProbability=async id=>{
+   const book=reader.locator('article[data-book-id="'+id+'"]')
+   const panel=book.locator('details').filter({hasText:'기초 설명 · 확률과 조건부 확률'})
+   await panel.locator('summary').click()
+   const entry=panel.getByRole('link',{name:'기초 지식맵에서 이어 보기'})
+   await entry.scrollIntoViewIfNeeded()
+   const y=(await entry.boundingBox()).y
+   await entry.click()
+   await probability.waitFor()
+   return {entry,y}
+  }
+  await reader.goto(root+'#book/156')
+  const start=await openProbability(156)
+  await probability.getByLabel('추측 정답률').selectOption('0.9')
+  await related.click()
+  await reader.locator('article[data-book-id="159"]').waitFor()
+  await reader.goBack()
+  await probability.waitFor()
+  check(await back.getAttribute('href')==='#book/156','관련 교재에서 뒤로 간 뒤 출발점 '+await back.getAttribute('href'))
+  check(await probability.getByLabel('추측 정답률').inputValue()==='0.9','뒤로 간 뒤 실험 조건')
+  await back.click()
+  await start.entry.waitFor()
+  check(Math.abs((await start.entry.boundingBox()).y-start.y)<2,'출발 절의 펼친 설명과 읽던 위치')
+  await reader.goto(root+'#book/159')
+  await openProbability(159)
+  check(await back.getAttribute('href')==='#book/159','같은 주제를 새로 열면 최근 출발점 사용')
+  const direct=await context.newPage()
+  await direct.goto(root+'#foundations/probability')
+  await direct.getByRole('article',{name:'확률과 조건부 확률'}).waitFor()
+  check(!await direct.getByRole('link',{name:/돌아가기/}).count(),'직접 연 기초 설명에 출발점 없음')
   check(!errors.length,errors.join(', '))
   return '기초 지식맵과 원래 학습 화면 복원 통과'
  }catch(e){throw Error(reader.url()+' '+e.message+' '+errors.join(', '))}
