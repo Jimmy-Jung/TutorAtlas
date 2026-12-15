@@ -3,7 +3,16 @@ import {course} from './course.js?v=8'
 import {icon} from './icons.js?v=7'
 
 const number = n => String(n + 1).padStart(2, '0')
-const passed = (record,i) => record[i]?.answer === course[i].quiz[1]
+const passed = (record,i) => record[i]?.completed ?? (record[i]?.answer === course[i].quiz[1])
+const lessonRecord = (record,i) => record[i]??={step:0,variant:0}
+
+export function recordAnswer(record,index,answer) {
+ const local=lessonRecord(record,index)
+ // 이전 기록에는 answer만 있으므로 새 답으로 덮기 전에 완료 여부를 확인한다.
+ local.completed=passed(record,index) || answer===course[index].quiz[1]
+ local.answer=answer
+}
+
 const count = record => course.filter((_,i)=>passed(record,i)).length
 export function resume(record) {
  const i = record.last ?? 0
@@ -42,8 +51,8 @@ function diagram(index,step,example) {
 export function showCourse({main,index,record,save,conceptFor,glossary,projectCode}) {
  if(!course[index]) index=resume(record)
  const c=course[index]
- const local=record[index]??={step:0,variant:0}
- record.last=index
+ const local=lessonRecord(record,index)
+ if(record.last==null || !passed(record,index)) record.last=index
  save()
  const [question,correct,...answers]=c.quiz
  const next=index+1
@@ -126,7 +135,8 @@ export function showCourse({main,index,record,save,conceptFor,glossary,projectCo
  }
  function change(key,value){
   if(key==='variant') delete local.values
-  local[key]=value
+  if(key==='answer') recordAnswer(record,index,value)
+  else local[key]=value
   save()
   if(key==='step') walk()
   else if(key==='variant') compare()
