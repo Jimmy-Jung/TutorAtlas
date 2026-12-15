@@ -8,8 +8,9 @@ import {retrievalExperiment,bindRetrievalExperiment} from './retrieval-lab.js'
 import {vectorExperiment,bindVectorExperiment} from './vector-lab.js'
 import {curriculum} from './curriculum.js?v=7'
 import {navigation,rememberTab} from './navigation.js?v=7'
+import {closeShelf} from './shelf.js'
 import {scrollReader} from './scroll-reader.js'
-import {makeBook,historyBook,bookLink,bookArticle,setupBook,closeShelf,rememberSection} from './book.js?v=7'
+import {makeBook,historyBook,bookLink,bookArticle,setupBook,rememberSection} from './book.js?v=7'
 import {lectureRun} from './loop-demo.js?v=2'
 import {course,prompts} from './course.js?v=8'
 import {showCourse,continueLink,resume} from './guide.js?v=8'
@@ -167,8 +168,7 @@ function showFolders(canvas){
 
 history.scrollRestoration='manual'
 let activeSession, currentKey, referenceFrom
-function glossaryPreview(id,contents){
- if(id===null)return modal(contents)
+function glossaryPreview(id){
  const c=conceptFor(id)
  modal(`<h2>${esc(c.title)}</h2><p class="purple">${esc(c.name)}</p><p>${esc(c.def)}</p><div class="callout">${esc(c.why)}</div><div class="row wrap">${btn('close','읽던 곳으로','primary')}${link('read/'+id,'개념 자세히 보기 '+I('arrow',15),'btn')}</div>`)
 }
@@ -228,6 +228,10 @@ main.addEventListener('toggle',scheduleBookSave,true)
 main.addEventListener('input',scheduleBookSave)
 main.addEventListener('click',scheduleBookSave)
 $('#toc-veil').onclick=closeShelf
+matchMedia('(max-width:900px)').addEventListener('change',e=>{
+ closeShelf()
+ if(page==='learn'&&!e.matches)$('#toc-list [aria-current]')?.scrollIntoView({block:'nearest'})
+})
 function render(){
  closeShelf()
  if(activeSession){
@@ -251,6 +255,7 @@ function render(){
  const pages={foundations:()=>showFoundations(main,arg,foundationOrigin.key,book,esc),book:textbook,evidence:()=>showEvidence(main,arg,{esc,codeSnippet,exampleBody,evidenceStart}),learn,map:atlas,concept:concepts,read:reader,project:projects,issue:trouble,arch:architecture,refs:references,mine:mine,lab:playground,sim:simulation,runs:historyPage}
  if(!Object.hasOwn(pages,page))page='book'
  document.body.classList.toggle('book-mode',page==='book')
+ document.body.classList.toggle('has-shelf',page==='book'||page==='learn')
  if(page!=='book'){
   for(const el of $$('#shelf,#book-tools'))el.replaceChildren()
   document.body.classList.remove('focused','large-type')
