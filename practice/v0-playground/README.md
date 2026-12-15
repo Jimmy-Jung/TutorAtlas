@@ -74,6 +74,8 @@ V0_PROGRAM=starter.py python3 -m pytest -q tests
 
 [과제 해설](explanation.md) · [모범 구현](solution.py)
 
+[선택 실습 · 실제 모델과 비교하기](../model-api/README.md)에서는 두 번째 지시문과 질문을 고정하고 모델만 바꿔 봅니다.
+
 ## 다음 문제 · 앱에서 답변을 놓쳤다면?
 
 터미널을 닫으면 방금 나눈 대화를 다른 앱에서 다시 열 수 없습니다. [V1 튜터 서버](../v1-server/README.md)는 방금 비교한 두 번째 답변을 저장합니다. 응답을 받기 전에 연결이 끊겨 앱이 다시 요청하면 대화가 몇 건 남아야 할까요?

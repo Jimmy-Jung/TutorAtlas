@@ -80,6 +80,8 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 [사용 가이드](docs/guide.md)에서 목차 검색, 메모, 학습 기록과 개념별 실험 방법을 확인할 수 있습니다.
 
+[V0·V1 선택 실습](practice/model-api/README.md)에서는 터미널에서 같은 광합성 질문을 가상 모델과 OpenAI API에 보내 비교할 수 있습니다. 기본값은 가상 모델이며 API 전송에는 비용이 들 수 있습니다.
+
 ## Playground
 
 [로컬 앱](#실행-방법)에서 실제 응답을 비교하려면 [Codex CLI](https://github.com/openai/codex) 또는 [Claude Code](https://code.claude.com/docs/en/overview)를 설치하고 터미널에서 로그인하세요. 둘 중 하나만 있어도 됩니다.

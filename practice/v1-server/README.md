@@ -87,6 +87,8 @@ curl -i -H 'Content-Type: application/json' -d '{"attempt_id":1,"question":"잎�
 
 별도의 빈 데이터베이스에 7번 대화를 저장한 뒤 새 모델로 서버를 다시 시작했다고 가정해 보세요. 같은 질문을 7번으로 다시 보내고, 그다음 새 연습으로 1번을 쓰면 어느 답변이 바뀌어야 할까요? `test_retry_after_restart_preserves_the_old_answer_but_new_attempt_uses_new_tutor`에서 두 답변과 대화 순서를 확인하세요.
 
+[선택 실습 · 실제 모델과 비교하기](../model-api/README.md)에서 모델이 매번 다른 답을 만들 수 있어도 재전송 응답이 같은 이유를 확인하세요.
+
 ## 4. 답변에서 근거 찾기
 
 `answer`에서 뿌리가 흡수하는 물질과 잎이 합성하는 물질을 설명한 문장을 찾아보세요. `unverified_claims`에 표시된 두 문장은 어느 교재의 몇 번째 문단과 대조할 수 있나요? `citations`도 확인하세요.
