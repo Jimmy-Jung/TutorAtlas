@@ -22,9 +22,9 @@ def markdown(path):
     return re.sub(r"^<!--.*?-->", "", path.read_text(encoding="utf-8")).strip()
 
 
-def exercise_text(path, require_prediction):
+def exercise_text(path):
     blocks = re.split(r"^## 결과 예측$", markdown(path), flags=re.M)
-    if len(blocks) > 2 or require_prediction and len(blocks) != 2:
+    if len(blocks) != 2:
         raise ValueError("결과 예측 누락 또는 중복")
     for label, block in zip(("이해 확인", "결과 예측"), blocks):
         if re.search(r"^#+ ", block, flags=re.M) or not re.search(r"\n\n\S", block.strip()):
@@ -33,7 +33,7 @@ def exercise_text(path, require_prediction):
     return "\n\n#### 결과 예측\n\n".join(block.strip() for block in blocks)
 
 
-def section_text(content, entry, names, require_prediction):
+def section_text(content, entry, names):
     key = entry["id"]
     number = f"{key + 1:03}"
     source = markdown(content / f"textbook/{key}.md")
@@ -47,7 +47,7 @@ def section_text(content, entry, names, require_prediction):
         if title in parts or title not in titles or title in ("이해 확인", "심화 학습 자료"):
             raise ValueError(f"소제목 중복 또는 오류 · {title}")
         parts[title] = body.strip()
-    parts["이해 확인"] = exercise_text(content / f"exercises/{key}.md", require_prediction)
+    parts["이해 확인"] = exercise_text(content / f"exercises/{key}.md")
     parts["심화 학습 자료"] = markdown(content / f"references/{key}.md")
     for ref in parts["심화 학습 자료"].splitlines():
         if not re.fullmatch(r"- \[[^]]+\]\(https://[^/\s)]+[^\s]*\)", ref):
@@ -165,11 +165,11 @@ def foundation_files(root, names, header):
 def workshop_files(root, index, header):
     directory, web = root / "content/workshops", root / "web"
     files, imports, styles, modules = {}, [], [], []
-    chapters, finals, labs, covered = {}, {}, {}, set()
+    chapters, finals, labs = {}, {}, {}
     manifests = {path.stem for path in directory.glob("*.json")}
     expected = {f"part-{i}" for i in range(1, len(index["parts"]) + 1)}
     assets = {path.stem for path in web.glob("part-*.*") if re.match(r"part-\d", path.name)}
-    if unknown := (manifests - expected) | (assets - manifests):
+    if unknown := (manifests ^ expected) | (assets - manifests):
         raise ValueError(f"부 번호와 과제 파일 확인 · {sorted(unknown)}")
 
     def validate_task(task, label):
@@ -182,8 +182,6 @@ def workshop_files(root, index, header):
         numbers = range(chapter_number + 1, chapter_number + len(part["chapters"]) + 1)
         chapter_number += len(part["chapters"])
         stem = f"part-{number}"
-        if stem not in manifests:
-            continue
         try:
             data = json.loads((directory / f"{stem}.json").read_text())
         except ValueError as error:
@@ -201,7 +199,6 @@ def workshop_files(root, index, header):
             chapters[key] = task
         validate_task(data.get("final"), stem + " 종합 과제")
         finals[number] = data["final"]
-        covered.update(part["chapters"])
         ids = {s["id"] for s in index["sections"] if s["chapter"] in part["chapters"]}
         targets = data.get("labs")
         if not isinstance(targets, list) or not targets:
@@ -223,7 +220,7 @@ def workshop_files(root, index, header):
     files["workshop-data.js"] = (header + "".join(imports) + f"export const workshops = {content}\n"
                                  + "export const modules = {" + ", ".join(modules) + "}\n")
     files["workshop-styles.css"] = "".join(styles)
-    return files, covered
+    return files
 
 
 def generate(root):
@@ -233,7 +230,7 @@ def generate(root):
     names = concept_names(handbook)
     chapters = {}
     header = "// JunyoungJung · 2026-12-15\n"
-    workshops, workshop_chapters = workshop_files(root, index, header)
+    workshops = workshop_files(root, index, header)
     for part in index["parts"]:
         for chapter in part["chapters"]:
             if not chapter or chapter in chapters:
@@ -251,7 +248,7 @@ def generate(root):
             if not intro.strip() or not question.strip() or "|" in intro or "\n" in intro + question:
                 raise ValueError("목차 도입과 질문 확인")
             chapters[entry["chapter"]].append(f"{key} {intro}|{question}")
-            details[key] = section_text(content, entry, names, entry["chapter"] in workshop_chapters)
+            details[key] = section_text(content, entry, names)
             links[key] = lesson_links(content, entry, names)
         except (OSError, ValueError, KeyError) as error:
             raise ValueError(f"개념 ID {key} · {error}") from error

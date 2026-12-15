@@ -76,6 +76,8 @@ test('개념 해설과 결과 예측을 서로 다른 문항으로 읽는다',()
 test('등록된 실험을 해당 부의 교재와 사전에서 열 수 있다',async()=>{
  const {modules,workshops}=await import(new URL('workshop-data.js',site))
  const book=makeBook(loadConcepts(handbook,details))
+ const labIds=[1,6,7,13,19,34,37,41,48,59,60,65,72,82,87,89,113,141,145,156,158,167,177,179,185,189,194,196]
+ assert.deepEqual(Object.keys(workshops.labs).map(Number),labIds)
  for(const [key,part] of Object.entries(workshops.labs)){
   const id=Number(key)
   assert.equal(book.byId.get(id).part.number,part,'#book/'+id)
@@ -83,5 +85,36 @@ test('등록된 실험을 해당 부의 교재와 사전에서 열 수 있다',a
   const lab=modules[part].renderLab(id,{})
   assert.match(lab,/<h3\b/, '실험 제목 '+id)
   assert.match(lab,/<(select|input|button)\b/,'실험 조건 '+id)
+ }
+})
+
+test('11부 42장 197절의 두 문항과 장별·부별 과제를 빠짐없이 제공한다',async()=>{
+ const {parts,sections,byId}=makeBook(loadConcepts(handbook,details))
+ const {workshops}=await import(new URL('workshop-data.js',site))
+ const ids=count=>Array.from({length:count},(_,i)=>i+1)
+ assert.deepEqual(parts.map(p=>p.number),ids(11))
+ assert.deepEqual(parts.flatMap(p=>p.chapters.map(c=>c.number)),ids(42))
+ assert.deepEqual(Object.keys(workshops.chapters).map(Number),ids(42))
+ assert.deepEqual(Object.keys(workshops.finals).map(Number),ids(11))
+ assert.deepEqual(new Set(Object.values(workshops.labs)),new Set(ids(11)))
+ assert.equal(sections.length,197)
+ const added=byId.get(196)
+ assert.deepEqual([added.part.number,added.chapter.number,added.concept.title],[10,38,'정답 노출 판정'])
+ for(const {id,concept} of sections){
+  for(const question of [concept.check,concept.prediction]){
+   assert.equal(question?.length,2,'질문과 해설 '+id)
+   assert.ok(question.every(s=>s.trim()),'빈 문항 '+id)
+  }
+  assert.notEqual(concept.check[0],concept.prediction[0],'서로 다른 질문 '+id)
+ }
+})
+
+test('부별 검토표에는 해당 부의 모든 개념 ID가 한 번씩만 나온다',()=>{
+ const {parts}=makeBook(loadConcepts(handbook,details))
+ for(const part of parts){
+  const review=text('../docs/review/part-'+part.number+'.md')
+  const rows=[...review.matchAll(/^\s*\|\s*(\d+)\s*\|/gm)].map(m=>Number(m[1]))
+  const expected=part.chapters.flatMap(chapter=>chapter.items.map(s=>s.id))
+  assert.deepEqual(rows.sort((a,b)=>a-b),expected.sort((a,b)=>a-b),part.number+'부 검토표')
  }
 })

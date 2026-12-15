@@ -74,6 +74,21 @@ class PublishedBook(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("개념 ID 70", result.stderr)
 
+    def test_missing_part_is_rejected_even_without_its_lab_assets(self):
+        (self.root / "content/workshops/part-11.json").unlink()
+        for asset in (self.root / "web").glob("part-11.*"):
+            asset.unlink()
+        result = self.publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("part-11", result.stderr)
+
+    def test_missing_prediction_names_the_section(self):
+        (self.root / "content/exercises/196.md").write_text("질문\n\n풀이")
+        result = self.publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("개념 ID 196", result.stderr)
+        self.assertIn("결과 예측", result.stderr)
+
     def test_workshop_requires_every_chapter_and_a_lab_in_the_same_part(self):
         folder = self.root / "content/workshops"
         folder.mkdir(exist_ok=True)
@@ -86,12 +101,6 @@ class PublishedBook(unittest.TestCase):
         module.write_text("export function renderLab(){}\nexport function bindLab(){}")
         style = self.root / "web/part-1.css"
         style.write_text(".chapter-lab {color: inherit}")
-        index = json.loads((self.root / "content/textbook/index.json").read_text())
-        for entry in index["sections"]:
-            if entry["chapter"] not in index["parts"][0]["chapters"]:
-                continue
-            exercise = self.root / f"content/exercises/{entry['id']}.md"
-            exercise.write_text("질문\n\n풀이\n\n## 결과 예측\n\n예측 질문\n\n예측 풀이")
         result = self.publish()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.site / module.name).read_bytes(), module.read_bytes())
