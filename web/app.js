@@ -1,4 +1,5 @@
 // JunyoungJung · 2026-12-14
+import {conceptMap} from './knowledge-map.js'
 import {showEvidence} from './evidence.js'
 import {retrievalExperiment,bindRetrievalExperiment} from './retrieval-lab.js'
 import {vectorExperiment,bindVectorExperiment} from './vector-lab.js'
@@ -230,7 +231,7 @@ function render(){
   rememberTab(currentKey)
   if(page==='book'){saveBookView();pager.stop();workspace.stop();pager=null;workspace=null}
   else captureReading(main,activeSession)
-  if(page==='map'&&view==='map')Object.assign(activeSession,{step,zoom})
+  if(page==='map'&&view==='map')Object.assign(activeSession,{zoom})
   if(page==='sim')activeSession.loop=loop
  }
  const from=currentKey
@@ -259,7 +260,10 @@ function render(){
  if((page==='learn'||page==='book')&&location.hash!=='#'+currentKey)history.replaceState(null,'','#'+currentKey)
  if(['book','learn','read'].includes(lastModule)&&['project','lab','sim'].includes(page))referenceFrom=from
  else if(!['project','lab','sim'].includes(page))referenceFrom=null
- step=page==='map'&&view==='map'?activeSession.step??-1:-1
+ if(page==='map'&&view==='map'){
+  activeSession.concept=book.byId.has(arg)?arg:activeSession.concept??historyBook.last??103
+  if(!book.byId.has(activeSession.concept))activeSession.concept=103
+ }
  zoom=page==='map'?activeSession.zoom??1:1
  document.title=page==='book'?book.byId.get(arg).label+' '+conceptFor(arg).title+' · Tutor Atlas':'Tutor Atlas · AI Tutor Engineering'
  workspaceHeader();pages[page]()
@@ -276,13 +280,14 @@ function render(){
 function atlas(){
  main.innerHTML=`<div class="atlas-space">
    <div class="atlas-head"><h1>시스템 지식맵</h1>
-   <div class="row wrap">${btn('trace',I('branch',15)+'요청 흐름 보기','primary')}
+   <div class="row wrap">${link('learn/0','입문 수업','textlink')}
    <div class="toggle">${btn('graph',I('layers',15)+'계층도',view==='map'?'sel':'')}${btn('folders',I('folder',16)+'폴더 구조',view==='folders'?'sel':'')}</div></div></div>
-   <div id="canvas"></div>
+   <div id="concept-map"></div><div id="canvas"></div>
    <div class="map-bottom">${view==='folders'?link('concept','개념 사전 카드 보기 '+I('arrow',16),'textlink'):'<span>계층과 개념을 선택하면 관련 학습 자료가 열립니다.</span>'}${link('project/0','실전 프로젝트 '+I('arrow',16),'textlink')}</div>
   </div>`
  $$('.atlas-head .toggle button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('sel'))))
- draw()
+ if(view==='folders')draw()
+ else conceptMap($('#concept-map'),book,activeSession,esc,draw)
 }
 const exchange=`<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="요청과 응답"><path d="M7 4v16m-4-4 4 4 4-4M17 20V4m-4 4 4-4 4 4"/></svg>`
 const layerLink=(id,label)=>link('read/'+id,label,'term')
@@ -290,6 +295,9 @@ const areaLink=(m,label)=>btn('module:'+m,label,'term')
 function draw(){
  const canvas=$('#canvas')
  if(view==='folders')return showFolders(canvas)
+ const perspective=activeSession.perspective??0
+ if(perspective>1)return canvas.replaceChildren()
+ step=perspective===1?activeSession.step??0:-1
  canvas.className='layer-wrap'
  canvas.innerHTML=`<div id="trace"></div>
  <div class="layer-scroll"><div class="layer-board" style="--scale:${zoom}" role="group" aria-label="AI Tutor 서비스의 계층별 지식맵">
@@ -330,24 +338,17 @@ function draw(){
 }
 function updateTrace(){
  if(!$('#trace'))return
- const targets=['[data-lane="app"]','[data-lane="backend"]','[data-action="module:8"]','[href="#read/103"]','[data-lane="app"]','[data-action="module:5"]','[data-lane="serve"]','[data-lane="knowledge"]','[data-lane="llm"]','[data-action="module:9"]','[data-lane="app"]','[data-action="module:10"]']
  $$('.layer-board .current').forEach(el=>el.classList.remove('current'))
- const active=step>=0?$('.layer-board '+targets[step]):null
- active?.classList.add('current')
- const labels=['학생 입력','권한 검사','교수 정책','실행기','자막 조회','자막 전달','모델 재호출','교재 검색','설명 생성','평가','답변 표시','관측']
- const toggle=$('[data-action=trace]')
- toggle.setAttribute('aria-expanded',step>=0)
- toggle.setAttribute('aria-controls','trace')
- toggle.innerHTML=I('branch',15)+(step<0?'요청 흐름 보기':'요청 흐름 접기')
+ if(step>=0)$(`.layer-board [data-lane="${steps[step][1]}"]`)?.classList.add('current')
  const trace=$('#trace')
  if(step<0){trace.replaceChildren();return}
  if(!trace.childElementCount){
-  trace.innerHTML=`<ol class="request-route" aria-label="질문부터 응답까지">${labels.map((label,i)=>
+  trace.innerHTML=`<ol class="request-route" aria-label="질문부터 응답까지">${steps.map(([label],i)=>
    `<li>${btn('stage:'+i,`<small>${i+1}</small> ${label}`)}</li>`).join('')}</ol>
-   <div class="request-detail" aria-live="polite"></div>`
+   <div class="request-detail" role="status" aria-label="현재 단계"></div>`
  }
  trace.querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',i===step))
- trace.querySelector('.request-detail').textContent=steps[step][1]
+ trace.querySelector('.request-detail').textContent=steps[step][2]
 }
 function openModule(i){
  const m=M[i], concepts=C.filter(c=>c.m===i)
@@ -778,16 +779,7 @@ document.addEventListener('click',async e=>{
    if(next!==view)location.hash=next==='map'?'map':'map/'+next
    break
  }
- case 'trace':
-  if(view!=='map'){
-   studySession('map').step=0
-   location.hash='map'
-   break
-  }
-  step=step<0?0:-1
-  updateTrace()
-  break
- case 'stage':step=i;updateTrace();break
+ case 'stage':activeSession.step=step=i;updateTrace();break
  case 'fit':case 'plus':case 'minus':zoom=cmd==='fit'?1:Math.min(1.6,Math.max(.8,Math.round((zoom+(cmd==='plus'?.1:-.1))*10)/10));draw();break
  case 'reset':studySession('concept').filters=null;arg=null;if(location.hash!=='#concept')location.hash='concept';else concepts();break
  case 'star':state.saved=state.saved.includes(i)?state.saved.filter(x=>x!==i):[...state.saved,i];persist()
