@@ -1,0 +1,16 @@
+/* JunyoungJung · 2026-12-15 */
+.retrieval-lab{margin:20px auto;max-width:780px;padding:clamp(12px,3vw,22px);border:1px solid var(--line);background:var(--surface);border-radius:14px;font-size:var(--text-size,16px);line-height:1.65;overflow-wrap:anywhere;word-break:keep-all;font-variant-numeric:tabular-nums}
+.retrieval-lab h3,.retrieval-lab h4{margin:0 0 .6em}
+.retrieval-lab h4{margin-top:1.5em;color:var(--blue-ink)}
+.retrieval-lab p{margin:.5em 0 1em}
+.retrieval-lab a{text-decoration:underline;color:var(--blue-ink)}
+.retrieval-passages,.retrieval-controls{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr))}
+.retrieval-passages>div{border:1px solid var(--line);padding:12px;border-radius:10px;font-size:.92em}
+.retrieval-controls{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;margin:14px 0}
+.retrieval-controls label{font-size:.9em;margin:0}
+.retrieval-controls select{display:block;width:100%;padding:6px;color:var(--body);font-size:16px;min-height:44px}
+.retrieval-scores>div{border-left:4px solid var(--line);padding:6px 10px;margin:4px 0}
+.retrieval-scores .chosen{border-color:var(--teal);color:var(--teal)}
+.retrieval-lab [role=status]{border-block:1px solid var(--line);padding:12px 0;margin:14px 0}
+.retrieval-comparison span{display:block;height:12px;background:var(--accent);border-radius:4px;margin:4px 0 12px}
+.retrieval-comparison div+div span{background:var(--teal)}

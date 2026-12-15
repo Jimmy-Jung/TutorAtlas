@@ -1,4 +1,5 @@
 // JunyoungJung · 2026-12-14
+import {retrievalExperiment,bindRetrievalExperiment} from './retrieval-lab.js'
 import {vectorExperiment,bindVectorExperiment} from './vector-lab.js'
 import {curriculum} from './curriculum.js'
 import {navigation,rememberTab} from './navigation.js'
@@ -408,7 +409,8 @@ function reader(sectionId=arg){
  const how=id===70?vectorExperiment()+basics+paragraphs(c.how)+`
   <h3>같은 계산을 Python으로 확인하기</h3>
   ${codeSnippet(70,'vectors.py · Python 3',foundation.code)}`
-  :paragraphs(c.how)+basics
+  :paragraphs(c.how)+basics+(id===75?retrievalExperiment(esc):'')
+ const searchLab=[67,73,74].includes(id)?link('book/75','광합성 근거 찾기 · 검색 실험','btn'):''
  const summary=readingSummary(c,paragraphs)
  const back=activeSession.from
  const returnLink=back?link(back,I('back',16)+(back.startsWith('book')?'교재로 돌아가기':back.startsWith('learn')?'수업으로 돌아가기':back==='map/folders'?'폴더 구조로 돌아가기':back.startsWith('map')?'지식맵으로 돌아가기':'이전 자료로 돌아가기'),'textlink'):''
@@ -422,10 +424,11 @@ function reader(sectionId=arg){
    btn('ask:'+id,'이 개념으로 질문하기','btn')
   const template=document.createElement('template')
   template.innerHTML=bookArticle(book,id,{words,extras,summary,snippets,sources:sourceLinks,
-   why:paragraphs(c.why),how,application:paragraphs(c.application)})
+   why:paragraphs(c.why),how,application:paragraphs(c.application)+searchLab})
   const article=template.content.firstElementChild
   const session=studySession('book/'+id)
   if(id===70)bindVectorExperiment(article,session)
+  if(id===75)bindRetrievalExperiment(article,session,esc)
   addPartReview(article,book.byId.get(id),session)
   restoreReading(article,session)
   return article
@@ -441,7 +444,7 @@ function reader(sectionId=arg){
  <p class="definition">${esc(c.def)}</p>
  <section class="principle"><h2>동작 원리</h2>${how}</section>
  ${illustration(id,0)}
- <section class="worked"><h2>${I('cap',21)} 학습 튜터에 적용하기</h2>${paragraphs(c.application)}<div class="apply"><b>적용할 때</b> ${esc(c.ex)}</div></section>
+ <section class="worked"><h2>${I('cap',21)} 학습 튜터에 적용하기</h2>${paragraphs(c.application)}${searchLab}<div class="apply"><b>적용할 때</b> ${esc(c.ex)}</div></section>
  ${summary}${snippets}
  <div class="row wrap top">${btn('ask:'+id,I('spark')+'이 개념으로 질문하기','primary')}${sim>=0?link('sim/'+sim,I('lab',16)+simNames[sim]+' 실험','btn'):''}${link('project/'+study,'V'+study+' 프로젝트 '+I('arrow',14),'btn')}</div>
  <section class="learning"><h2>학습 기록</h2><div class="row wrap">${levels.map(l=>btn('level:'+l,l,l=== (state.progress[id]||levels[0])?'active btn':'btn')).join('')}</div>${note}</section>
@@ -454,6 +457,7 @@ function reader(sectionId=arg){
  <div class="article-nav">${adjacent(-1,'← 이전 개념')}${adjacent(1,'다음 개념 →')}</div></article>`
  }
  if(id===70)bindVectorExperiment(main,activeSession)
+ if(id===75)bindRetrievalExperiment(main,activeSession,esc)
  bindIllustration(id)
  $('#note').oninput=e=>{state.notes[id]=e.target.value;persist()}
 }
@@ -560,6 +564,10 @@ function simulation(){
  loop=activeSession.loop??0;currentSim=sims[arg]?arg:0
  const [label,inputs,run,m]=sims[currentSim]
  main.innerHTML=section('시뮬레이터','가상의 입력값으로 원리를 실험합니다. 외부 모델을 호출하지 않습니다.')+`<div class="row wrap">${simNames.map((n,i)=>link('sim/'+i,n,i===currentSim?'btn active':'btn')).join('')}</div><div class="panel roomy top"><h2>${simNames[currentSim]}</h2><p>${label}</p><div class="split"><div>${inputs.map(([l,min,max,v],i)=>`<label class="range"><span class="row spread">${l}<b></b></span><input type="range" value="${activeSession.values?.[i]??v}" min="${min}" max="${max}" step="${max>100?50:1}"></label>`).join('')}${glossary(m)}</div><div id="output"></div></div></div>`
+ if(currentSim===2){
+  main.querySelector('.panel.roomy').insertAdjacentHTML('beforebegin',retrievalExperiment(esc))
+  bindRetrievalExperiment(main,activeSession,esc)
+ }
  const draw=()=>$('#output').innerHTML=run($$('.range input').map((e,i)=>{e.previousElementSibling.lastChild.textContent=currentSim===0&&i===0?e.value/10:e.value;return +e.value}))
  $$('.range input').forEach(e=>e.oninput=()=>{loop=0;activeSession.values=$$('.range input').map(el=>+el.value);draw()});draw()
  $('#output').onclick=e=>{const a=e.target.closest('button')?.dataset.action;if(a==='advance'||a==='restart'){loop=a==='advance'?loop+1:0;draw()}}

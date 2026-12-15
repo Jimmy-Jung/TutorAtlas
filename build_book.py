@@ -13,7 +13,7 @@ index.html mark.svg
 book.css guide.css loop-demo.css outline.css style.css visual.css workspace.css vector-lab.css
 app.js book.js cases.js course.js data.js examples.js figures.js flow-examples.js
 guide.js icons.js loop-demo.js navigation.js outline.js part-review.js reading.js scroll-reader.js study.js vector-lab.js
-practice-excerpts.js
+practice-excerpts.js retrieval-data.js retrieval-lab.js retrieval-lab.css
 """.split()
 
 
@@ -138,7 +138,12 @@ def generate(root):
     intro = markdown(content / "textbook/DeepDive.md")
     sections = "".join(details[key] for key in sorted(details))
     header = "// JunyoungJung · 2026-12-15\n"
+    # 실험에 공개할 가상 교재의 문단만 포함한다.
+    dataset = json.loads((root / "practice/datasets/photosynthesis.json").read_text())
+    dataset["pages"] = [page for page in dataset["pages"] if page.get("readable") is True]
+    dataset["question"] = json.loads((content / "scenarios/photosynthesis.json").read_text())["question"]
     return {
+        "retrieval-data.js": f"{header}export const lesson = {json.dumps(dataset, ensure_ascii=False)}\n",
         "DeepDive.md": f"{intro}\n\n{sections.rstrip()}\n",
         "Handbook.md": handbook,
         "practice-excerpts.js": practice_excerpts(root),

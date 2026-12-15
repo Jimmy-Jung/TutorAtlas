@@ -664,7 +664,9 @@
     {
       "id": 67,
       "chapter": "단어가 달라도 같은 뜻 찾기",
-      "prerequisites": [],
+      "prerequisites": [
+        3
+      ],
       "project": 2,
       "intro": "‘먹을 것을 만든다’와 ‘유기물을 합성한다’는 같은 과정을 가리키지만 겹치는 낱말은 적다.",
       "question": "질문과 문단에서 비교할 특징을 어떻게 얻을까?"
@@ -709,26 +711,37 @@
     {
       "id": 73,
       "chapter": "단어가 달라도 같은 뜻 찾기",
-      "prerequisites": [],
+      "prerequisites": [
+        67,
+        70
+      ],
       "project": 2,
       "intro": "가까운 문단을 빠르게 찾을 준비가 됐다. 학생은 ‘광합성’이라는 용어를 모른 채 질문한다.",
-      "question": "정확한 용어가 없어도 같은 과정을 설명하는 문단이 나오는지 어떻게 확인할까?"
+      "question": "정확한 용어가 없어도 같은 과정을 설명하는 문단이 나오는지 어떻게 확인할까?",
+      "scenario": "question"
     },
     {
       "id": 74,
       "chapter": "두 검색 결과에서 하나의 근거로",
-      "prerequisites": [],
+      "prerequisites": [
+        72,
+        73
+      ],
       "project": 2,
       "intro": "의미로는 설명을 찾았지만 학생이 보고 있는 실험과 번호가 다르다.",
-      "question": "번호가 일치하는 결과와 뜻이 가까운 결과를 어떻게 함께 쓸까?"
+      "question": "번호가 일치하는 결과와 뜻이 가까운 결과를 어떻게 함께 쓸까?",
+      "scenario": "question"
     },
     {
       "id": 75,
       "chapter": "두 검색 결과에서 하나의 근거로",
-      "prerequisites": [],
+      "prerequisites": [
+        74
+      ],
       "project": 2,
       "intro": "두 목록을 얻었다. 한쪽의 12점과 다른 쪽의 0.82점을 그대로 더하기는 어렵다.",
-      "question": "점수 대신 각 목록에서 차지한 순위로 합치면 누가 앞설까?"
+      "question": "점수 대신 각 목록에서 차지한 순위로 합치면 누가 앞설까?",
+      "scenario": "question"
     },
     {
       "id": 76,
