@@ -12,7 +12,7 @@ test('두 번째 갱신에는 첫 갱신이 끝난 지점에서 다시 구한 �
 })
 
 test('목표 도달과 지나침을 구분하고 손실이 커지는 경우를 표시한다',()=>{
- assert.match(renderLab(59,{rate:0.125}),/목표에 도달/)
+ assert.match(renderLab(59,{rate:0.125}),/기울기 0 적용 후[\s\S]*목표에 도달/)
  assert.match(renderLab(59,{rate:0.2}),/기울기 4\.8[\s\S]*방향을 바꿔/)
  assert.match(renderLab(59,{rate:1}),/손실 196 → 9604[\s\S]*더 멀어졌다/)
 })

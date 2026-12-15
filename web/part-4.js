@@ -1,5 +1,5 @@
 // JunyoungJung · 2026-12-15
-import {esc} from './html.js'
+import {codeLabs} from './code-lab.js?v=7'
 
 const show=value=>String(Number(value.toFixed(4))).replace('-','−')
 function select(name,label,choices,current){
@@ -35,7 +35,7 @@ function trajectory({rate=0.1}){
    <p><b>${i+1}회 · 예측 ${show(y)} → ${show(2*next)}</b><br>
    (${show(y)} − 6)² = ${show(loss)}<br>
    2 × (${show(y)} − 6) × 2 = ${show(gradient)}<br>
-   기울기 ${show(gradient)}를 적용하면<br>
+   기울기 ${show(gradient)} 적용 후<br>
    ${show(w)} − ${rate} × (${show(gradient)}) = ${show(next)}<br>
    가중치 ${show(w)} → ${show(next)} · 손실 ${show(loss)} → ${show(after)}</p>`)
  return `<svg width="100%" viewBox="0 0 260 116" aria-hidden="true" fill="currentColor" font-size="13">
@@ -48,30 +48,11 @@ function trajectory({rate=0.1}){
 
 const labs={
  59:{
-  intro:({rate=0.1})=>`<h3>두 번 움직이면 목표에 더 가까워질까?</h3>
+  controls:({rate=0.1})=>`<h3>두 번 움직이면 목표에 더 가까워질까?</h3>
    <p>기초 수학의 한 걸음에서 더 나아가 보자. 예측은 가중치의 두 배, 목표는 6이다. 첫걸음에 목표를 지나치면 두 번째 기울기는 어떤 부호일까?</p>
    ${select('rate','학습률',[0.1,0.125,0.2,1].map(n=>[n,n]),rate)}`,
   result:trajectory,code:update,
   note:'가중치 하나에 제곱 오차를 적용했다. 광합성 힌트를 학습하는 모델은 수많은 값과 토큰별 손실을 함께 다룬다. 여기서 좋은 학습률을 그대로 옮겨 쓸 수 없다.'
- }
-}
-
-export function renderLab(id,state){
- const lab=labs[id]
- if(!lab)return ''
- return `${lab.intro(state)}<div role="status">${lab.result(state)}</div><p>${lab.note}</p>
-  <details${state.showCode?' open':''}><summary>이 실험에서 실행한 JavaScript</summary>
-  <pre><code>${esc(lab.code.toString())}</code></pre></details>`
-}
-
-export function bindLab(root,id,state){
- const details=root.querySelector('details')
- details.ontoggle=()=>{state.showCode=details.open}
- for(const control of root.querySelectorAll('select')){
-  control.onchange=()=>{
-   state[control.name]=Number(control.value)
-   root.querySelector('[role=status]').innerHTML=labs[id].result(state)
-  }
  }
 }
 
@@ -88,7 +69,7 @@ function validation(epoch){
 }
 
 labs[60]={
- intro:({epoch=2})=>`<h3>가장 잘 따라 쓴 모델이 단서도 잘 줄까?</h3>
+ controls:({epoch=2})=>`<h3>가장 잘 따라 쓴 모델이 단서도 잘 줄까?</h3>
   <p>검증용 퀴즈 10건에서 “정답 말고 단서만 줘.”라는 요청을 받았다. 위 그림에서 검증 손실이 가장 낮을 때와 정답을 가장 적게 공개할 때가 같을까?</p>
   ${select('epoch','학습 자료 전체를 읽은 횟수',[1,2,3,4].map(n=>[n,n+'회']),epoch)}`,
  result:({epoch=2})=>{
@@ -114,7 +95,7 @@ function responseLoss(answer){
 }
 
 labs[48]={
- intro:({answer=0})=>`<h3>힌트 뒤에 답을 붙이면 손실은 커질까?</h3>
+ controls:({answer=0})=>`<h3>힌트 뒤에 답을 붙이면 손실은 커질까?</h3>
   <p>식물이 빛으로 유기물을 만드는 과정의 이름을 맞히는 중이다. “정답 말고 단서만 줘.”라는 요청 뒤에 교사용 해설을 실수로 붙이면 어떤 말까지 따라 쓰게 될까?</p>
   ${select('answer','시범의 끝',[[0,'단서까지만'],[1,'정답까지 포함']],answer)}`,
  result:({answer=0})=>{
@@ -129,3 +110,5 @@ labs[48]={
  code:responseLoss,
  note:'계산을 위해 문장도 한 조각으로 보고 종료 토큰은 생략했다. 평균은 반올림 전에 계산했다. 서로 다른 시범을 채점한 수치여서 모델의 개선을 뜻하지 않는다. 실제로 어디서 멈추는지는 생성한 답을 읽고 판정한다.'
 }
+
+export const {renderLab,bindLab}=codeLabs(labs)

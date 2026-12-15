@@ -83,6 +83,7 @@ test('등록된 실험을 해당 부의 교재와 사전에서 열 수 있다',a
   assert.equal(book.byId.get(id).part.number,part,'#book/'+id)
   assert.equal(typeof modules[part].bindLab,'function','조작 연결 '+id)
   const lab=modules[part].renderLab(id,{})
+  if(lab.includes('<details'))assert.match(lab,/<details[^>]+data-panel="[^"]+"/,'실험 코드 펼침 '+id)
   assert.match(lab,/<h3\b/, '실험 제목 '+id)
   assert.match(lab,/<(select|input|button)\b/,'실험 조건 '+id)
  }

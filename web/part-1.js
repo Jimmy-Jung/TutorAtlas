@@ -1,5 +1,5 @@
 // JunyoungJung · 2026-12-15
-import {esc} from './html.js'
+import {codeLabs} from './code-lab.js?v=7'
 
 const round=n=>Number(n.toFixed(3))
 const percent=n=>(n*100).toFixed(1)+'%'
@@ -53,24 +53,6 @@ const labs={
    ${select('query','질의',queries.map(vector),query)}`,
   result:attention,code:mix,
   note:'앞 그림에서는 비중을 직접 정했다. 여기서는 병렬로 계산하는 여러 묶음 중 한 묶음(헤드)의 질의만 바꿔 두 단서가 얼마나 섞이는지 본다. 어느 설명이 옳은지는 교재와 대조해야 한다.'
- }
-}
-
-export function renderLab(id,state){
- const lab=labs[id]
- return lab?`${lab.controls(state)}<div role="status">${lab.result(state)}</div><p>${lab.note}</p>
- <details${state.showCode?' open':''}><summary>이 실험에서 실행한 JavaScript</summary>
- <pre><code>${esc(lab.code.toString())}</code></pre></details>`:''
-}
-
-export function bindLab(root,id,state){
- const details=root.querySelector('details')
- details.ontoggle=()=>{state.showCode=details.open}
- for(const control of root.querySelectorAll('select')){
-  control.onchange=()=>{
-   state[control.name]=Number(control.value)
-   root.querySelector('[role=status]').innerHTML=labs[id].result(state)
-  }
  }
 }
 
@@ -152,3 +134,5 @@ labs[7]={
  result:generate,code:complete,
  note:'종료 토큰이 나와도 비교할 대상 하나가 빠졌다. V0의 두 응답에서는 뿌리와 잎이 모두 설명되는지 살펴보자. V0 가상 모델은 준비한 문장을 반환하므로 이 표의 생성 과정을 관찰할 수 없다.'
 }
+
+export const {renderLab,bindLab}=codeLabs(labs)
