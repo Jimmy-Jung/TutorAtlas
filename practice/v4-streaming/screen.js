@@ -118,6 +118,7 @@ async function subscribe(turn, after=turn.seq) {
     get('sources').textContent = event.citations.map(e=>e.page+'쪽').join(', ')
     log(event.seq+' · 완료')
     status('답변 완료')
+    document.dispatchEvent(new CustomEvent('turn-complete', {detail:turn.record}))
     get('send').disabled = false
     return
    }
@@ -136,15 +137,18 @@ document.querySelector('form').onsubmit = async e => {
  e.preventDefault()
  get('send').disabled = true
  const id = Date.now()
- const body = JSON.stringify({attempt_id:id, question:get('question').value})
+ const fields = Object.fromEntries(new FormData(e.currentTarget))
+ const body = JSON.stringify({...fields,attempt_id:id, question:get('question').value})
+ let record
  try {
-  await request('/turns',{method:'POST', headers:{'Content-Type':'application/json'}, body})
+  const response = await request('/turns',{method:'POST', headers:{'Content-Type':'application/json'}, body})
+  record = await response.json()
  } catch (error) {
   status('질문 전송 실패 · '+error.message)
   get('send').disabled = false
   return
  }
- current = {id, controller:new AbortController(), seq:0, pieces:0, mode:get('mode').value}
+ current = {id, record, controller:new AbortController(), seq:0, pieces:0, mode:get('mode').value}
  get('stop').textContent = '표시 중지'
  get('turn').textContent = id
  for (const key of ['answer','trace','sources']) get(key).replaceChildren()

@@ -9,7 +9,7 @@ import sys
 from time import sleep
 
 from fastapi import HTTPException, Query
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "v3-agent"))
 from v3_agent import run, server
@@ -36,7 +36,7 @@ def read(db, number):
 
 
 def create_app(db_path=".tutor-atlas/v4.db", tutor=run, *, delay=0.15,
-               attempt_type=Attempt, respond=None):
+               attempt_type=Attempt, respond=None, lesson=None):
     def generate(attempt):
         result = respond(attempt) if respond else tutor(attempt.question)
         return {**result, "delivery": {"state": "streaming", "seq": 0, "text": ""}}
@@ -92,7 +92,10 @@ def create_app(db_path=".tutor-atlas/v4.db", tutor=run, *, delay=0.15,
 
     @app.get("/")
     def index():
-        return FileResponse(Path(__file__).with_name("screen.html"))
+        page = Path(__file__).with_name("screen.html")
+        if lesson:
+            return HTMLResponse(page.read_text(encoding="utf-8").replace("<!-- lesson -->", lesson))
+        return FileResponse(page)
 
     @app.get("/screen.js")
     def screen():

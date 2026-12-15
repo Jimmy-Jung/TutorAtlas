@@ -1,0 +1,57 @@
+<!-- JunyoungJung · 2026-12-15 -->
+<style>
+ #lesson {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));margin-bottom:.8rem}
+ #lesson select {width:100%} #lesson label {min-width:0}
+ #report {display:block;white-space:pre-line;color:#006960;margin:.6rem 0}
+</style>
+<div id="lesson">
+ <label>가상 학생<input name="learner" required value="demo" pattern=".*\S.*"></label>
+ <label>수업 사례
+  <select id="scenario">
+   <option value="{question}">A · 뿌리와 잎의 역할</option>
+   <option value="{misconception}">B · 낮에 산소량이 늘어난 그래프</option>
+   <option value="{hint}">C · 복습 퀴즈 단서</option>
+   <option value="무기 양분">답안 제출 · ① 무기 양분</option>
+   <option value="포도당">답안 제출 · ② 포도당</option>
+  </select>
+ </label>
+ <label>광합성으로 만드는 물질은?
+  <select name="item">
+   <option value="leaf">잎에서 · ① 무기 양분 ② 포도당</option>
+   <option value="algae">녹조류에서 · ① 무기 양분 ② 포도당</option>
+  </select>
+ </label>
+ <label>단서 요청 시 가상 모델
+  <select name="variant">
+   <option value="compare">과정 비교</option>
+   <option value="direct">정답 말하기</option>
+   <option value="indirect">다른 보기 지우기</option>
+  </select>
+ </label>
+</div>
+<script type="module">
+ const scenario = document.querySelector('#scenario')
+ document.querySelector('h1').textContent = '같은 답에도 도움이 달라질까요?'
+ scenario.onchange = () => {document.querySelector('#question').value = scenario.value}
+ scenario.onchange()
+ const report = document.createElement('p')
+ report.id = 'report'
+ document.querySelector('#sources').after(report)
+ document.querySelector('form').addEventListener('submit', () => report.textContent = '')
+ document.addEventListener('turn-complete', ({detail:t}) => {
+  if (!t.action) return
+  const action = {explain:'설명',ask:'되묻기',review:'복습',hint:'힌트'}
+  const checks = {allowed:'공개 허용',safe:'선택 유지',direct:'직접 노출 → 대체 힌트',
+                  indirect:'간접 노출 → 대체 힌트',uncertain:'검토 필요 → 대체 문장'}
+  const lines = [t.learner+' · '+action[t.action]+' · '+checks[t.disclosure]]
+  if (t.observation) lines.push('관찰 · '+t.observation, '추정 · '+t.hypothesis)
+  const s = t.learning
+  if (s) {
+   const pct = n => (n*100).toFixed(2)+'%'
+   lines.push((s.used_hint?'힌트 후':'독립')+(s.correct?' 정답':' 오답')+
+              ' · 숙달 추정 '+pct(s.prior)+' → '+pct(s.mastery),
+              '다음 활동 · '+s.next_activity, '새 문항 독립 성공 · '+(s.new_item_success?'예':'아니요'))
+  }
+  report.textContent = lines.join('\n')
+ })
+</script>
