@@ -110,11 +110,22 @@ test('11부 42장 197절의 두 문항과 장별·부별 과제를 빠짐없이 
  }
 })
 
-test('부별 검토표에는 해당 부의 모든 개념 ID가 한 번씩만 나온다',()=>{
- const {parts}=makeBook(loadConcepts(handbook,details))
+test('부별 검토표에서 각 절의 제목과 정확성·선수 지식·사례 검토 결과를 찾는다',()=>{
+ const {parts,byId}=makeBook(loadConcepts(handbook,details))
  for(const part of parts){
   const review=text('../docs/review/part-'+part.number+'.md')
-  const rows=[...review.matchAll(/^\s*\|\s*(\d+)\s*\|/gm)].map(m=>Number(m[1]))
+  const rows=[]
+  for(const line of review.split('\n').filter(line=>/^\|\s*\d+\s*\|/.test(line))){
+   const [,key,label,accuracy,level,example]=line.split('|').map(s=>s.trim())
+   const id=Number(key)
+   rows.push(id)
+   const section=byId.get(id)
+   const location=part.number+'부 검토표 · #book/'+id
+   assert.ok(section,location)
+   assert.equal(label.replace(/^\d+장 /,''),section.concept.title,location)
+   if(/^\d+장 /.test(label))assert.equal(parseInt(label),section.chapter.number,location)
+   assert.ok(accuracy&&level&&example,location+' · 정확성·선수 지식·사례 누락')
+  }
   const expected=part.chapters.flatMap(chapter=>chapter.items.map(s=>s.id))
   assert.deepEqual(rows.sort((a,b)=>a-b),expected.sort((a,b)=>a-b),part.number+'부 검토표')
  }
