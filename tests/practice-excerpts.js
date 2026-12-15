@@ -11,7 +11,7 @@ async page => {
  try{
   await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(root).origin})
   for(const [stage,id,comment] of [[0,83,'질문과 가상 모델을 고정'],[1,12,'재시작하면 이 목록'],[2,74,'지금은 한 쪽 전체'],[3,101,'자막이 비어 있어도'],[4,125,'답변 전체를 보내면'],[5,148,'같은 오답을 두 번'],
-   [6,177,'답변이 있으면 통과'],[6,196,'답변이 있으면 통과'],[6,185,'학생에게 보낼 답과 관측'],[6,189,'학생에게 보낼 답과 관측']]){
+   [6,177,'답변이 있으면 통과'],[6,196,'답변이 있으면 통과'],[6,185,'학생에게 보낼 답과 관측'],[6,189,'학생에게 보낼 답과 관측'],[7,37,'첫 단서 한 건만']]){
    for(const route of ['project/'+stage,'book/'+id,'read/'+id]){
     if(route.startsWith('project')&&[196,189].includes(id))continue
     await reader.goto(root+'#'+route)
@@ -24,7 +24,7 @@ async page => {
     const positions=['시작 코드','테스트 코드','해설','모범 구현'].map(label=>labels.findIndex(t=>t.includes(label)))
     check(positions.every((v,i)=>v>=0&&(!i||v>positions[i-1])),route+' 실습 순서')
     for(const label of ['해설','모범 구현'])check(!await panel(label).evaluate(el=>el.parentElement.open),route+' '+label+' 노출')
-    for(const label of ['시작 코드','테스트 코드','모범 구현',...(stage===4?['웹 화면 코드']:[])]){
+    for(const label of ['시작 코드','테스트 코드','모범 구현',...(stage===4?['웹 화면 코드']:stage===7?['모델 코드','서버 코드']:[])]){
      const section=panel(label).locator('..')
      if(!await section.evaluate(el=>el.open))await panel(label).click()
      const code=await section.locator('pre code').textContent()
@@ -45,6 +45,6 @@ async page => {
    await reader.waitForFunction(value=>navigator.clipboard.readText().then(text=>text===value),code)
   }
   check(!errors.length,errors.join(', '))
-  return 'V0·V1·V2·V3·V4·V5·V6 평가와 관측 실습 순서와 예제 복사, 벡터 코드 복사 확인'
+  return 'V0·V1·V2·V3·V4·V5·V6 평가와 관측·V7 서빙 실습 순서와 예제 복사, 벡터 코드 복사 확인'
  }finally{await context.close()}
 }

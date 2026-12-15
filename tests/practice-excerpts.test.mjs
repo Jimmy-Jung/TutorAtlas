@@ -12,7 +12,8 @@ const stages=[
  ['v3-agent','tests/test_agent.py','v3_agent.py'],
  ['v4-streaming','tests/test_stream.py','v4_stream.py'],
  ['v5-adaptive','tests/test_adaptive.py','v5_adaptive.py'],
- ['v6-evaluation','tests/test_evaluation.py','v6_evaluation.py']
+ ['v6-evaluation','tests/test_evaluation.py','v6_evaluation.py'],
+ ['v7-optimization','tests/test_serving.py','v7_serving.py']
 ]
 for(const [stage,[folder,testFile,solution]] of stages.entries()){
  for(const [role,name] of Object.entries({starter:'starter.py',test:testFile,solution})){
@@ -131,4 +132,14 @@ print(json.dumps([[plan(search_ms=ms) for ms in (300,100)], trace["spans"][-1]["
   assert.ok(lab.includes(`겹친 시간 ${plan.overlap_ms}ms`)&&lab.includes(`완료 ${plan.elapsed_ms}ms`))
  }
  assert.ok(renderLab(189,{}).includes('합계 '+cost+'원'))
+})
+
+test('V7 · 가중치와 처리량 실험에서 열리는 모델과 서버는 실행 원본과 일치한다',async()=>{
+ const {sampleFor}=await import(new URL('reading.js',site))
+ for(const id of [34,37,41])assert.equal(sampleFor(id),7)
+ const lesson=examples[7][3]
+ for(const [role,name] of Object.entries({decoder:'v7_model.py',server:'v7_server.py'})){
+  const source=readFileSync(new URL(`../practice/v7-optimization/${name}`,import.meta.url),'utf8')
+  assert.equal(lesson[role].code,source)
+ }
 })
