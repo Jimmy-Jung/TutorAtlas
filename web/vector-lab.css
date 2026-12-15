@@ -1,0 +1,19 @@
+/* JunyoungJung · 2026-12-15 */
+.vector-lab{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(12px,3vw,22px);margin:16px 0;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;font-size:var(--text-size,16px)}
+.vector-lab h3{margin:0;font-size:1.12em}
+.vector-lab .textlink{min-height:40px}
+.vector-plot{background:white;border:1px solid var(--line);border-radius:10px;margin:10px 0 16px}
+.vector-plot svg{display:block;max-width:420px;width:100%;margin:auto}
+.vector-controls{display:grid;grid-template-columns:auto minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:end;margin:10px 0}
+.vector-controls b{display:flex;align-items:center;gap:6px;min-height:44px;color:var(--blue-ink)}
+.vector-controls b::before{content:'';width:18px;border-top:4px solid var(--accent)}
+.vector-controls+.vector-controls b{color:var(--teal)}
+.vector-controls+.vector-controls b::before{border-top:3px dashed var(--teal)}
+.vector-controls label{margin:0;font-size:.88em;color:var(--muted)}
+.vector-controls select{display:block;width:100%;min-height:44px;margin-top:3px;color:var(--body);font-size:16px;padding:6px}
+.vector-lab [role=status]{border-block:1px solid var(--line);padding:12px 0;margin:18px 0 12px;font-variant-numeric:tabular-nums;line-height:1.9}
+.vector-lab [role=status] b{color:var(--blue-ink)}
+@media(max-width:420px){
+ .vector-controls{gap:6px}
+ .vector-controls b{flex-direction:column-reverse;gap:2px}
+}

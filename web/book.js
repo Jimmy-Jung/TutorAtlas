@@ -21,7 +21,7 @@ function store(){
 
 export function rememberSection(id,session){
  historyBook.last=id
- historyBook.view={y:session.y,panels:session.panels,figure:session.figure}
+ historyBook.view={y:session.y,panels:session.panels,figure:session.figure,experiment:session.experiment}
  store()
 }
 

@@ -1,4 +1,5 @@
 // JunyoungJung · 2026-12-14
+import {vectorExperiment,bindVectorExperiment} from './vector-lab.js'
 import {curriculum} from './curriculum.js'
 import {navigation,rememberTab} from './navigation.js'
 import {scrollReader} from './scroll-reader.js'
@@ -218,6 +219,7 @@ window.addEventListener('scroll',scheduleBookSave,{passive:true})
 window.addEventListener('pagehide',saveBookView)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveBookView()})
 main.addEventListener('toggle',scheduleBookSave,true)
+main.addEventListener('input',scheduleBookSave)
 main.addEventListener('click',scheduleBookSave)
 $('#toc-veil').onclick=closeShelf
 function render(){
@@ -403,6 +405,10 @@ function reader(sectionId=arg){
  const basics=foundation?`<details class="extra foundation"><summary>기초 설명 · ${esc(foundation.title)}</summary>
   ${paragraphs(foundation.body)}
   <div class="row wrap">선수 지식 ${lessonLinks.prerequisites.map(i=>pill(conceptFor(i))).join('')}</div></details>`:''
+ const how=id===70?vectorExperiment()+basics+paragraphs(c.how)+`
+  <h3>같은 계산을 Python으로 확인하기</h3>
+  <div class="snippet top"><div class="row spread wrap"><b>vectors.py · Python 3</b>${btn('vector-code',I('copy',15)+'복사')}</div><pre><code>${esc(foundation.code)}</code></pre></div>`
+  :paragraphs(c.how)+basics
  const summary=readingSummary(c,paragraphs)
  const back=activeSession.from
  const returnLink=back?link(back,I('back',16)+(back.startsWith('book')?'교재로 돌아가기':back.startsWith('learn')?'수업으로 돌아가기':back==='map/folders'?'폴더 구조로 돌아가기':back.startsWith('map')?'지식맵으로 돌아가기':'이전 자료로 돌아가기'),'textlink'):''
@@ -416,9 +422,10 @@ function reader(sectionId=arg){
    btn('ask:'+id,'이 개념으로 질문하기','btn')
   const template=document.createElement('template')
   template.innerHTML=bookArticle(book,id,{words,extras,summary,snippets,sources:sourceLinks,
-   why:paragraphs(c.why),how:paragraphs(c.how)+basics,application:paragraphs(c.application)})
+   why:paragraphs(c.why),how,application:paragraphs(c.application)})
   const article=template.content.firstElementChild
   const session=studySession('book/'+id)
+  if(id===70)bindVectorExperiment(article,session)
   addPartReview(article,book.byId.get(id),session)
   restoreReading(article,session)
   return article
@@ -432,7 +439,7 @@ function reader(sectionId=arg){
  <div class="local-title">${esc(c.title)}</div>
  <section class="reason"><h2>왜 필요한가</h2>${paragraphs(c.why)}</section>
  <p class="definition">${esc(c.def)}</p>
- <section class="principle"><h2>동작 원리</h2>${paragraphs(c.how)}${basics}</section>
+ <section class="principle"><h2>동작 원리</h2>${how}</section>
  ${illustration(id,0)}
  <section class="worked"><h2>${I('cap',21)} 학습 튜터에 적용하기</h2>${paragraphs(c.application)}<div class="apply"><b>적용할 때</b> ${esc(c.ex)}</div></section>
  ${summary}${snippets}
@@ -446,6 +453,7 @@ function reader(sectionId=arg){
  </details>
  <div class="article-nav">${adjacent(-1,'← 이전 개념')}${adjacent(1,'다음 개념 →')}</div></article>`
  }
+ if(id===70)bindVectorExperiment(main,activeSession)
  bindIllustration(id)
  $('#note').oninput=e=>{state.notes[id]=e.target.value;persist()}
 }
@@ -769,6 +777,7 @@ document.addEventListener('click',async e=>{
   break
  case 'run':execute();break
  case 'cancel':abort?.abort();break
+ case 'vector-code':try{await navigator.clipboard.writeText(curriculum[70].foundation.code);toast('예시를 복사했습니다.')}catch{toast('코드를 선택해 복사해 주세요.')}break
  case 'snippet':try{await navigator.clipboard.writeText(examples[i][3]);toast('예시를 복사했습니다.')}catch{toast('코드를 선택해 복사해 주세요.')}break
  case 'copy':try{await navigator.clipboard.writeText(run.answers[v].text);toast('응답을 복사했습니다.')}catch{toast('응답을 선택해 복사해 주세요.')}break
  case 'keep':state.runs=[structuredClone(run),...state.runs.filter(r=>r.id!==run.id)];if(persist())toast('실험 기록에 저장했습니다.');break

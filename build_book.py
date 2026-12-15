@@ -8,9 +8,9 @@ from pathlib import Path
 # web/에는 배포하지 않는 디자인 시안도 있다. 교재에서 쓰는 자산만 공개한다.
 PUBLIC_ASSETS = """
 index.html mark.svg
-book.css guide.css loop-demo.css outline.css style.css visual.css workspace.css
+book.css guide.css loop-demo.css outline.css style.css visual.css workspace.css vector-lab.css
 app.js book.js cases.js course.js data.js examples.js figures.js flow-examples.js
-guide.js icons.js loop-demo.js navigation.js outline.js part-review.js reading.js scroll-reader.js study.js
+guide.js icons.js loop-demo.js navigation.js outline.js part-review.js reading.js scroll-reader.js study.js vector-lab.js
 """.split()
 
 
@@ -84,6 +84,8 @@ def lesson_links(content, entry, names):
         foundation = markdown(content / f"foundations/{entry['foundation']}.md")
         title, body = foundation.removeprefix("# ").split("\n\n", 1)
         lesson["foundation"] = {"title": title, "body": body}
+        if entry["foundation"] == "vectors":
+            lesson["foundation"]["code"] = (content.parent / "practice/foundations/vectors.py").read_text()
     return lesson
 
 
