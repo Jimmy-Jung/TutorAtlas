@@ -22,7 +22,9 @@
 
 [V3 선택 실습](agent-sdk/README.md)에서 직접 만든 실행기와 OpenAI Agents SDK에 같은 질문을 보냅니다. 호출 한도, 자료 누락, 권한 거부와 취소가 다음 모델 호출에 미치는 영향을 비교합니다.
 
-[Android · Kotlin 심화 실습](mobile/kotlin/README.md)에서 V4 서버에 연결하고 화면을 떠났다가 같은 질문의 답변을 이어 받습니다. 표시 중지와 서버 취소 확인도 비교합니다.
+[V4 심화 · iOS에서 SwiftUI로 연결하기](mobile/swift/README.md)에서는 같은 가상 모델 서버에 한글 질문을 보냅니다. 화면을 떠난 뒤 답변을 이어 받고, 중지한 턴의 조각이 새 문장에 섞이지 않는지 확인합니다.
+
+[V4 심화 · Android에서 Kotlin으로 연결하기](mobile/kotlin/README.md)에서는 화면을 떠났다가 같은 질문의 답변을 이어 받습니다. 표시 중지와 서버 취소 확인도 비교합니다.
 
 [V6 선택 실습](eval-tools/README.md)에서 같은 수업을 Pydantic Evals로 다시 채점하고 OpenTelemetry로 요청별 구간을 재현합니다. 정답을 말하지 않고 드러낸 경우와 측정하지 못한 비용을 확인합니다.
 
