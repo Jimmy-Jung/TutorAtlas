@@ -8,6 +8,71 @@ async page=>{
  reader.on('pageerror',e=>errors.push(e.message))
  const check=(ok,msg)=>{if(!ok)throw Error(msg)}
  const link=name=>reader.getByRole('link',{name,exact:true})
+ async function checkDialogs(width){
+  const reader=await page.context().browser().newPage({viewport:{width,height:844}})
+  try{await exploreDialogs(reader,width)}finally{await reader.close()}
+ }
+ async function exploreDialogs(reader,width){
+  reader.on('pageerror',e=>errors.push(e.message))
+  reader.setDefaultTimeout(6000)
+  await reader.goto(root+'#book/70')
+  const article=reader.locator('article[data-book-id="70"]')
+  const length=article.getByLabel('문단 길이')
+  await length.selectOption('0')
+  await article.getByRole('button',{name:'예측 해설 보기'}).click()
+  const explanation=article.getByText('예측 해설 접기',{exact:true})
+  const tools=reader.getByLabel('학습 도구',{exact:true})
+  await reader.getByRole('button',{name:'학습 도구 열기'}).click()
+  for(const name of ['실험','관련 개념','메모','기초 지식']){
+   await tools.getByRole('button',{name,exact:true}).click()
+   if(name==='메모')await tools.getByLabel('이 절의 메모').fill('길이 두 배')
+  }
+  const topic=tools.getByRole('navigation',{name:'기초 주제'}).getByRole('link',{name:'벡터의 길이와 방향'})
+  const dialog=reader.getByRole('dialog').filter({has:reader.getByRole('button',{name:'닫기',exact:true})})
+  const y=(await explanation.boundingBox()).y
+  async function closeAndCheck(entry,escape=false){
+   if(escape)await reader.keyboard.press('Escape')
+   else await dialog.getByRole('button',{name:'닫기',exact:true}).click()
+   await dialog.waitFor({state:'hidden'})
+   check(await entry.evaluate(el=>el===document.activeElement),width+' · 기초 지식 링크로 초점 복귀')
+   check(await tools.getByRole('button',{name:'기초 지식',pressed:true}).isVisible(),'기초 지식 탭 유지')
+   check(Math.abs((await explanation.boundingBox()).y-y)<2,'펼쳐 둔 해설 위치 유지')
+   check(await length.inputValue()==='0','교재 실험 입력 유지')
+  }
+  const before=reader.url()
+  await topic.press('Enter')
+  for(const key of ['Shift+Tab','Tab']){
+   await reader.keyboard.press(key)
+   check(await dialog.evaluate(el=>el.contains(document.activeElement)),key+' · 모달 안에서 이동')
+  }
+  await reader.mouse.move(5,100)
+  await reader.mouse.wheel(0,510)
+  const lab=dialog.getByRole('region',{name:'두 벡터 비교'})
+  await lab.getByLabel('문단 길이').selectOption('2')
+  check((await lab.getByRole('status').innerText()).includes('1.6 ÷ (1 × 2) = 0.8'),'모달의 벡터 계산')
+  check((await lab.getByRole('img').getAttribute('aria-label')).includes('[1.6, 1.2]'),'모달의 벡터 그림')
+  check(reader.url()===before,'모달에서 교재 주소 유지')
+  await closeAndCheck(topic)
+  const maps=tools.getByRole('navigation',{name:'지식맵 탐색'})
+  const all=maps.getByRole('link',{name:'기초 지식맵 전체 보기'})
+  await all.click()
+  await dialog.getByRole('link',{name:'벡터의 길이와 방향'}).click()
+  const vectors=dialog.getByRole('article',{name:'벡터의 길이와 방향'})
+  await vectors.getByRole('link',{name:'내적과 코사인 유사도'}).click()
+  await dialog.getByRole('article',{name:'내적과 코사인 유사도'}).waitFor()
+  check(reader.url()===before,'연결된 주제도 모달에서 탐색')
+  await closeAndCheck(all,true)
+  const perspectives=maps.getByRole('link',{name:'벡터 비교 기준의 네 관점 보기'})
+  await perspectives.click()
+  for(const name of ['전체 구조','요청 흐름','선수 지식','구현 흐름']){
+   await dialog.getByRole('button',{name,exact:true}).click()
+   const text=await dialog.getByRole('region',{name,exact:true}).innerText()
+   check(text.includes('벡터 비교 기준')&&reader.url()===before,name+' · 현재 개념 유지')
+  }
+  await closeAndCheck(perspectives)
+  await tools.getByRole('button',{name:'메모',exact:true}).click()
+  check(await tools.getByLabel('이 절의 메모').inputValue()==='길이 두 배','메모 보존')
+ }
  try{
   await reader.goto(root+'#project/1')
   await reader.getByText('시작 코드 · starter.py',{exact:true}).click()
@@ -35,16 +100,7 @@ async page=>{
   await next.waitFor()
   check(Math.abs((await next.boundingBox()).y-y)<2,'펼친 기초 설명과 위치 복원')
   check(await length.inputValue()==='2','실험 복원')
-  const tools=reader.getByRole('complementary',{name:'학습 도구'})
-  await reader.getByRole('button',{name:'학습 도구 열기'}).click()
-  for(const name of ['실험','관련 개념','메모','기초 지식']){
-   await tools.getByRole('button',{name,exact:true}).click()
-   if(name==='메모')await tools.getByLabel('이 절의 메모').fill('길이 두 배')
-  }
-  await tools.getByRole('link',{name:'벡터의 길이와 방향'}).click()
-  await link('읽던 교재로 돌아가기').first().click()
-  await tools.getByRole('button',{name:'메모',exact:true}).click()
-  check(await tools.getByLabel('이 절의 메모').inputValue()==='길이 두 배','메모 보존')
+  for(const width of [1360,390])await checkDialogs(width)
   for(const [route,label] of [['project/2','실전 프로젝트'],['evidence/1','근거 찾기']]){
    await reader.goto(root+'#'+route)
    const entry=reader.getByRole('main').getByRole('link',{name:'벡터의 길이와 방향',exact:true})

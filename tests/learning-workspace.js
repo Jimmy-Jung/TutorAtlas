@@ -22,10 +22,18 @@ async page => {
   }
   const explanation=await reader.getByRole('region',{name:'구현 흐름'}).innerText()
   for(const word of ['직접 구현','모델 내부','어텐션','가상 모델'])check(explanation.includes(word),word)
-  for(const [id,role] of [[57,'학습 준비'],[34,'서빙 엔진'],[35,'서빙 엔진'],[75,'직접 구현']]){
+  for(const [id,role] of [[57,'학습 준비'],[34,'서빙 엔진'],[35,'서빙 엔진'],[75,'직접 구현'],[140,'앱으로 확장할 때']]){
    await selected.selectOption(String(id))
    const description=await reader.getByRole('region',{name:'구현 흐름'}).innerText()
    check(description.startsWith(role),id+' · '+role)
+  }
+  for(const [id,version] of [[103,3],[141,4],[156,5],[177,6],[196,6],[185,6],[189,6]]){
+   await selected.selectOption(String(id))
+   const flow=reader.getByRole('region',{name:'구현 흐름'})
+   const description=await flow.innerText()
+   check(description.startsWith('직접 구현'),`#map/${id} · V${version}에서 구현하는 개념 · ${description}`)
+   const target=await flow.getByRole('link',{name:`V${version} 실전 프로젝트`}).getAttribute('href')
+   check(target==='#project/'+version,`#map/${id} → ${target}`)
   }
   for(const [id,extension] of [[21,'PostgreSQL과 Redis는 확장'],[22,'ORM은 확장']]){
    await selected.selectOption(String(id))

@@ -110,11 +110,22 @@ test('11부 42장 197절의 두 문항과 장별·부별 과제를 빠짐없이 
  }
 })
 
-test('부별 검토표에는 해당 부의 모든 개념 ID가 한 번씩만 나온다',()=>{
- const {parts}=makeBook(loadConcepts(handbook,details))
+test('부별 검토표에서 각 절의 제목과 정확성·선수 지식·사례 검토 결과를 찾는다',()=>{
+ const {parts,byId}=makeBook(loadConcepts(handbook,details))
  for(const part of parts){
   const review=text('../docs/review/part-'+part.number+'.md')
-  const rows=[...review.matchAll(/^\s*\|\s*(\d+)\s*\|/gm)].map(m=>Number(m[1]))
+  const rows=[]
+  for(const line of review.split('\n').filter(line=>/^\|\s*\d+\s*\|/.test(line))){
+   const [,key,label,accuracy,level,example]=line.split('|').map(s=>s.trim())
+   const id=Number(key)
+   rows.push(id)
+   const section=byId.get(id)
+   const location=part.number+'부 검토표 · #book/'+id
+   assert.ok(section,location)
+   assert.equal(label.replace(/^\d+장 /,''),section.concept.title,location)
+   if(/^\d+장 /.test(label))assert.equal(parseInt(label),section.chapter.number,location)
+   assert.ok(accuracy&&level&&example,location+' · 정확성·선수 지식·사례 누락')
+  }
   const expected=part.chapters.flatMap(chapter=>chapter.items.map(s=>s.id))
   assert.deepEqual(rows.sort((a,b)=>a-b),expected.sort((a,b)=>a-b),part.number+'부 검토표')
  }
@@ -139,4 +150,17 @@ test('에이전트 반복 실행의 처리 흐름에서 자막과 교재 결과�
  const {flowExamples}=await import(new URL('flow-examples.js',site))
  const steps=flowExamples[103].map(([,example])=>example).join(' → ')
  assert.match(steps,/자막.*#7.*모델.*재전달.*교재.*#8.*반복.*설명.*종료/)
+})
+
+test('결과 예측에서 해설을 열기 전에 비교 기준과 분모를 읽을 수 있다',()=>{
+ const {byId}=makeBook(loadConcepts(handbook,details))
+ for(const [id,conditions] of [
+  [109,['4건','3건','2건']], // 전체, 사진 판독으로 보낸 수, 제대로 읽은 수
+  [152,['0.7','0.1','0.2','0.4']], // 숙달·실수, 단서 전후의 추측 정답률
+  [168,['20명','9명','2명','13명']], // 전체, 기존 정답, 이후 오답, 이후 정답
+  [181,['50건','44건','39건']] // 요청 대상, 도구 선택 성공, 인자까지 성공
+ ]){
+  const [question]=byId.get(id).concept.prediction
+  for(const value of conditions)assert.ok(question.includes(value),'#book/'+id+' · 예측 조건 '+value+' 누락')
+ }
 })

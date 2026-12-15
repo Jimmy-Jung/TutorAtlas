@@ -285,6 +285,7 @@ function render(){
  currentKey=page==='map'&&view!=='map'?'map/'+view:page+(arg===null?'':'/'+arg)
  activeSession=studySession(page==='map'&&view==='map'?'map':currentKey)
  if(page==='book'&&arg===historyBook.last&&activeSession.y==null)Object.assign(activeSession,historyBook.view)
+ const editMemo=page==='book'&&location.hash==='#'+currentKey+'/memo'
  if((page==='learn'||page==='book')&&location.hash!=='#'+currentKey)history.replaceState(null,'','#'+currentKey)
  if(['book','learn','read'].includes(lastModule)&&['project','lab','sim'].includes(page))referenceFrom=from
  else if(!['project','lab','sim'].includes(page))referenceFrom=null
@@ -296,7 +297,11 @@ function render(){
  document.title=page==='book'?book.byId.get(arg).label+' '+conceptFor(arg).title+' · Tutor Atlas':'Tutor Atlas · AI Tutor Engineering'
  workspaceHeader();pages[page]()
  if(referenceFrom)main.insertAdjacentHTML('afterbegin',link(referenceFrom,I('back',16)+'읽던 '+(referenceFrom.startsWith('learn')?'수업':referenceFrom.startsWith('book')?'교재':'개념')+'으로','textlink return-study'))
- if(page==='book'){saveBookView();return}
+ if(page==='book'){
+  if(editMemo)workspace.editMemo()
+  saveBookView()
+  return
+ }
  restoreReading(main,activeSession)
  window.scrollTo(0,activeSession.y??0)
  if(page==='map'&&view==='folders'&&lastModule==='read'){
@@ -571,23 +576,26 @@ function references(){
 }
 function mine(){
  const completed=C.filter(c=>state.progress[c.id]===levels[2]).length
- const saved=book.sections.filter(s=>state.saved.includes(s.id)||state.notes[s.id])
  const reviews=C.filter(c=>[levels[1],levels[3]].includes(state.progress[c.id]))
  const projectRows=V.map((v,i)=>{
   const total=v[4].split('|').length
   const done=Array.from({length:total},(_,j)=>state.tasks[i+'-'+j]).filter(Boolean).length
   return link('project/'+i,`<span class="tag">V${i}</span><b>${v[0]}</b><small>${done} / ${total}</small>${I('chev',14)}`,'record-row')
  }).join('')
- const notes=saved.map(item=>{
-  const c=item.concept
-  return link('book/'+c.id,`<span class="tag">${item.label}</span><div class="grow"><b>${esc(c.title)}</b>
-   ${state.notes[c.id]?`<p>${esc(state.notes[c.id])}</p>`:''}</div>${state.saved.includes(c.id)?I('save',16):''}${I('chev',14)}`,'record-row')
- }).join('')
+ const records=[]
+ for(const {id,label,concept} of book.sections){
+  const note=state.notes[id],bookmark=state.saved.includes(id)
+  if(!note&&!bookmark)continue
+  const row=(action,preview='')=>`<span class="tag">${label}</span>
+   <div class="grow"><b>${esc(concept.title)}</b>${preview}</div><small>${action}</small>${I('chev',14)}`
+  if(bookmark)records.push(link('book/'+id,row('북마크 읽기'),'record-row'))
+  if(note)records.push(link('book/'+id+'/memo',row('메모 편집',`<p>${esc(note)}</p>`),'record-row'))
+ }
  main.innerHTML=section('나의 학습','이 브라우저에 저장한 학습 진도와 메모를 확인하고 이어서 읽을 수 있습니다.')+
   bookLink(book)+continueLink(guideProgress)+
   link('concept',`${I('library',22)}<span><b>개념 사전</b>　${completed} / ${C.length}개 이해 완료</span><small>${Math.round(completed/C.length*100)}%</small>${I('arrow')}`,'guide-resume')+
   `<div class="grid2 record-columns">
-    <section><h2>북마크와 메모 <small>${saved.length}</small></h2>${notes||'<p>교재에서 북마크를 누르거나 메모를 남기면 여기에 표시됩니다.</p>'}</section>
+    <section><h2>북마크와 메모 <small>${records.length}</small></h2>${records.join('')||'<p>교재에서 북마크를 누르거나 메모를 남기면 여기에 표시됩니다.</p>'}</section>
     <section><h2>프로젝트 진도</h2>${projectRows}</section>
    </div>`+
   (reviews.length?`<h2 class="top">학습 중 · 복습 필요</h2><div class="grid2">${cards(reviews)}</div>`:'')

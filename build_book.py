@@ -44,6 +44,24 @@ def lesson_scenarios(content):
     return lines
 
 
+def module_references(content):
+    source = content / "references/modules.md"
+    text = source.read_text(encoding="utf-8")
+    # 참고 자료 화면은 평가와 운영을 10번째 영역 하나로 묶는다.
+    groups = set(range(1, 11))
+    missing = groups.copy()
+    for line, row in enumerate(text.splitlines(), 1):
+        if not row.strip() or row.startswith("# "):
+            continue
+        entry = re.fullmatch(r'([1-9][0-9]?) \[[^\]]+\]\(https://[^/\s)"]+[^\s)"]*\)', row)
+        if not entry or int(entry[1]) not in groups:
+            raise ValueError(f"{source}:{line} · 참고 자료 영역 또는 링크 확인 · {row}")
+        missing.discard(int(entry[1]))
+    if missing:
+        raise ValueError(f"{source} · 참고 자료 영역 누락 · {', '.join(map(str, sorted(missing)))}")
+    return text
+
+
 def section_text(content, entry, names, scenarios):
     key = entry["id"]
     number = f"{key + 1:03}"
@@ -300,7 +318,7 @@ def generate(root):
         "DeepDive.md": f"{intro}\n\n{sections.rstrip()}\n",
         "Handbook.md": handbook,
         "practice-excerpts.js": practice_excerpts(root),
-        "references.md": (content / "references/modules.md").read_text(),
+        "references.md": module_references(content),
         "chapters.js": f"{header}export const manuscript = `\n{manuscript}\n`\n",
         "curriculum.js": f"{header}export const curriculum = {json.dumps(links, ensure_ascii=False)}\n",
     }
