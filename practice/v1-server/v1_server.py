@@ -20,7 +20,8 @@ class Attempt(BaseModel):
     question: str = Field(min_length=1)
 
 
-def create_app(db_path=Path(".tutor-atlas/v1.db"), tutor=respond) -> FastAPI:
+def create_app(db_path=Path(".tutor-atlas/v1.db"), tutor=respond, *,
+               attempt_type=Attempt, answer_attempt=None) -> FastAPI:
     app = FastAPI()
     Path(db_path).parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(db_path)) as db:
@@ -30,7 +31,9 @@ def create_app(db_path=Path(".tutor-atlas/v1.db"), tutor=respond) -> FastAPI:
         )
 
     @app.post("/turns")
-    def submit(attempt: Attempt):
+    def submit(attempt: attempt_type):
+        # 뒤 단계에서는 같은 질문이어도 제출한 문항이나 도움 이력이 다를 수 있다.
+        fields = attempt.model_dump(mode="json")
         with closing(sqlite3.connect(db_path)) as db, db:
             # 같은 시도가 동시에 와도 조회와 저장 사이에 다른 쓰기가 끼지 않게 한다.
             db.execute("BEGIN IMMEDIATE")
@@ -39,11 +42,12 @@ def create_app(db_path=Path(".tutor-atlas/v1.db"), tutor=respond) -> FastAPI:
             ).fetchone()
             if row is not None:
                 saved = json.loads(row[0])
-                if saved["question"] != attempt.question:
-                    raise HTTPException(409, "같은 시도 번호에 다른 질문이 저장되어 있습니다.")
+                if any(saved.get(key) != value for key, value in fields.items()):
+                    raise HTTPException(409, "같은 시도 번호에 다른 입력이 저장되어 있습니다.")
                 return saved
 
-            turn = {**tutor(attempt.question), **attempt.model_dump()}
+            result = answer_attempt(attempt) if answer_attempt else tutor(attempt.question)
+            turn = {**result, **fields}
             db.execute(
                 "INSERT INTO turns (attempt_id, turn) VALUES (?, ?)",
                 (attempt.attempt_id, json.dumps(turn, ensure_ascii=False)),

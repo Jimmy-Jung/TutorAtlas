@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- JunyoungJung · 2026-12-15 -->
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>광합성 수업 · 실시간 튜터</title>
+<style>
+ body{margin:auto;max-width:42rem;background:#f4f7f7;color:#163539;font:1rem/1.65 system-ui;padding:1.4rem;word-break:keep-all}
+ h1{font-size:1.6rem;margin:.5rem 0 1rem} section{background:white;padding:1rem 1.25rem;border:1px solid #c5dada;border-radius:1rem;margin-top:1rem}
+ input,button,select{font:inherit;padding:.5rem .7rem;border:1px solid #9bb6b6;border-radius:.5rem;background:white;color:inherit}
+ input{width:100%;box-sizing:border-box;margin:.3rem 0 .8rem} button{background:#006960;color:white;cursor:pointer}
+ button:disabled{opacity:.55} #stop{background:#a33823} #answer{white-space:pre-wrap;font-size:1.15rem}
+ #status,#sources{color:#006960;font-weight:650} ol{font-size:.9rem} form div{display:flex;gap:.6rem;flex-wrap:wrap}
+</style>
+<main>
+ <small>광합성 수업 · 12분 35초</small>
+ <h1>답변이 끊기면 어디서 이어질까?</h1>
+ <form>
+  <label>학생 질문<input id="question" required pattern=".*\S.*" value="방금 그 과정을 교재와 함께 설명해 줘."></label>
+  <div>
+   <select id="mode" aria-label="전송 실험">
+    <option value="normal">정상 전송</option>
+    <option value="cut">첫 조각 뒤 연결 끊기</option>
+    <option value="repeat">첫 조각부터 다시 받기</option>
+    <option value="gap">두 번째 조각 누락</option>
+    <option value="late">중지 뒤 새 턴에 조각 지연 도착</option>
+   </select>
+   <button id="send">질문 보내기</button>
+  </div>
+ </form>
+ <section>
+  <small>턴 <span id="turn">—</span></small>
+  <p role="status" id="status">전송 실험을 고르고 질문을 보내세요.</p>
+  <p id="answer"></p><p id="sources"></p>
+  <button id="resume" hidden>이어서 받기</button>
+  <button id="stop" hidden>표시 중지</button>
+  <ol id="trace" aria-label="수신 기록"></ol>
+ </section>
+ <p>가상 모델이 만든 답과 도구 기록을 나누어 전송합니다. 네트워크 실험은 이 화면에서만 적용합니다.</p>
+ <a href="/turns" target="_blank">저장한 대화와 전달 상태 확인</a>
+</main>
+<script type="module" src="/screen.js"></script>
+</html>
