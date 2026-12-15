@@ -158,12 +158,19 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     output = parser.parse_args().output.resolve()
     root = Path.cwd()
-    if output == (root / "web").resolve() or output == root:
-        parser.error("원본과 분리한 출력 폴더를 지정하세요.")
+    sources = [(root / name).resolve() for name in ("web", "content", "practice")]
+
+    def check_destination(target):
+        if target == root or any(target.is_relative_to(source) for source in sources):
+            parser.error("원본과 분리한 출력 폴더를 지정하세요.")
+
+    check_destination(output)
     try:
         files = generate(root)
     except (OSError, ValueError, KeyError) as error:
         parser.error(str(error))
+    for name in set(PUBLIC_ASSETS).union(files):
+        check_destination((output / name).resolve())
     output.mkdir(parents=True, exist_ok=True)
     for name in PUBLIC_ASSETS:
         if name not in files:

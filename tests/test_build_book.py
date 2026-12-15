@@ -26,6 +26,21 @@ class PublishedBook(unittest.TestCase):
             cwd=self.root, capture_output=True, text=True,
         )
 
+    def test_source_directories_are_protected_even_through_symlinks(self):
+        manuscript = self.root / "content/textbook/DeepDive.md"
+        original = manuscript.read_bytes()
+        alias = self.root / "alias"
+        alias.symlink_to(manuscript.parent, target_is_directory=True)
+        self.site.mkdir()
+        (self.site / "DeepDive.md").symlink_to(manuscript)
+        for destination in (manuscript.parent, alias, self.root / "web/assets", self.site):
+            with self.subTest(destination=destination):
+                self.site = destination
+                result = self.publish()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("원본과 분리", result.stderr)
+                self.assertEqual(manuscript.read_bytes(), original)
+
     def test_publish_the_book_without_legacy_manuscripts(self):
         for name in ("DeepDive.md", "chapters.js", "Handbook.md", "references.md"):
             (self.root / "web" / name).unlink(missing_ok=True)
