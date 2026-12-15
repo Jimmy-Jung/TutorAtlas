@@ -10,6 +10,7 @@ STAGES = {
     4: ("v4-streaming", "tests/test_stream.py", "v4_stream.py"),
     5: ("v5-adaptive", "tests/test_adaptive.py", "v5_adaptive.py"),
     6: ("v6-evaluation", "tests/test_evaluation.py", "v6_evaluation.py"),
+    7: ("v7-optimization", "tests/test_serving.py", "v7_serving.py"),
 }
 
 
@@ -49,6 +50,8 @@ def exercise(root, stage, folder, test, solution):
         example["reviewCommand"] = starter_command(root, stage, folder, "tests review")
     if stage == 4:
         files["screen"] = "screen.js"
+    if stage == 7:
+        files.update(decoder="v7_model.py", server="v7_server.py")
     for role, name in files.items():
         code = read_example(root, f"V{stage}", f"{folder}/{name}")
         example[role] = {"name": name, "code": code}
