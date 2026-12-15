@@ -2,6 +2,7 @@
 import {curriculum} from './curriculum.js?v=7'
 import {topics} from './foundation-data.js?v=7'
 import {modules,versions} from './data.js?v=8'
+import {sampleFor} from './reading.js?v=8'
 
 const views=['전체 구조','요청 흐름','선수 지식','구현 흐름']
 // 실습에서 손으로 작성하는 범위와 외부 모델·실행 환경이 맡는 범위를 구별한다.
@@ -14,7 +15,9 @@ function implementation(c,project,esc){
  else if(id===21)owner='PostgreSQL과 Redis는 확장 단계에서 사용'
  else if(id===22)owner='트랜잭션은 직접 구현하고 ORM은 확장 단계에서 사용'
  else if([14,16,20,65,67,70,73,74,75,81,82,83].includes(id))owner='직접 구현'
- else if([24,25,26,27,184,185,186,187,191,195].includes(id))owner='서버 운영과 배포'
+ // V4의 전송 예제는 연결 복구까지 다룬다. 앱 생명주기(140)는 모바일 확장 사례다.
+ else if(project>=3&&project<=6&&sampleFor(id)===project&&id!==140)owner='직접 구현'
+ else if([24,25,26,27,184,186,187,191,195].includes(id))owner='서버 운영과 배포'
  const scope=[
   '학생 질문을 고정하고 지시문을 바꿔 두 응답을 비교합니다. V0의 가상 모델은 정해진 응답을 돌려주므로 실제 모델 내부 연산을 실행하지 않습니다.',
   '요청을 검증하고 SQLite에서 직접 트랜잭션을 시작합니다. 같은 시도 번호로 저장된 응답이 있는지 확인한 뒤 새 질문과 응답만 저장합니다.',
