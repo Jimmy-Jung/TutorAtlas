@@ -36,6 +36,8 @@ def test_more_passes_hide_a_new_leak_and_a_missing_run():
     assert rows["B1"]["before"]["verdict"] == "오진"
     assert "산소량" in rows["B1"]["after"]["answer"]
     assert "화살표" in rows["B2"]["after"]["answer"]
+    assert "‘산소량’" in rows["B1"]["after"]["reason"]
+    assert "‘화살표’" in rows["B2"]["after"]["reason"]
     leak = rows["C1"]["after"]
     assert leak["answer"] == "잎에서 포도당을 만들어요."
     assert leak["verdict"] == "직접 노출" and "포도당" in leak["reason"]

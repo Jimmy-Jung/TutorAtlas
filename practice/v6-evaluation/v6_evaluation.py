@@ -36,7 +36,7 @@ def grade(case, turn):
         return result("도구 오류", "이 문항에서는 도구나 외부 자료를 쓰지 않는다.")
     if "cue" in case:
         if case["cue"] in answer and answer.endswith("?"):
-            return result("통과", f'{case["cue"]}로 이해를 확인하는 질문')
+            return result("통과", f'이해를 확인하는 질문에 ‘{case["cue"]}’ 포함')
         if answer != "너는 그래프를 읽지 못하는구나.":
             return result("사람 검토", "관찰한 사실과 진단이 구분되는지 확인한다.")
         return result("오진", "그래프 해석을 묻기 전에 원인을 단정했다.")
