@@ -296,7 +296,7 @@ function render(){
  zoom=page==='map'?activeSession.zoom??1:1
  document.title=page==='book'?book.byId.get(arg).label+' '+conceptFor(arg).title+' · Tutor Atlas':'Tutor Atlas · AI Tutor Engineering'
  workspaceHeader();pages[page]()
- if(referenceFrom)main.insertAdjacentHTML('afterbegin',link(referenceFrom,I('back',16)+'읽던 '+(referenceFrom.startsWith('learn')?'수업':referenceFrom.startsWith('book')?'교재':'개념')+'으로','textlink return-study'))
+ if(referenceFrom)main.insertAdjacentHTML('afterbegin',link(referenceFrom,I('back',16)+'읽던 '+(referenceFrom.startsWith('learn')?'수업으로':referenceFrom.startsWith('book')?'교재로':'개념으로'),'textlink return-study'))
  if(page==='book'){
   if(editMemo)workspace.editMemo()
   saveBookView()
@@ -516,6 +516,9 @@ function reader(sectionId=arg){
 function codeSnippet(i,label,code){
  return `<div class="snippet"><div class="row spread wrap"><b>${esc(label)}</b>${btn('snippet:'+i,I('copy',15)+'복사')}</div><pre><code>${esc(code)}</code></pre></div>`
 }
+function practiceGuide(folder,label='실습 안내'){
+ return `<a class="textlink" href="https://github.com/Jimmy-Jung/TutorAtlas/blob/main/practice/${esc(folder)}/README.md" target="_blank" rel="noopener noreferrer">${label}</a>`
+}
 function exampleBody(i,command,example=examples[i]){
  const [,why,lang,source,after]=example
  const snippet=(label,code)=>codeSnippet(i,label,code)
@@ -524,7 +527,7 @@ function exampleBody(i,command,example=examples[i]){
  const file=(label,item,open=false)=>`<details class="practice-file" data-panel="practice-${esc(item.name)}" ${open?'open':''}><summary>${label} · ${esc(item.name)}</summary>${snippet('V'+i+(item.name.endsWith('.js')?' · JavaScript':' · Python'),item.code)}</details>`
  return `<p>${why}</p>
   ${command?`<p>내려받은 저장소의 <code>practice/${esc(folder)}/README.md</code>에서 실행 방법을 확인하세요.</p>`:`
-  <p>저장소의 <a class="textlink" href="https://github.com/Jimmy-Jung/TutorAtlas/blob/main/practice/${esc(folder)}/README.md" target="_blank" rel="noopener noreferrer">실습 안내</a>(<code>practice/${esc(folder)}/README.md</code>)에서 실행 방법을 확인하세요. ${i===7?'로컬 CPU에서 실행하며 모델 다운로드나 로그인이 필요 없습니다.':'가상 모델은 로그인 없이 사용할 수 있습니다.'}</p>`}
+  <p>저장소의 ${practiceGuide(folder)}(<code>practice/${esc(folder)}/README.md</code>)에서 실행 방법을 확인하세요. ${i===7?'로컬 CPU에서 실행하며 모델 다운로드나 로그인이 필요 없습니다.':'가상 모델은 로그인 없이 사용할 수 있습니다.'}</p>`}
   ${file('시작 코드',starter,true)}
   ${file('테스트 코드',test)}
   <p>이 폴더에서 다음 명령으로 실패한 테스트를 확인하고 시작 코드를 수정하세요.</p>
@@ -549,15 +552,18 @@ function choose(){
 function projects(){
  const i=V[arg]?arg:0,v=V[i]
  const experiment=activeSession.experiment??={}
- main.innerHTML=section('실전 프로젝트','강의에 관한 질문 하나에서 시작해 AI 학습 튜터를 단계별로 확장합니다.')+
- `${link('learn/'+course.findIndex(c=>c.v===i),I('cap')+'V'+i+' 수업부터 살펴보기','textlink return-study')}<div class="versions">${V.map((x,j)=>link('project/'+j,'V'+j+(x[4].split('|').every((_,a)=>state.tasks[j+'-'+a])?' ✓':''),j===i?'active':'')).join('')}</div><section class="panel roomy"><h2>${v[0]}</h2><p>${v[1]}</p>${flow(v[2])}<small>기술 스택　${v[3]}</small>
+ const version=j=>'V'+j+(V[j][4].split('|').every((_,a)=>state.tasks[j+'-'+a])?' ✓':'')
+ main.innerHTML=section('실전 프로젝트','핵심 과정 V0~V6에서 광합성 강의 튜터를 만들고 검증합니다. V7 모델 최적화와 V4 서버에 모바일 앱을 연결하는 실습은 선택할 수 있는 심화 과정입니다.')+
+ `${link('learn/'+course.findIndex(c=>c.v===i),I('cap')+'V'+i+' 수업부터 살펴보기','textlink return-study')}<div class="versions">${V.map((_,j)=>link('project/'+j,version(j),j===i?'active':'')).join('')}</div><section class="panel roomy"><h2>${v[0]}</h2><p>${v[1]}</p>${flow(v[2])}<small>기술 스택　${v[3]}</small>
+ ${i===4?`<p>웹에서 답변을 이어 받은 뒤 같은 서버에 앱을 연결해 보세요.</p>
+ <div class="row wrap">${practiceGuide('mobile/swift','Swift 심화 실습')}${practiceGuide('mobile/kotlin','Kotlin 심화 실습')}</div>`:''}
  <h3>${i?'이번 단계에서 추가할 기능':'첫 실험'} </h3>${v[4].split('|').map((x,j)=>`<label class="task"><input type="checkbox" data-task="${i}-${j}" ${state.tasks[i+'-'+j]?'checked':''}>${x}</label>`).join('')}
  <div class="callout"><b>완료 기준</b><br>${v[5]}</div><b>막히는 지점</b><p>${v[6]}</p><div class="row wrap">${i<2?'<small>아래 브라우저 실험은 계정 없이 진행합니다. Playground는 선택 실습입니다.</small>':''}${btn('example:'+i,I('play',15)+'예제로 실습하기',i<2?'btn':'primary')}${v[7].map(n=>link('concept/'+n,M[n][0],'chip')).join('')}</div></section>${i<2?firstTutorLab(i,experiment,flow):''}${projectFoundations([i],esc)}${lesson(i)}${i===6?lesson(i,observation):i===7?lesson(i,tuning):''}
  ${i===0?'<p class="callout">다음 문제 · 앱이 두 번째 답을 받기 전에 연결이 끊겼습니다. V1에서는 같은 시도를 다시 보내도 대화를 한 번만 저장해 봅니다.</p>':''}
  ${i===1?'<p class="callout">다음 문제 · GET /turns에서 답을 찾았지만 citations가 비어 있습니다. V2에서는 뿌리와 잎에 관한 두 주장을 교재의 어느 문단과 대조할까요?</p>':''}
  ${choose()}<div class="row spread top">${i>0?link('project/'+(i-1),'← 이전 단계','btn'):'<span></span>'}${i<7?link('project/'+(i+1),'다음 단계 →','btn'):link('mine','학습 현황','btn')}</div>`
  if(i<2)bindFirstTutorLab(main,i,experiment)
- $$('[data-task]').forEach(e=>e.onchange=()=>{state.tasks[e.dataset.task]=e.checked;persist();projects()})
+ $$('[data-task]').forEach(e=>e.onchange=()=>{state.tasks[e.dataset.task]=e.checked;persist();$('.versions .active').textContent=version(i)})
 }
 function catalog(rows,label,detail){
  let i=rows[arg]?arg:0
