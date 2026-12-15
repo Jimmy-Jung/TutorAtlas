@@ -106,7 +106,20 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 V0~V2의 시작 코드와 테스트, 모범 구현은 [실전 프로젝트](practice/README.md)에서 수정하세요. [발췌 목록](practice_excerpts.py)에 등록한 파일과 각 단계 README의 시작 코드 테스트 명령을 생성기가 가져옵니다. Python 가상 환경에서 `python3 -m pip install -r practice/requirements.txt` 후 `python3 -m pytest -q practice`로 완성 코드를 검증합니다. Chrome으로 로컬 서버나 정적 미리보기를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/practice-excerpts.js`를 실행하면 실습 순서와 복사 결과도 확인할 수 있습니다.
 
-기초 원고와 연결은 [분야별 목록과 본문](content/foundations/), 실행 코드는 [기초 예제](practice/foundations/)에서 관리합니다. 생성기는 목록의 `source`와 `example`에 각각 `.md`와 `.py`를 붙여 읽습니다. `concepts`와 `projects`는 연결할 개념 ID와 실습 단계 번호, `prerequisites`는 먼저 살펴볼 기초 주제 ID입니다. Chrome에서 정적 미리보기를 연 Playwright CLI 세션으로 `playwright-cli run-code --filename=tests/learning-workspace.js`와 `playwright-cli run-code --filename=tests/foundation-workspace.js`를 실행해 관점 전환, 실습 연결, 읽던 위치와 조건 복원을 확인하세요.
+기초 원고와 연결은 [분야별 목록과 본문](content/foundations/), 실행 코드는 [기초 예제](practice/foundations/)에서 관리합니다. 생성기는 목록의 `source`와 `example`에 각각 `.md`와 `.py`를 붙여 읽습니다. `concepts`와 `projects`는 연결할 개념 ID와 실습 단계 번호, `prerequisites`는 먼저 살펴볼 기초 주제 ID입니다.
+
+Chrome과 Playwright CLI가 설치되어 있다면 로컬 서버를 실행한 뒤 저장소 루트에서 아래 명령으로 M3 브라우저 검사 5개를 실행하세요. 지식맵 관점 전환, 교재와 실습 복원, 수학·서버·Python 예제를 차례로 확인합니다. 정적 미리보기를 검사할 때는 `open` 뒤의 주소를 미리보기 서버 주소로 바꾸세요.
+
+```sh
+(
+  set -e
+  playwright-cli -s=atlas-m3 open http://127.0.0.1:8765/ --browser=chrome
+  trap 'playwright-cli -s=atlas-m3 close' EXIT
+  for test in learning-workspace foundation-workspace foundation-math foundation-server python-foundations; do
+    playwright-cli -s=atlas-m3 --raw run-code --filename="tests/$test.js"
+  done
+)
+```
 
 교재 오류를 제보할 때는 절 번호와 문제가 된 문장을, 동작 오류에는 실행 환경과 재현 순서를 함께 적어 주세요.
 
