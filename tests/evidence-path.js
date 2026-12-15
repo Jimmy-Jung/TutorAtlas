@@ -55,9 +55,15 @@ async page=>{
   check((await lab.getByRole('img').getAttribute('aria-label')).includes('동점'),'RRF 동점')
   await link('다음 · V2 구현').click()
   await main.getByText('V2 시작 코드와 테스트',{exact:true}).waitFor()
-  check((await main.innerText()).includes("-k 'not predict_the_cause'"),'새 질문 판정은 응용 뒤에 검사')
+  const basic='V2_PROGRAM=starter python3 -m pytest -q tests'
+  check((await main.innerText()).includes('6건은 실패합니다'),'시작 코드 예상 결과')
+  await main.getByText(basic,{exact:true}).first().waitFor()
   await main.getByText('V2 시작 코드와 테스트',{exact:true}).click()
   await main.getByText('테스트 코드 · tests/test_retrieval.py',{exact:true}).click()
+  const visible=await main.innerText()
+  const commands=(await main.locator('pre code').allTextContents()).filter(code=>code.startsWith('V2_PROGRAM='))
+  check(commands.length>0&&commands.every(code=>code===basic),'기본 검사 명령')
+  check(!visible.includes('/review')&&!visible.includes('tests review')&&!visible.includes('revealed['),'응용 문제 판정 노출')
   for(const term of ['V2_PROGRAM=starter','starter:create_app','v2_retrieval:create_app','/passages/12-1','12-2','test_compare_search_scores_and_combined_candidates']){
    check((await main.innerText()).includes(term),'V2 실행 안내 · '+term)
   }
@@ -66,6 +72,7 @@ async page=>{
   await link('다음 · V2 구현').click()
   await main.getByText('테스트 코드 · tests/test_retrieval.py',{exact:true}).waitFor()
   await link('다음 · 평가와 응용').click()
+  await main.getByText(basic+' review',{exact:true}).waitFor()
   const open=async(name,route,scope=reader)=>{
    const target=scope.getByRole('link',{name,exact:true})
    check(await target.getAttribute('href')==='http://127.0.0.1:8002'+route,name+' 연결')

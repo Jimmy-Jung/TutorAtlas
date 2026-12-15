@@ -17,7 +17,8 @@ def compare(q, p):
     # 영벡터에는 방향이 없으므로 0으로 나누지 않는다.
     if denominator == 0:
         return dot, None
-    return dot, dot / denominator
+    # 길이를 곱할 때 생긴 반올림 오차가 코사인의 범위를 벗어나지 않도록 한다.
+    return dot, max(-1.0, min(1.0, dot / denominator))
 
 
 question = [1, 0]

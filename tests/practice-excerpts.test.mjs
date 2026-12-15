@@ -30,3 +30,10 @@ test('기초 70 · foundations/vectors.py의 교재 예제가 실행 원본과 �
  const source=readFileSync(new URL('../practice/foundations/vectors.py',import.meta.url),'utf8')
  assert.equal(curriculum[70].foundation.code,source)
 })
+
+test('V2 기본 실습에는 응용 문제 판정과 전체 검사 명령이 섞이지 않는다',()=>{
+ const v2=examples[2][3]
+ assert.doesNotMatch(v2.test.code,/\/review|revealed\[/)
+ assert.equal(v2.command,'V2_PROGRAM=starter python3 -m pytest -q tests')
+ assert.equal(v2.reviewCommand,'V2_PROGRAM=starter python3 -m pytest -q tests review')
+})

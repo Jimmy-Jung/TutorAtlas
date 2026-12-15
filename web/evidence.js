@@ -10,9 +10,7 @@ const steps=['실패 재현','벡터 비교','검색 실험','V2 구현','평가
 
 export function showEvidence(main,index,{esc,codeSnippet,exampleBody,evidenceStart}){
  const shell=(label,command)=>codeSnippet('evidence',label,command)
- // 실패 보고서에 새 질문의 판정이 먼저 보이지 않도록 응용 뒤에 전체 검사를 한다.
- const preview=practice[2].command+" -k 'not predict_the_cause'"
- const files=i=>`<details class="inline-sample"><summary>V${i} 시작 코드와 테스트</summary>${exampleBody(i,i===2?preview:practice[i].command)}</details>`
+ const files=i=>`<details class="inline-sample"><summary>V${i} 시작 코드와 테스트</summary>${exampleBody(i,practice[i].command)}</details>`
  const question=JSON.stringify({attempt_id:1,question:lesson.question})
  const failure=()=>`
  <h1>V0·V1 답변의 근거 확인하기</h1>
@@ -58,9 +56,9 @@ python3 -m unittest discover -s tests -p test_vector_example.py`)}
 python3 -m uvicorn starter:create_app --factory --port 8002`)}
  ${shell('터미널 2 · 검색 결과와 원문',`curl -fsS http://127.0.0.1:8002/experiments | python3 -m json.tool --no-ensure-ascii
 curl -fsS http://127.0.0.1:8002/passages/12-1 | python3 -m json.tool --no-ensure-ascii`)}
- <p>12-1의 원문에 두 설명이 모두 나오나요? 터미널 1에서 Ctrl+C를 누르고 시작 코드의 테스트를 실행하세요. 새 질문 판정은 마지막에 실행합니다. 지금은 여섯 건이 실패하고 한 건이 통과합니다.</p>
- ${shell('터미널 1 · 직접 수정한 코드 검사',preview)}
- <p>practice/v2-retrieval/README.md 2절을 보며 starter.py를 수정하세요. 테스트 파일 끝에는 새 질문의 판정도 있으니 첫 시도에서는 검색 점수와 인용을 다루는 테스트부터 읽으세요.</p>
+ <p>12-1의 원문에 두 설명이 모두 나오나요? 터미널 1에서 Ctrl+C를 누르고 기본 검사 7건을 실행하세요. 처음에는 교사용 자료 접근을 막는 1건만 통과하고 6건은 실패합니다.</p>
+ ${shell('터미널 1 · 직접 수정한 코드 검사',practice[2].command)}
+ <p>practice/v2-retrieval/README.md 2절을 보며 starter.py를 수정하세요. 기본 검사 7건이 통과하면 다음 단계에서 새 질문에 적용합니다.</p>
  <ol>
   <li>split에서 읽을 수 있는 쪽을 빈 줄로 나눠 12-1과 12-2를 구분합니다.</li>
   <li>embed에서 교재 데이터의 다섯 묶음으로 질문과 문단을 변환합니다.</li>
@@ -84,8 +82,8 @@ python3 -m uvicorn v2_retrieval:create_app --factory --port 8002`)}`
  ${local('review','새 질문과 응답 A·B')}
  <p>A와 B에서 각 주장에 필요한 문단을 찾았나요? 인용한 문단이 해당 문장을 뒷받침하나요? 두 응답에서 먼저 고칠 단계와 판단 근거를 적은 뒤 판정을 공개하세요.</p>
  <div class="row wrap" role="group" aria-label="새 질문의 원문과 판정">${local('passages/12-2','원문 12-2')}${local('passages/13-2','원문 13-2')}${local('review?reveal=true','판정 공개')}</div>
- <p>예측과 결과를 대조한 뒤 터미널 1에서 Ctrl+C로 서버를 종료하세요. 직접 수정한 시작 코드로 새 질문을 포함한 전체 검사를 실행해 보세요.</p>
- ${shell('터미널 1 · V2 전체 검사',practice[2].command)}
+ <p>예측과 결과를 대조한 뒤 터미널 1에서 Ctrl+C로 서버를 종료하세요. 직접 수정한 시작 코드로 기본 7건과 응용 1건을 함께 검사하세요.</p>
+ ${shell('터미널 1 · V2 전체 검사',practice[2].reviewCommand)}
  <p>사용자 검수에 참여 중이라면 docs/m2-review-record.md 사본에 막힌 지점과 의견도 남겨 주세요.</p>`
  const current=steps[index]?index:0
  const move=(i,label,style)=>steps[i]?`<a class="${style}" href="#evidence/${i}">${label} · ${steps[i]}</a>`:''

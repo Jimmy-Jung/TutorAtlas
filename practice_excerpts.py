@@ -20,15 +20,17 @@ def read_example(root, stage, path):
         raise ValueError(f"{stage} 예제 · {path} · {error}") from error
 
 
-def starter_command(root, stage, folder):
+def starter_command(root, stage, folder, target="tests"):
     guide = root / "practice" / folder / "README.md"
     try:
         lines = guide.read_text(encoding="utf-8").splitlines()
     except OSError as error:
         raise ValueError(f"V{stage} 실습 안내 · {guide} · {error}") from error
-    commands = {line for line in lines if line.startswith(f"V{stage}_PROGRAM=") and "pytest" in line}
+    commands = {line for line in lines
+                if line.startswith(f"V{stage}_PROGRAM=") and "pytest" in line
+                and line.endswith(" " + target)}
     if len(commands) != 1:
-        raise ValueError(f"V{stage} 시작 코드 테스트 명령 확인 · {guide}")
+        raise ValueError(f"V{stage} 시작 코드 테스트 명령 확인 · {target} · {guide}")
     return commands.pop()
 
 
@@ -37,6 +39,8 @@ def practice_excerpts(root):
     for stage, (folder, test, solution) in STAGES.items():
         files = {"starter": "starter.py", "test": test, "solution": solution}
         data[stage] = {"folder": folder, "command": starter_command(root, stage, folder)}
+        if stage == 2:
+            data[stage]["reviewCommand"] = starter_command(root, stage, folder, "tests review")
         for role, name in files.items():
             code = read_example(root, f"V{stage}", f"{folder}/{name}")
             data[stage][role] = {"name": name, "code": code}

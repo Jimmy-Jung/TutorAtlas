@@ -34,10 +34,12 @@ def search(question, passages, limit):
         vector = embed(text)
         dot = sum(x * y for x, y in zip(query, vector))
         norm = hypot(*query) * hypot(*vector)
+        # 0과 1로 만든 두 벡터의 코사인이 반올림 오차로 1을 넘지 않게 한다.
+        semantic = min(1.0, dot / norm) if norm else 0.0
         rows.append({
             "id": passage["id"], "embedding": vector,
             "lexical": sum(word in question and word in text for word in BOOK["terms"]),
-            "semantic": dot / norm if norm else 0,
+            "semantic": semantic,
             "rrf": 0.0,
         })
 

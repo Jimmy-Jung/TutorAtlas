@@ -14,7 +14,7 @@ export function retrieve(k,limit){
   const norm=Math.hypot(...embedding)*Math.hypot(...vector)
   const matches=terms.filter(word=>question.includes(word)&&text.includes(word))
   return {id:page.page+'-'+(index+1),text,embedding:vector,matches,lexical:matches.length,
-   dot,norm,semantic:norm?dot/norm:0,lexicalRank:null,semanticRank:null,rrf:0}
+   dot,norm,semantic:norm?Math.min(1,dot/norm):0,lexicalRank:null,semanticRank:null,rrf:0}
  }))
  for(const method of ['lexical','semantic']){
   rows.sort(descending(method)).forEach((row,i)=>{

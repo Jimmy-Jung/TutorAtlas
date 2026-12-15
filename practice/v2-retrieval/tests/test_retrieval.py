@@ -1,24 +1,10 @@
 # JunyoungJung · 2026-12-15
 """학생이 보는 후보와 답변, 원문으로 검색과 인용을 따로 확인한다."""
 
-from importlib import import_module
-import os
-from pathlib import Path
-import sys
-
-from fastapi.testclient import TestClient
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-create_app = import_module(os.environ.get("V2_PROGRAM", "v2_retrieval")).create_app
 QUESTION = "뿌리로 양분을 흡수하는데 왜 잎에서 만든다고 해?"
 ATTEMPT = {"attempt_id": 1, "question": QUESTION}
-
-
-@pytest.fixture
-def student(tmp_path):
-    with TestClient(create_app(tmp_path / "turns.db")) as client:
-        yield client
 
 
 def test_open_the_original_paragraph_in_its_edition(student):
@@ -93,20 +79,6 @@ def test_the_same_candidates_can_still_lead_to_wrong_citations(student):
     assert "뿌리" in root["claim"]
     assert "포도당을 합성" in student.get(root["url"]).json()["text"]
     assert "99-1" not in str(wrong) and "교사용" not in str(wrong)
-
-
-def test_predict_the_cause_on_another_question_before_revealing_scores(student):
-    review = student.get("/review").json()
-    assert "이동" in review["question"]
-    assert "evaluation" not in review["A"] and "evaluation" not in review["B"]
-    revealed = student.get("/review?reveal=true").json()
-    assert revealed["A"].pop("evaluation") == {"retrieved": True, "grounded": False}
-    assert revealed["B"].pop("evaluation") == {"retrieved": False, "grounded": None}
-    assert review == revealed
-    turn = student.post("/turns", json={"attempt_id": 1, "question": review["question"]}).json()
-    assert turn["evaluation"] == {"retrieved": True, "grounded": True}
-    assert [cite["id"] for cite in turn["citations"]] == ["12-2", "13-2"]
-    assert "체관" in turn["answer"]
 
 
 def test_synonym_can_retrieve_evidence_without_a_prepared_answer(student):
