@@ -1,5 +1,6 @@
 """JunyoungJung · 2026-12-15 — 로컬 서버와 Pages가 쓰는 교재를 생성한다."""
 import argparse
+from graphlib import CycleError, TopologicalSorter
 import json
 import re
 import shutil
@@ -94,6 +95,13 @@ def lesson_links(content, entry, names):
     return lesson
 
 
+def check_prerequisite_cycles(items):
+    try:
+        TopologicalSorter({key: item["prerequisites"] for key, item in items.items()}).prepare()
+    except CycleError as error:
+        raise ValueError("선수 지식 순환 · " + " → ".join(map(str, error.args[1]))) from error
+
+
 def foundation_files(root, names, header):
     directory = root / "content/foundations"
     files, topics, domains = {}, {}, []
@@ -136,6 +144,7 @@ def foundation_files(root, names, header):
             not isinstance(i, str) or i not in topics or i == key for i in predecessors
         ):
             raise ValueError(f"기초 {key} · 선수 지식 확인 · {predecessors}")
+    check_prerequisite_cycles(topics)
     data = json.dumps(list(topics.values()), ensure_ascii=False)
     files["foundation-data.js"] = f"{header}export const topics = {data}\n"
     imports = "".join(f"import * as {d} from './foundation-{d}.js'\n" for d in domains)
@@ -171,6 +180,7 @@ def generate(root):
             links[key] = lesson_links(content, entry, names)
         except (OSError, ValueError, KeyError) as error:
             raise ValueError(f"개념 ID {key} · {error}") from error
+    check_prerequisite_cycles(links)
     missing = names.keys() - details.keys()
     if missing:
         raise ValueError(f"목차 누락 · 개념 ID {sorted(missing)}")

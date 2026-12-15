@@ -160,3 +160,16 @@ class PublishedBook(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("arrows", result.stderr)
                 self.assertIn(str(value).strip("[]'"), result.stderr)
+
+    def test_circular_foundations_report_the_cycle(self):
+        manifest = self.root / "content/foundations/math.json"
+        base = dict(title="벡터의 길이와 방향", source="vectors", concepts=[70], projects=[2])
+        for ext in ["js", "css"]:
+            (self.root / f"web/foundation-math.{ext}").write_text("/* illustration */")
+        manifest.write_text(json.dumps([dict(base, id="q", prerequisites=["p"]),
+                                        dict(base, id="p", prerequisites=["q"])]))
+        result = self.publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("순환", result.stderr)
+        self.assertIn("p", result.stderr)
+        self.assertIn("q", result.stderr)
