@@ -6,6 +6,7 @@ import {forConcept,showFoundations} from './foundations.js?v=7'
 import {conceptMap} from './knowledge-map.js?v=8'
 import {hasChapterLab} from './workshop.js?v=7'
 import {studySession} from './study.js?v=7'
+import {setupShelf,closeShelf} from './shelf.js'
 import {icon as I} from './icons.js?v=7'
 
 function basicsMenu(id,title,esc){
@@ -121,8 +122,8 @@ function readButton(id){
 }
 // 같은 장에서 절을 바꾸거나 앞 장의 절 목록이 사라져도 장 제목의 위치를 유지한다.
 function chapterOffset(chapter){
- const nav=$('#toc-list')
- if(!nav?.clientHeight||$('#toc-query').value.trim())return
+ const nav=$('#toc-list'),input=$('#toc-query')
+ if(!nav?.clientHeight||!input||input.value.trim())return
  const row=nav.querySelector(`[data-chapter="${chapter.number}"]`)
  if(!row)return
  const offset=row.getBoundingClientRect().top-nav.getBoundingClientRect().top
@@ -141,28 +142,25 @@ function revealCurrent(){
  if(end-start<nav.clientHeight*.75)nav.scrollTop+=start-12
  else nav.scrollTop+=y-nav.clientHeight*.38
 }
-export function closeShelf(){
- document.body.classList.remove('toc-open','tools-open')
- $('#toc-toggle')?.setAttribute('aria-expanded','false')
-}
 export function setupBook(book,initial,{state,esc,preserve,activate,practice,saveNote,reading}){
  const experiment=s=>hasChapterLab(s.id)||hasLab(s.id)||s.concept.figure.interactive
  let item=initial,tab=reading.tool??(experiment(item)?'sim':'words')
  const initialOffset=chapterOffset(item.chapter)
- const shelf=$('#shelf'),bar=$('#bar'),tools=$('#book-tools'),body=document.body
+ const bar=$('#bar'),tools=$('#book-tools'),body=document.body
  const icon=(id,key,name)=>`<button id="${id}" class="icon" aria-label="${name}" title="${name}">${I(key,19)}</button>`
  $('#page-controls').innerHTML=`
-  <button id="toc-toggle" aria-controls="shelf" aria-expanded="false">${I('book',19)} 목차</button>
   <span class="page-count"></span>
   <button class="icon" data-action="search" aria-label="통합 검색">${I('search',19)}</button>
   <button class="icon" id="type-size" aria-label="큰 글자">가<span>+</span></button>
   ${icon('book-star','save','북마크')}${icon('focus-book','fit','집중 읽기')}${icon('open-tools','blocks','학습 도구 열기')}`
- shelf.innerHTML=`<div class="shelf-title"><b>교재 목차</b>${icon('toc-search','search','목차 검색')}${icon('toc-close','close','목차 닫기')}</div>
-  <input hidden type="search" id="toc-query" aria-label="교재 목차 검색" placeholder="부, 장, 절, 용어, 그림 제목 검색">
-  <nav id="toc-list" aria-label="교재 목차"></nav>
-  <div class="shelf-bottom"><div class="row spread"><b id="book-count"></b><button class="textlink" id="toc-here" hidden>현재 절</button></div>
-   <progress id="book-progress" max="${book.sections.length}" aria-label="교재 진도"></progress></div>`
- const input=$('#toc-query'),nav=$('#toc-list')
+ const nav=setupShelf({
+  label:'교재',reveal:revealCurrent,
+  search:icon('toc-search','search','목차 검색'),
+  query:'<input hidden type="search" id="toc-query" aria-label="교재 목차 검색" placeholder="부, 장, 절, 용어, 그림 제목 검색">',
+  footer:`<div class="row spread"><b id="book-count"></b><button class="textlink" id="toc-here" hidden>현재 절</button></div>
+   <progress id="book-progress" max="${book.sections.length}" aria-label="교재 진도"></progress>`
+ })
+ const input=$('#toc-query')
  const here=$('#toc-here')
  function updateHere(){
   const current=nav.querySelector('[aria-current]')?.getBoundingClientRect()
@@ -176,8 +174,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  const mobile=matchMedia('(max-width:900px)')
  narrow.addEventListener('change',closeShelf)
  function layoutChanged(){
-  closeShelf()
-  if(!mobile.matches)requestAnimationFrame(()=>{if(!input.value.trim())revealCurrent()})
+  if(!mobile.matches)requestAnimationFrame(()=>{if(input.isConnected&&!input.value.trim())revealCurrent()})
  }
  mobile.addEventListener('change',layoutChanged)
  const route=id=>'#book/'+id
@@ -206,13 +203,6 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
   drawTree()
   nav.querySelector('[aria-current]')?.focus({preventScroll:true})
  }
- $('#toc-toggle').onclick=e=>{
-  body.classList.add('toc-open')
-  e.currentTarget.setAttribute('aria-expanded','true')
-  revealCurrent()
-  $('#toc-close').focus({preventScroll:true})
- }
- $('#toc-close').onclick=()=>{closeShelf();$('#toc-toggle').focus({preventScroll:true})}
  const size=$('#type-size')
  function applySize(){
   body.classList.toggle('large-type',!!historyBook.large)
