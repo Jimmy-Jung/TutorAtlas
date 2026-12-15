@@ -1,0 +1,19 @@
+/* JunyoungJung · 2026-12-15 */
+.math-lesson{line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}
+.math-lesson h3{margin:1.5em 0 .5em;font-size:1.1em}
+.math-lesson p{margin:0 0 1em}
+.math-lesson pre{padding:1em;overflow:auto;font-size:.9em;background:var(--surface);border:1px solid var(--line);border-radius:10px;line-height:1.6}
+.math-lab{padding:clamp(10px,3vw,20px);margin:14px 0 18px;border:1px solid var(--line);border-radius:14px;font-variant-numeric:tabular-nums}
+.math-lab label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0}
+.math-lab select{min-height:44px;min-width:96px;color:var(--body);font-size:16px;padding:6px}
+.math-lab [role=img]{padding:16px 0}
+.math-lab [role=status]{padding-top:12px;border-top:1px solid var(--line);color:var(--blue-ink)}
+.math-product{display:flex;align-items:center;justify-content:space-evenly;text-align:center}
+.math-product div{border-inline:2px solid var(--accent);padding-inline:.7em}
+.math-product div:last-child{border-color:var(--teal);color:var(--teal)}
+.math-bar{display:grid;grid-template-columns:auto minmax(40px,1fr) 4.2em;gap:.7em;align-items:center;margin:.4em 0}
+.math-bar div{background:var(--line);border-radius:4px}
+.math-bar i{display:block;border-radius:4px;height:14px;background:var(--accent)}
+.math-bar+.math-bar i{background:var(--teal)}
+.math-bar b{text-align:right}
+.math-lab svg{display:block;width:100%;max-width:410px;margin:auto}
