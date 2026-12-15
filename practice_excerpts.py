@@ -7,6 +7,7 @@ STAGES = {
     1: ("v1-server", "tests/test_server.py", "v1_server.py"),
     2: ("v2-retrieval", "tests/test_retrieval.py", "v2_retrieval.py"),
     3: ("v3-agent", "tests/test_agent.py", "v3_agent.py"),
+    4: ("v4-streaming", "tests/test_stream.py", "v4_stream.py"),
 }
 
 
@@ -15,7 +16,8 @@ def read_example(root, stage, path):
         code = (root / "practice" / path).read_text(encoding="utf-8")
         if not code.strip():
             raise ValueError("빈 파일")
-        compile(code, path, "exec")
+        if path.endswith(".py"):
+            compile(code, path, "exec")
         return code
     except (OSError, ValueError, SyntaxError) as error:
         raise ValueError(f"{stage} 예제 · {path} · {error}") from error
@@ -45,6 +47,8 @@ def practice_excerpts(root):
             data[stage]["model"] = json.loads(model.read_text(encoding="utf-8"))
         if stage == 2:
             data[stage]["reviewCommand"] = starter_command(root, stage, folder, "tests review")
+        if stage == 4:
+            files["screen"] = "screen.js"
         for role, name in files.items():
             code = read_example(root, f"V{stage}", f"{folder}/{name}")
             data[stage][role] = {"name": name, "code": code}

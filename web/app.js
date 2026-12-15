@@ -495,7 +495,7 @@ function exampleBody(i,command){
  const snippet=(label,code)=>codeSnippet(i,label,code)
  if(typeof source==='string')return `<p>${why}</p>${snippet(lang,source)}<p>${after}</p>`
  const {folder,starter,test,solution}=source
- const file=(label,item,open=false)=>`<details class="practice-file" data-panel="practice-${esc(item.name)}" ${open?'open':''}><summary>${label} · ${esc(item.name)}</summary>${snippet('V'+i+' · Python',item.code)}</details>`
+ const file=(label,item,open=false)=>`<details class="practice-file" data-panel="practice-${esc(item.name)}" ${open?'open':''}><summary>${label} · ${esc(item.name)}</summary>${snippet('V'+i+(item.name.endsWith('.js')?' · JavaScript':' · Python'),item.code)}</details>`
  return `<p>${why}</p>
   ${command?`<p>내려받은 저장소의 <code>practice/${esc(folder)}/README.md</code>에서 실행 방법을 확인하세요.</p>`:`
   <p>저장소의 <a class="textlink" href="https://github.com/Jimmy-Jung/TutorAtlas/blob/main/practice/${esc(folder)}/README.md" target="_blank" rel="noopener noreferrer">실습 안내</a>(<code>practice/${esc(folder)}/README.md</code>)에서 실행 방법을 확인하세요. 가상 모델은 로그인 없이 사용할 수 있습니다.</p>`}
@@ -504,7 +504,8 @@ function exampleBody(i,command){
   <p>이 폴더에서 다음 명령으로 실패한 테스트를 확인하고 시작 코드를 수정하세요.</p>
   ${snippet('시작 코드 테스트',command??source.command)}
   <details class="practice-file" data-panel="practice-explanation"><summary>해설</summary><p>${after}</p></details>
-  ${file('모범 구현',solution)}`
+  ${file('모범 구현',solution)}
+  ${source.screen?file('웹 화면 코드',source.screen):''}`
 }
 function lesson(i){
  return `<section class="panel roomy top"><div class="eyebrow">LAB NOTE · V${i}</div><h2>${examples[i][0]}</h2>

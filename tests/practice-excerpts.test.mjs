@@ -9,7 +9,8 @@ const stages=[
  ['v0-playground','tests/test_playground.py','solution.py'],
  ['v1-server','tests/test_server.py','v1_server.py'],
  ['v2-retrieval','tests/test_retrieval.py','v2_retrieval.py'],
- ['v3-agent','tests/test_agent.py','v3_agent.py']
+ ['v3-agent','tests/test_agent.py','v3_agent.py'],
+ ['v4-streaming','tests/test_stream.py','v4_stream.py']
 ]
 for(const [stage,[folder,testFile,solution]] of stages.entries()){
  for(const [role,name] of Object.entries({starter:'starter.py',test:testFile,solution})){
@@ -74,4 +75,9 @@ print(json.dumps(turns))
   if(turn.status==='budget_exhausted')assert.equal(steps.at(-1)[0],'호출 한도 도달')
   else assert.equal(steps.at(-1)[1],turn.answer)
  }
+})
+
+test('V4 · 턴과 순번을 검사하는 화면도 로컬 실습 원본에서 가져온다',()=>{
+ const source=readFileSync(new URL('../practice/v4-streaming/screen.js',import.meta.url),'utf8')
+ assert.equal(examples[4][3].screen.code,source)
 })
