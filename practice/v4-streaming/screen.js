@@ -47,11 +47,16 @@ async function stop() {
  turn.stopped = true
  turn.controller.abort()
  get('stop').hidden = get('resume').hidden = true
- get('send').disabled = false
+ // 다음 답안을 채점하기 전에 화면에 표시한 단서까지 서버가 기록해야 한다.
  status('표시 중지 · 서버 확인 대기')
  try {
-  await request('/turns/'+turn.id+'/cancel?seq='+turn.seq, {method:'POST'})
-  if (turn === current) status('표시 중지 · 서버 취소 확인')
+  await request('/turns/'+turn.id+'/cancel?seq='+turn.seq, {
+   method:'POST', signal:AbortSignal.timeout(10000)
+  })
+  if (turn === current) {
+   status('표시 중지 · 서버 취소 확인')
+   get('send').disabled = false
+  }
  } catch (error) {
   if (turn === current) {
    status('표시 중지 · 서버 취소 미확인')
@@ -135,6 +140,7 @@ async function subscribe(turn, after=turn.seq) {
 get('resume').onclick = () => subscribe(current)
 document.querySelector('form').onsubmit = async e => {
  e.preventDefault()
+ if (get('send').disabled) return
  get('send').disabled = true
  const id = Date.now()
  const fields = Object.fromEntries(new FormData(e.currentTarget))

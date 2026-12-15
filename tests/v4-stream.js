@@ -58,6 +58,7 @@ async page => {
   await status('표시 중지 · 서버 확인 대기')
   check((await saved(d)).delivery.state === 'streaming', '서버 확인 전 중지 확정')
   check(!await find('resume').isVisible(), '중지한 턴 재구독')
+  check(await find('send').isDisabled(), '서버 취소 확인 전에 새 질문을 보낼 수 있음')
  } finally { release() }
  await status('서버 취소 확인')
  const stopped = await saved(d)
