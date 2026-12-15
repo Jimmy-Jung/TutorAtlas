@@ -11,7 +11,8 @@
 .math-product{display:flex;align-items:center;justify-content:space-evenly;text-align:center}
 .math-product div{border-inline:2px solid var(--accent);padding-inline:.7em}
 .math-product div:last-child{border-color:var(--teal);color:var(--teal)}
-.math-bar{display:grid;grid-template-columns:auto minmax(40px,1fr) 4.2em;gap:.7em;align-items:center;margin:.4em 0}
+.math-lab [role=img]:has(.math-bar){display:grid;grid-template-columns:auto minmax(40px,1fr) 4.2em;gap:.4em .7em;align-items:center}
+.math-bar{display:contents}
 .math-bar div{background:var(--line);border-radius:4px}
 .math-bar i{display:block;border-radius:4px;height:14px;background:var(--accent)}
 .math-bar+.math-bar i{background:var(--teal)}

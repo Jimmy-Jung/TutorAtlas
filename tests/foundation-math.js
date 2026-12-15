@@ -45,6 +45,19 @@ async page=>{
    await input.selectOption({label:change})
    check((await result.innerText()).includes(after),title+' 변경 계산 · '+await result.innerText())
    check(!initial.equals(await image.screenshot()),title+' 그림 변화')
+   if(id==='probability'){
+    for(const width of [390,320]){
+     await reader.setViewportSize({width,height:844})
+     const [known,guess]=await image.locator('i').evaluateAll(bars=>bars.map(bar=>{
+      const {x,width}=bar.parentElement.getBoundingClientRect()
+      return {x,width,fill:bar.getBoundingClientRect().width}
+     }))
+     check(known.x===guess.x&&known.width===guess.width,width+'px · 정답 수 눈금 '+known.width+' / '+guess.width)
+     check(Math.abs(known.fill-1.5*guess.fill)<1,width+'px · 36회와 24회 길이 비율')
+     check(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+'px · 가로 넘침')
+    }
+    await reader.setViewportSize({width:390,height:844})
+   }
    check(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),title+' 가로 넘침')
    await reader.goto(base+'#foundations/vectors')
    await reader.getByRole('article',{name:'벡터의 길이와 방향'}).waitFor()
