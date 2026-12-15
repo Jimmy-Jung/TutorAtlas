@@ -15,4 +15,6 @@
 
 [V1·V2 선택 실습](storage-search/README.md)에서 같은 대화를 SQLite와 PostgreSQL에 저장하고, 교재를 직접 검색한 결과와 Qdrant의 순위·누락을 비교합니다. 추가 도구는 이 실습에서만 설치합니다.
 
+[V3 선택 실습](agent-sdk/README.md)에서 직접 만든 실행기와 OpenAI Agents SDK에 같은 질문을 보냅니다. 호출 한도, 자료 누락, 권한 거부와 취소가 다음 모델 호출에 미치는 영향을 비교합니다.
+
 가상 모델은 [광합성 수업의 공통 사례](../content/scenarios/photosynthesis.json)를 사용합니다. 로그인이나 API 키가 필요하지 않습니다. 각 단계에서 직접 실행하고 테스트한 뒤 해설과 모범 구현을 열어 비교해 보세요.
