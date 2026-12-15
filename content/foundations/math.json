@@ -21,7 +21,7 @@
   {
     "author": "JunyoungJung", "date": "2026-12-15",
     "id":"exponents", "title":"지수와 로그",
-    "concepts":[5,6,58,158], "projects":[0,7], "prerequisites":["probability"],
+    "concepts":[5,6,58,158,179], "projects":[0,6,7], "prerequisites":["probability"],
     "question":"‘뿌리’ 점수를 2에서 1로 낮춰 ‘먼저’와 같게 만들면 두 단어가 뽑힐 확률은 각각 얼마일까?",
     "source":"exponents", "example":"exponents"
   },

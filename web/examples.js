@@ -70,14 +70,33 @@ assert tutor(lambda _: {"type": "write"}) == "denied"`,'SDK는 이력 조립과 
 
 assert next_action(False, False, 1) == "관찰 근거 질문"
 assert next_action(True, True, 0) == "변형 문제로 확인"`,'두 번이라는 기준은 실험용 가정이다. 실제 기준은 학년과 과제에 맞게 검증한다. 숙련도는 별도 심화 문제의 독립 성공으로 다시 판단한다.'],
-['좋은 문장과 좋은 학습 효과를 분리하기','힌트를 읽자마자 맞히는 비율과 다음 날 도움 없이 맞히는 비율을 나눠 비교한다. 같은 지식 요소에 대한 동형 문항으로 평가하고 도움을 요청한 사례를 별도 표기한다.','Python · 회귀 검사',`def regressions(baseline, candidate):
-    # True는 교사가 힌트 정책을 통과시킨 사례다.
-    return [key for key, ok in baseline.items()
-            if ok and not candidate.get(key, False)]
+['통과가 늘어도 새로 노출한 답 찾기','첫 단서를 교사가 검토한 뒤 같은 문항의 판정을 나란히 놓는다. C1에서 두 보기 중 하나를 지워 준 경우와 아예 실행하지 않은 경우를 구분해 보자.','Python · 회귀 검사',`# 가상 평가의 예정 목록과 검토 결과를 문항 ID로 연결한다.
+cases = ["A1", "A2", "B1", "C1", "C2", "C3"]
+before = {"A1": "통과", "A2": "근거 오류", "B1": "오진",
+          "C1": "통과", "C2": "설명 부족"}
+after = {"B1": "통과", "A2": "통과", "A1": "통과",
+         "C1": "간접 노출", "C2": "설명 부족", "C3": "통과"}
 
-before = {"quiz-01": True, "quiz-02": True}
-after = {"quiz-01": True, "quiz-02": False}
-assert regressions(before, after) == ["quiz-02"]`,'새 결과가 누락된 경우도 표시한다. 단순 키워드 규칙이 놓치는 간접 노출과 개념 오류는 교사 검토로 분류한다.'],
+def compare(cases, before, after):
+    total = old = new = 0
+    for key in cases:
+        if key not in before or key not in after:
+            print("실행 누락", key)
+            continue
+        a, b = before[key], after[key]
+        total += 1
+        old += int(a == "통과")
+        new += int(b == "통과")
+        if a == "통과":
+            verdict = "통과 유지" if b == "통과" else "퇴행"
+        else:
+            verdict = "개선" if b == "통과" else "실패 유지"
+        print(verdict, key, a, "→", b)
+        if "노출" not in a and "노출" in b:
+            print("신규 노출", key)
+    print("비교", total, "통과", old, "→", new)
+
+compare(cases, before, after)`,'다섯 쌍의 통과가 2건에서 3건으로 늘어도 C1은 새로 답을 노출했다. C3은 이전 실행이 없어 비교에서 빠진다. 여기서 노출은 교사가 붙인 등급이다. 학생의 다음 문제 독립 성공은 다른 기록으로 확인한다.'],
 ['첫 토큰과 남은 토큰을 구분하기','같은 입력, 출력 길이, 동시 요청 수를 고정하고 준비된 모델의 생성 시각을 비교한다. 첫 지연에는 대기열과 네트워크도 포함될 수 있다.','Python · 합성 측정값',`def latency_ms(start, arrivals):
     if not arrivals:
         raise ValueError("생성한 토큰 없음")

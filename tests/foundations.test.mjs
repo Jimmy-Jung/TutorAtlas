@@ -7,7 +7,8 @@ const {topics}=await import(new URL('foundation-data.js',site))
 test('정적 교재에서 세 분야의 대표 진입점과 선행 주제를 열 수 있다',async()=>{
  const {lessons}=await import(new URL('foundation-renderers.js',site))
  for(const [domain,key,concept,project] of [
-  ['math','similarity',1,2],['math','exponents',158,0],['python','python-questions',12,0],['server','server-http',16,1]
+  ['math','similarity',1,2],['math','exponents',158,0],['math','exponents',179,6],
+  ['python','python-questions',12,0],['server','server-http',16,1]
  ]){
   const entry=topics.find(t=>t.id===key)
   assert.equal(entry?.domain,domain,key)
