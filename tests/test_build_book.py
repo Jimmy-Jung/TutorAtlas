@@ -200,6 +200,21 @@ class PublishedBook(unittest.TestCase):
         self.assertTrue((self.site / "index.html").is_file())
         self.assertFalse((self.site / "practice").exists())
 
+    def test_static_asset_urls_change_together_when_only_the_manuscript_changes(self):
+        def published_index():
+            result = self.publish()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return (self.site / "index.html").read_text()
+
+        first = published_index()
+        self.assertEqual(first, published_index())
+        manuscript = self.root / "content/textbook/DeepDive.md"
+        example = "예시 경로 './shelf.js' · https://example.org/book.css?v=3"
+        manuscript.write_text(manuscript.read_text() + "\n" + example + "\n")
+        revised = published_index()
+        self.assertIn(example, (self.site / "DeepDive.md").read_text())
+        self.assertNotEqual(first, revised, "본문만 바뀌어도 브라우저가 새 앱을 요청해야 한다")
+
     def test_missing_material_names_the_affected_section(self):
         for filename in ("foundations/vectors.md", "exercises/70.md", "references/70.md",
                          "textbook/70.md", "scenarios/photosynthesis.json"):

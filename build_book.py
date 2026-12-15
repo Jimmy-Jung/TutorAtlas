@@ -1,9 +1,9 @@
 """JunyoungJung · 2026-12-15 — 로컬 서버와 Pages가 쓰는 교재를 생성한다."""
 import argparse
 from graphlib import CycleError, TopologicalSorter
+from hashlib import sha256
 import json
 import re
-import shutil
 from pathlib import Path
 
 from practice_excerpts import practice_excerpts, read_example
@@ -324,6 +324,27 @@ def generate(root):
     }
 
 
+def version_assets(files):
+    # 본문과 실습만 바뀐 경우에도 브라우저가 새 진입 모듈을 받아야 한다.
+    digest = sha256()
+    for name, body in sorted(files.items()):
+        digest.update(name.encode() + b"\0" + body.encode() + b"\0")
+    version = digest.hexdigest()[:16]
+    files["index.html"] = re.sub(
+        r'((?:src|href)="[\w.-]+\.(?:js|css))(?:\?v=\d+)?"',
+        rf'\1?v={version}"', files["index.html"])
+    # 교재와 실습 예제에 인용한 경로는 건드리지 않고 모듈 선언과 CSS 가져오기만 바꾼다.
+    for name, body in files.items():
+        if name.endswith(".js"):
+            files[name] = re.sub(
+                r"^((?:import|export) .*? from '\./[\w.-]+\.js)(?:\?v=\d+)?'",
+                rf"\1?v={version}'", body, flags=re.M)
+        elif name.endswith(".css"):
+            files[name] = re.sub(
+                r"^(@import '\./[\w.-]+\.css)(?:\?v=\d+)?'",
+                rf"\1?v={version}'", body, flags=re.M)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
@@ -340,12 +361,13 @@ def main():
         files = generate(root)
     except (OSError, ValueError, KeyError) as error:
         parser.error(str(error))
-    for name in set(PUBLIC_ASSETS).union(files):
-        check_destination((output / name).resolve())
-    output.mkdir(parents=True, exist_ok=True)
     for name in PUBLIC_ASSETS:
         if name not in files:
-            shutil.copyfile(root / "web" / name, output / name)
+            files[name] = (root / "web" / name).read_text(encoding="utf-8")
+    for name in files:
+        check_destination((output / name).resolve())
+    version_assets(files)
+    output.mkdir(parents=True, exist_ok=True)
     for name, data in files.items():
         (output / name).write_text(data, encoding="utf-8")
 

@@ -25,7 +25,8 @@ import {examples,observation,tuning} from './examples.js?v=8'
 import {icon as I} from './icons.js?v=7'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 // 원고 형식이 달라진 개정판은 이전 정적 캐시와 구별한다.
-const [md,refs,details]=await Promise.all(['Handbook.md?v=7','references.md?v=7','DeepDive.md?v=7'].map(s=>fetch(s).then(r=>r.text())))
+const edition=new URL(import.meta.url).search
+const [md,refs,details]=await Promise.all(['Handbook.md','references.md','DeepDive.md'].map(s=>fetch(s+edition).then(r=>r.text())))
 const C=loadConcepts(md,details)
 const book=makeBook(C)
 const conceptFor=id=>book.byId.get(id)?.concept
