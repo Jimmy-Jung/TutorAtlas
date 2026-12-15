@@ -8,3 +8,14 @@
 .map-context .row{margin:10px 0;gap:7px}
 .map-context .chip{background:white;white-space:normal}
 @media(max-width:620px){.map-choice select{flex:auto;width:100%}}
+.foundation-page{max-width:900px;margin:auto;word-break:keep-all;overflow-wrap:anywhere}
+.foundation-page h1{margin:18px 0}
+.foundation-page footer,.foundation-index{border-top:1px solid var(--line);margin-top:26px;padding-top:18px}
+.foundation-page .row{gap:8px;margin:12px 0}
+.foundation-page .chip,#book-tools .chip{white-space:normal}
+.foundation-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:22px}
+.foundation-index h2{font-size:18px;margin-bottom:10px}
+.foundation-index a{display:block;border-radius:8px;line-height:1.6;padding:10px 12px;margin:5px 0;background:var(--surface);color:var(--body)}
+.foundation-index a:hover,.foundation-index a[aria-current]{color:var(--accent);background:var(--tint);font-weight:650}
+.foundation-lesson{margin:20px 0;line-height:1.75;min-width:0}
+.foundation-lesson pre{overflow:auto;max-width:100%}

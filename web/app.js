@@ -1,4 +1,5 @@
 // JunyoungJung · 2026-12-14
+import {showFoundations,forConcept} from './foundations.js'
 import {conceptMap} from './knowledge-map.js'
 import {showEvidence} from './evidence.js'
 import {retrievalExperiment,bindRetrievalExperiment} from './retrieval-lab.js'
@@ -173,7 +174,7 @@ function learn(){
  showCourse({main,index:arg,record:guideProgress,save:saveCourse,conceptFor,glossary:glossaryPreview,projectCode:lesson})
 }
 // 교재의 본문 위치는 탭을 닫았다 돌아와도 이어 읽을 수 있게 보관한다.
-let bookTimer,pager,workspace,evidenceStart
+let bookTimer,pager,workspace,evidenceStart,foundationOrigin
 function textbook(){
  const start=book.byId.get(arg)
  workspace=setupBook(book,start,{
@@ -239,7 +240,8 @@ function render(){
  lastModule=page;D.close()
  ;[page,arg]=location.hash.slice(1).split('/')
  if(page==='evidence'&&lastModule==='book')evidenceStart??=from
- const pages={book:textbook,evidence:()=>showEvidence(main,arg,{esc,codeSnippet,exampleBody,evidenceStart}),learn,map:atlas,concept:concepts,read:reader,project:projects,issue:trouble,arch:architecture,refs:references,mine:mine,lab:playground,sim:simulation,runs:historyPage}
+ if(page==='foundations'&&lastModule!=='foundations')foundationOrigin=from
+ const pages={foundations:()=>showFoundations(main,arg,foundationOrigin,book,esc),book:textbook,evidence:()=>showEvidence(main,arg,{esc,codeSnippet,exampleBody,evidenceStart}),learn,map:atlas,concept:concepts,read:reader,project:projects,issue:trouble,arch:architecture,refs:references,mine:mine,lab:playground,sim:simulation,runs:historyPage}
  if(!Object.hasOwn(pages,page))page='book'
  document.body.classList.toggle('book-mode',page==='book')
  if(page!=='book'){
@@ -250,7 +252,7 @@ function render(){
   view=arg==='folders'||arg==='list'?'folders':'map'
   if(arg==='list')history.replaceState(null,'','#map/folders')
  }
- arg=arg!==undefined&&/^\d+$/.test(arg)?Number(arg):null
+ if(page!=='foundations'||!arg||!/^[a-z][a-z0-9_-]*$/.test(arg))arg=arg!==undefined&&/^\d+$/.test(arg)?Number(arg):null
  if(page==='book'&&!book.byId.has(arg))arg=book.byId.has(historyBook.last)?historyBook.last:book.sections[0].id
  if(page==='read'&&!book.byId.has(arg))arg=C[0].id
  if(page==='learn'&&!course[arg])arg=resume(guideProgress)
@@ -410,9 +412,10 @@ function reader(sectionId=arg){
  const snippets=sample>=0?`<details class="inline-sample"><summary>${I('terminal',16)} ${examples[sample][2]} · ${examples[sample][0]}</summary>${exampleBody(sample)}</details>`:''
  const paragraphs=text=>esc(text).split(/\n\n+/).map(t=>`<p>${t}</p>`).join('')
  const foundation=lessonLinks?.foundation
- const basics=foundation?`<details class="extra foundation"><summary>기초 설명 · ${esc(foundation.title)}</summary>
-  ${paragraphs(foundation.body)}
-  <div class="row wrap">선수 지식 ${lessonLinks.prerequisites.map(i=>pill(conceptFor(i))).join('')}</div></details>`:''
+ const basics=forConcept(id).map(t=>`<details class="extra foundation"><summary>기초 설명 · ${esc(t.title)}</summary>
+  ${paragraphs(t.body)}
+  ${lessonLinks?.prerequisites.length?`<div class="row wrap">선수 지식 ${lessonLinks.prerequisites.map(i=>pill(conceptFor(i))).join('')}</div>`:''}
+  ${link('foundations/'+t.id,'기초 지식맵에서 이어 보기','textlink')}</details>`).join('')
  const how=id===70?vectorExperiment()+basics+paragraphs(c.how)+`
   <h3>같은 계산을 Python으로 확인하기</h3>
   ${codeSnippet(70,'vectors.py · Python 3',foundation.code)}`

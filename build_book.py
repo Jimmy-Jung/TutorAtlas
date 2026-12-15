@@ -9,7 +9,7 @@ from practice_excerpts import practice_excerpts, read_example
 
 # web/에는 배포하지 않는 디자인 시안도 있다. 교재에서 쓰는 자산만 공개한다.
 PUBLIC_ASSETS = """
-index.html mark.svg knowledge-map.js learning.css
+index.html mark.svg knowledge-map.js learning.css foundations.js
 book.css guide.css loop-demo.css outline.css style.css visual.css workspace.css vector-lab.css
 app.js book.js cases.js course.js data.js examples.js figures.js flow-examples.js
 guide.js icons.js loop-demo.js navigation.js outline.js part-review.js reading.js scroll-reader.js study.js vector-lab.js
