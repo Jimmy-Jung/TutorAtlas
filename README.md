@@ -63,14 +63,20 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 한도를 3회로 두고 **자막 없음**과 **교재 검색 실패**를 비교하세요. 첫 경우에는 학생에게 단서를 묻고, 둘째 경우에는 자막으로 설명할 수 있는 범위와 찾지 못한 자료를 구분합니다. **중간 취소**를 누르면 뒤늦게 도착한 결과를 버립니다. 강의, 교재, 실행 기록은 학습용 가상 자료이며 실제 모델은 호출하지 않습니다.
 
+다음으로 [25.3절 재시도·시간 제한·취소](https://jimmy-jung.github.io/TutorAtlas/#book/113)에서 **학습 도구 → 실험 → 본문 실험으로 이동**을 누르세요. 첫 자막 요청이 실패하고 0.5초를 기다리는 동안 조회 기한이 끝나면 모델 호출 횟수도 달라질까요? 기한을 5초에서 1.5초로 줄이고 실행 기록을 비교하세요.
+
 ### 더 살펴보기
 
 | 하고 싶은 일 | 시작할 곳 |
 | --- | --- |
 | 한글 질문이 토큰과 벡터로 바뀌는 과정을 직접 따라가기 | [입문 수업 12개](https://jimmy-jung.github.io/TutorAtlas/#learn/0) |
-| 모델의 원리부터 서비스 운영까지 순서대로 읽기 | [교재 11부 42장 196절](https://jimmy-jung.github.io/TutorAtlas/#book/2) |
+| 모델의 원리부터 서비스 운영까지 순서대로 읽기 | [교재 11부 42장 197절](https://jimmy-jung.github.io/TutorAtlas/#book/2) |
 | 질문이 앱, 검색 도구, 모델을 오가는 순서 보기 | [지식맵](https://jimmy-jung.github.io/TutorAtlas/#map) → **요청 흐름** |
 | 지시문 작성부터 응답 평가까지 단계별로 설계하기 | [실전 프로젝트 V0~V7](https://jimmy-jung.github.io/TutorAtlas/#project/0) |
+
+기존 196절의 링크를 유지하고 10부 38장에 [정답 노출 판정](https://jimmy-jung.github.io/TutorAtlas/#book/196)을 추가했습니다. 각 절에서 개념을 설명하고 결과를 예측한 뒤 해설을 펼쳐 보세요. 장과 부의 마지막 절에는 원인 분석, 응용 과제와 다른 과목에 적용하는 예가 있습니다. [부별 검토표](docs/review/README.md)에서 절별 출처와 본문 실험 28개의 위치를 찾을 수 있습니다.
+
+웹에서는 V0~V7의 설계와 예제를 살펴볼 수 있습니다. [로컬 실습](practice/README.md)의 시작 코드와 모범 구현은 V0~V2까지 제공합니다. V3~V6을 하나의 튜터로 이어 구현하고 검증하는 과정은 M5, V7 최적화 비교와 모바일 연동은 M6 범위입니다.
 
 [사용 가이드](docs/guide.md)에서 목차 검색, 메모, 학습 기록과 개념별 실험 방법을 확인할 수 있습니다.
 
@@ -100,7 +106,7 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 `main` 브랜치에 푸시하면 [GitHub Actions](.github/workflows/pages.yml)가 교재 원본을 검증하고 [생성기](build_book.py)로 만든 정적 사이트를 GitHub Pages에 배포합니다. Python 서버와 CLI는 로컬에서만 실행됩니다.
 
-교재 196절의 원본은 [content/](content/)에 있습니다. 예를 들어 [벡터 비교 기준](content/textbook/70.md)은 [목차 연결 정보](content/textbook/index.json)에서 ID 70과 장, 선수 지식, 프로젝트, 기초 설명, 공통 질문을 연결합니다. [벡터 기초](content/foundations/vectors.md)는 교재와 개념 사전 양쪽에 표시됩니다. [이해 확인](content/exercises/70.md)과 [심화 출처](content/references/70.md)도 같은 ID로 찾습니다. 내용을 수정한 뒤 로컬 서버를 다시 시작하면 교재와 사전에 함께 반영됩니다. `web/DeepDive.md`는 이관 전 대조용 원고입니다. 생성기와 서버는 이 파일을 읽지 않습니다.
+교재 197절의 원본은 [content/](content/)에 있습니다. 예를 들어 [벡터 비교 기준](content/textbook/70.md)은 [목차 연결 정보](content/textbook/index.json)에서 ID 70과 장, 선수 지식, 프로젝트, 기초 설명, 공통 질문을 연결합니다. [벡터 기초](content/foundations/vectors.md)는 교재와 개념 사전 양쪽에 표시됩니다. [이해 확인](content/exercises/70.md)과 [심화 출처](content/references/70.md)도 같은 ID로 찾습니다. 내용을 수정한 뒤 로컬 서버를 다시 시작하면 교재와 사전에 함께 반영됩니다. `web/DeepDive.md`는 이관 전 대조용 원고입니다. 생성기와 서버는 이 파일을 읽지 않습니다.
 
 정적 미리보기는 저장소 루트에서 `python3 build_book.py --output "$OUTPUT_DIR"`로 생성합니다. `OUTPUT_DIR`에는 원본과 분리한 전용 출력 폴더를 지정합니다. 로컬 서버는 시작할 때 같은 생성기를 실행합니다. 새 공통 웹 자산은 생성기의 `PUBLIC_ASSETS`에 등록하세요. 부별 실험 모듈과 스타일은 과제 목록에 따라 자동으로 포함됩니다. `python3 -m unittest discover -s tests`와 `BOOK_SITE="$OUTPUT_DIR" node --test tests/*.test.mjs`로 원본과 정적 교재를 검사합니다.
 
@@ -158,7 +164,9 @@ Chrome과 Playwright CLI가 설치되어 있다면 로컬 서버를 실행한 �
 
 실험 화면은 `web/part-N.js`에서 `renderLab(id, state)`로 만들고 `bindLab(root, id, state)`로 조작을 연결합니다. `root`는 해당 절의 `.chapter-lab`입니다. 같은 탭의 교재와 사전에서 실험을 이어 갈 수 있도록 바꾼 조건을 해당 개념의 `state`에 기록하고 결과를 `role="status"` 영역에 표시하세요. 부별 스타일이 필요하면 `web/part-N.css`에서 `.chapter-lab` 안으로 적용 범위를 제한하세요.
 
-모든 부를 합친 뒤 Chrome으로 로컬 서버나 정적 미리보기를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/m4-book.js`를 실행하세요. 기존 196개 ID와 새 절을 목차 순서로 열어 그림, 두 문항의 해설, 42장과 11부의 과제 위치, 조작 결과와 복원을 확인합니다. 실험별 계산값은 부별 Node 테스트로 따로 확인합니다.
+`python3 -m unittest discover -s tests -p test_build_book.py`로 예측 문항이나 부별 과제가 빠졌을 때 생성이 중단되는지 확인합니다. `node --test tests/concepts.test.mjs tests/part-*.test.mjs`는 개념과 검토표의 대응, 장·부 과제와 실험별 계산 결과를 검사합니다.
+
+Chrome으로 로컬 서버나 정적 미리보기를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/m4-book.js`를 실행하세요. 113번 절에서 키보드 이동과 좁은 화면의 패널 닫기를 검사한 뒤 기존 196개 ID와 새 절을 목차 순서로 열어 그림, 두 문항의 해설, 42장과 11부의 과제 위치, 조작 결과와 복원을 확인합니다.
 
 ## 라이선스
 
