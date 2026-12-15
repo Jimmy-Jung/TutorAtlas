@@ -102,7 +102,7 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 교재 196절의 원본은 [content/](content/)에 있습니다. 예를 들어 [벡터 비교 기준](content/textbook/70.md)은 [목차 연결 정보](content/textbook/index.json)에서 ID 70과 장, 선수 지식, 프로젝트, 기초 설명, 공통 질문을 연결합니다. [벡터 기초](content/foundations/vectors.md)는 교재와 개념 사전 양쪽에 표시됩니다. [이해 확인](content/exercises/70.md)과 [심화 출처](content/references/70.md)도 같은 ID로 찾습니다. 내용을 수정한 뒤 로컬 서버를 다시 시작하면 교재와 사전에 함께 반영됩니다. `web/DeepDive.md`는 이관 전 대조용 원고입니다. 생성기와 서버는 이 파일을 읽지 않습니다.
 
-정적 미리보기는 저장소 루트에서 `python3 build_book.py --output "$OUTPUT_DIR"`로 생성합니다. `OUTPUT_DIR`에는 원본과 분리한 전용 출력 폴더를 지정합니다. 로컬 서버는 시작할 때 같은 생성기를 실행합니다. 새 웹 자산은 생성기의 `PUBLIC_ASSETS`에 등록하세요. `python3 -m unittest discover -s tests`와 `BOOK_SITE="$OUTPUT_DIR" node --test tests/*.test.mjs`로 원본과 정적 교재를 검사합니다.
+정적 미리보기는 저장소 루트에서 `python3 build_book.py --output "$OUTPUT_DIR"`로 생성합니다. `OUTPUT_DIR`에는 원본과 분리한 전용 출력 폴더를 지정합니다. 로컬 서버는 시작할 때 같은 생성기를 실행합니다. 새 공통 웹 자산은 생성기의 `PUBLIC_ASSETS`에 등록하세요. 부별 실험 모듈과 스타일은 과제 목록에 따라 자동으로 포함됩니다. `python3 -m unittest discover -s tests`와 `BOOK_SITE="$OUTPUT_DIR" node --test tests/*.test.mjs`로 원본과 정적 교재를 검사합니다.
 
 V0~V2의 시작 코드와 테스트, 모범 구현은 [실전 프로젝트](practice/README.md)에서 수정하세요. [발췌 목록](practice_excerpts.py)에 등록한 파일과 각 단계 README의 시작 코드 테스트 명령을 생성기가 가져옵니다. Python 가상 환경에서 `python3 -m pip install -r practice/requirements.txt` 후 `python3 -m pytest -q practice`로 완성 코드를 검증합니다. Chrome으로 로컬 서버나 정적 미리보기를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/practice-excerpts.js`를 실행하면 실습 순서와 복사 결과도 확인할 수 있습니다.
 
@@ -137,6 +137,28 @@ Chrome과 Playwright CLI가 설치되어 있다면 로컬 서버를 실행한 �
 `node --test tests/concepts.test.mjs`로 [기존 196개 개념](tests/legacy-concepts.tsv)의 대응과 중복·누락 검사를 실행합니다. 로컬에서 교재를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/reading-records.js`를 실행하면 별도 브라우저 환경에서 새 절을 넣고 순서를 바꾼 뒤 링크와 학습 기록을 확인합니다.
 
 상세 해설은 절마다 `왜 필요한가`, `시스템 안의 위치`, `동작 원리`, `학습 튜터 사례`, `이해 확인`, `관련 개념`, `심화 학습 자료`로 구성합니다. [본문](content/textbook/2.md)에 `## 왜 필요한가`처럼 번호 없이 적으면 생성기가 고정 ID와 소제목 순서를 이용해 번호를 붙입니다. [이해 확인](content/exercises/2.md)과 [심화 학습 자료](content/references/2.md)는 같은 ID의 파일에서 가져옵니다. **시스템 안의 위치**에 적은 단계 순서에 맞춰 `flow-examples.js`에 아이콘과 짧은 예시를 둡니다. **이해 확인**의 첫 문단은 질문으로, 빈 줄 뒤의 문단은 펼쳐 보는 해설로 표시됩니다. 각 절의 영문 개념 이름은 사전과 같아야 합니다.
+
+### 이해 확인과 장·부 과제
+
+교재와 개념 사전에서 **개념 확인**과 **결과 예측**의 해설을 따로 펼칠 수 있습니다. 각 절의 `content/exercises/ID.md`는 아래처럼 질문과 해설 사이에 빈 줄을 둡니다. 생성기는 결과 예측을 이해 확인의 하위 제목으로 옮겨 기존 절 번호를 유지합니다.
+
+```markdown
+벡터의 길이와 방향 중 코사인 유사도가 비교하는 것은 무엇일까?
+
+두 벡터가 모두 영벡터가 아닐 때 두 방향 사이 각도의 코사인을 비교한다.
+
+## 결과 예측
+
+[1, 0]과 [0.8, 0.6]을 비교하다가 두 번째 벡터만 두 배로 늘렸다. 유사도는 어떻게 바뀔까?
+
+내적과 두 길이의 곱이 함께 두 배가 되므로 코사인 유사도는 0.8로 유지된다.
+```
+
+각 부의 `content/workshops/part-N.json`에 부 번호 `part`, 전체 장 번호 `chapter`를 담은 장별 과제 목록 `chapters`, 종합 과제 `final`, 실험할 개념 ID 목록 `labs`를 둡니다. 장별 과제와 종합 과제에는 관찰값 `case`, 원인 질문 `diagnose`, 풀이 `reason`, 응용 과제 `apply`, 모범 답 `solution`, 과목을 바꾼 사례 `transfer`를 작성합니다. 목차에서 장이나 부의 마지막 절을 옮기면 해당 과제도 함께 이동합니다.
+
+실험 화면은 `web/part-N.js`에서 `renderLab(id, state)`로 만들고 `bindLab(root, id, state)`로 조작을 연결합니다. `root`는 해당 절의 `.chapter-lab`입니다. 같은 탭의 교재와 사전에서 실험을 이어 갈 수 있도록 바꾼 조건을 해당 개념의 `state`에 기록하고 결과를 `role="status"` 영역에 표시하세요. 부별 스타일이 필요하면 `web/part-N.css`에서 `.chapter-lab` 안으로 적용 범위를 제한하세요.
+
+모든 부를 합친 뒤 Chrome으로 로컬 서버나 정적 미리보기를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/m4-book.js`를 실행하세요. 기존 196개 ID와 새 절을 목차 순서로 열어 그림, 두 문항의 해설, 42장과 11부의 과제 위치, 조작 결과와 복원을 확인합니다. 실험별 계산값은 부별 Node 테스트로 따로 확인합니다.
 
 ## 라이선스
 
