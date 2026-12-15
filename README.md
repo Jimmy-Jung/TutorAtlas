@@ -8,7 +8,7 @@
 
 한글 질문이 토큰으로 바뀌는 순간부터 도구 호출, 응답 생성, 학습 효과 평가까지 따라갑니다. 교재와 시뮬레이터는 **AI 계정 없이** 사용할 수 있습니다. 실제 모델의 응답을 비교할 때만 Codex CLI나 Claude Code가 필요합니다.
 
-**[📖 바로 학습하기](https://jimmy-jung.github.io/TutorAtlas/)** · [로컬 실행 방법](#실행-방법) · [첫 실험](#첫-실험) · [사용 가이드](docs/guide.md) · [개념 사전](content/textbook/Handbook.md) · [상세 해설](https://jimmy-jung.github.io/TutorAtlas/#book)
+**[📖 바로 학습하기](https://jimmy-jung.github.io/TutorAtlas/)** · [로컬 실행 방법](#실행-방법) · [광합성 질문으로 근거 찾기 · M2 사용자 검수 안내](docs/m2-review.md) · [첫 실험](#첫-실험) · [사용 가이드](docs/guide.md) · [개념 사전](content/textbook/Handbook.md) · [상세 해설](https://jimmy-jung.github.io/TutorAtlas/#book)
 
 ![교재 1.1절에서 ‘광합성은’을 토큰으로 나누고 번호로 바꾸는 과정](docs/book.png)
 
@@ -32,6 +32,12 @@
 macOS에서는 uv 설치 후 Finder에서 [Start.command](Start.command)를 두 번 클릭해도 됩니다. 같은 주소에서 Tutor Atlas가 실행 중이면 기존 화면을 엽니다.
 
 uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준비합니다. 처음 내려받을 때는 인터넷 연결이 필요합니다. 별도의 프런트엔드 빌드나 Node.js 설치 없이 교재를 읽을 수 있습니다.
+
+## 광합성 질문으로 근거 찾기
+
+교재를 열고 상단 **근거 찾기**를 선택하세요. [V0·V1의 답변 확인](http://127.0.0.1:8765/#evidence/0)에서 벡터 비교와 검색 실험을 거쳐 V2를 직접 구현하고, 처음 보는 질문에서 검색과 인용을 따로 평가합니다. 교재와 같은 버전의 저장소에서 실행하세요. 배포 전에도 로컬에서 진행할 수 있습니다.
+
+[사용자 검수 안내](docs/m2-review.md) · [검수 기록 양식 · 미검수](docs/m2-review-record.md) · [실전 프로젝트](practice/README.md)
 
 ## 첫 실험
 

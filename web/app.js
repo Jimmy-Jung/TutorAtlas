@@ -1,4 +1,5 @@
 // JunyoungJung · 2026-12-14
+import {showEvidence} from './evidence.js'
 import {retrievalExperiment,bindRetrievalExperiment} from './retrieval-lab.js'
 import {vectorExperiment,bindVectorExperiment} from './vector-lab.js'
 import {curriculum} from './curriculum.js'
@@ -171,7 +172,7 @@ function learn(){
  showCourse({main,index:arg,record:guideProgress,save:saveCourse,conceptFor,glossary:glossaryPreview,projectCode:lesson})
 }
 // 교재의 본문 위치는 탭을 닫았다 돌아와도 이어 읽을 수 있게 보관한다.
-let bookTimer,pager,workspace
+let bookTimer,pager,workspace,evidenceStart
 function textbook(){
  const start=book.byId.get(arg)
  workspace=setupBook(book,start,{
@@ -236,7 +237,8 @@ function render(){
 
  lastModule=page;D.close()
  ;[page,arg]=location.hash.slice(1).split('/')
- const pages={book:textbook,learn,map:atlas,concept:concepts,read:reader,project:projects,issue:trouble,arch:architecture,refs:references,mine:mine,lab:playground,sim:simulation,runs:historyPage}
+ if(page==='evidence'&&lastModule==='book')evidenceStart??=from
+ const pages={book:textbook,evidence:()=>showEvidence(main,arg,{esc,codeSnippet,exampleBody,evidenceStart}),learn,map:atlas,concept:concepts,read:reader,project:projects,issue:trouble,arch:architecture,refs:references,mine:mine,lab:playground,sim:simulation,runs:historyPage}
  if(!Object.hasOwn(pages,page))page='book'
  document.body.classList.toggle('book-mode',page==='book')
  if(page!=='book'){
@@ -465,18 +467,19 @@ function reader(sectionId=arg){
 function codeSnippet(i,label,code){
  return `<div class="snippet"><div class="row spread wrap"><b>${esc(label)}</b>${btn('snippet:'+i,I('copy',15)+'복사')}</div><pre><code>${esc(code)}</code></pre></div>`
 }
-function exampleBody(i){
+function exampleBody(i,command){
  const [,why,lang,source,after]=examples[i]
  const snippet=(label,code)=>codeSnippet(i,label,code)
  if(typeof source==='string')return `<p>${why}</p>${snippet(lang,source)}<p>${after}</p>`
  const {folder,starter,test,solution}=source
  const file=(label,item,open=false)=>`<details class="practice-file" ${open?'open':''}><summary>${label} · ${esc(item.name)}</summary>${snippet('V'+i+' · Python',item.code)}</details>`
  return `<p>${why}</p>
-  <p>저장소의 <a class="textlink" href="https://github.com/Jimmy-Jung/TutorAtlas/blob/main/practice/${esc(folder)}/README.md" target="_blank" rel="noopener noreferrer">실습 안내</a>(<code>practice/${esc(folder)}/README.md</code>)에서 실행 방법을 확인하세요. 가상 모델은 로그인 없이 사용할 수 있습니다.</p>
+  ${command?`<p>내려받은 저장소의 <code>practice/${esc(folder)}/README.md</code>에서 실행 방법을 확인하세요.</p>`:`
+  <p>저장소의 <a class="textlink" href="https://github.com/Jimmy-Jung/TutorAtlas/blob/main/practice/${esc(folder)}/README.md" target="_blank" rel="noopener noreferrer">실습 안내</a>(<code>practice/${esc(folder)}/README.md</code>)에서 실행 방법을 확인하세요. 가상 모델은 로그인 없이 사용할 수 있습니다.</p>`}
   ${file('시작 코드',starter,true)}
   ${file('테스트 코드',test)}
   <p>이 폴더에서 다음 명령으로 실패한 테스트를 확인하고 시작 코드를 수정하세요.</p>
-  ${snippet('시작 코드 테스트',source.command)}
+  ${snippet('시작 코드 테스트',command??source.command)}
   <details class="practice-file"><summary>해설</summary><p>${after}</p></details>
   ${file('모범 구현',solution)}`
 }

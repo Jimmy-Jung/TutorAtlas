@@ -80,3 +80,9 @@ body:not(.book-mode) #main :where([tabindex],a,button,input,select,textarea,summ
 #workspace-rail a[aria-current],#workspace-pages a[aria-current],#workspace-pages a:hover,#workspace-rail a:hover,#toc-toggle{color:var(--accent)}
 #workspace-rail a[aria-current]{background:#edf5ff}
 @media(max-width:900px){.book-mode #page-controls{min-width:0}}
+
+body[data-page=evidence] #main{max-width:890px;overflow-wrap:anywhere}
+.evidence-steps{margin:4px 0 24px;gap:4px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.evidence-steps a{min-height:38px;padding:0 10px;color:var(--muted);font-size:14px;border-radius:8px}
+.evidence-steps a:hover,.evidence-steps [aria-current]{color:var(--accent);background:var(--tint)}
+.evidence-steps [aria-current]{font-weight:650}
