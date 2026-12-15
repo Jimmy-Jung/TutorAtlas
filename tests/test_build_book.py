@@ -89,6 +89,44 @@ class PublishedBook(unittest.TestCase):
         self.assertIn("개념 ID 196", result.stderr)
         self.assertIn("결과 예측", result.stderr)
 
+    def test_changing_the_shared_lesson_updates_published_tasks(self):
+        source = self.root / "content/scenarios/photosynthesis.json"
+        lines = dict(question="뿌리 질문 변경?", misconception="호흡 오답 변경.", hint="단서 요청 변경.")
+        source.write_text(json.dumps(lines))
+        result = self.publish()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        tasks = (self.site / "workshop-data.js").read_text()
+        for line in lines.values():
+            self.assertGreater(tasks.count(line), 0, line)
+        for filename in ("DeepDive.md", "retrieval-data.js"):
+            self.assertIn(lines["question"], (self.site / filename).read_text())
+
+    def test_workshop_rejects_unknown_or_unclosed_references(self):
+        source = self.root / "content/workshops/part-1.json"
+        part = json.loads(source.read_text())
+        for bad in ("{{unknown}}", "{{author}}", "{{hint}"):
+            with self.subTest(reference=bad):
+                part["final"]["reason"] = bad
+                source.write_text(json.dumps(part))
+                result = self.publish()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("part-1", result.stderr)
+                self.assertIn(bad, result.stderr)
+
+    def test_scenario_requires_nonempty_lines(self):
+        source = self.root / "content/scenarios/photosynthesis.json"
+        original = json.loads(source.read_text())
+        for bad in (None, " ", 12):
+            with self.subTest(hint=bad):
+                data = dict(original, hint=bad)
+                if bad is None:
+                    del data["hint"]
+                source.write_text(json.dumps(data))
+                result = self.publish()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("scenarios/photosynthesis.json", result.stderr)
+                self.assertIn("hint", result.stderr)
+
     def test_workshop_requires_every_chapter_and_a_lab_in_the_same_part(self):
         folder = self.root / "content/workshops"
         folder.mkdir(exist_ok=True)

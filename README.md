@@ -160,7 +160,7 @@ Chrome과 Playwright CLI가 설치되어 있다면 로컬 서버를 실행한 �
 내적과 두 길이의 곱이 함께 두 배가 되므로 코사인 유사도는 0.8로 유지된다.
 ```
 
-각 부의 `content/workshops/part-N.json`에 부 번호 `part`, 전체 장 번호 `chapter`를 담은 장별 과제 목록 `chapters`, 종합 과제 `final`, 실험할 개념 ID 목록 `labs`를 둡니다. 장별 과제와 종합 과제에는 관찰값 `case`, 원인 질문 `diagnose`, 풀이 `reason`, 응용 과제 `apply`, 모범 답 `solution`, 과목을 바꾼 사례 `transfer`를 작성합니다. 목차에서 장이나 부의 마지막 절을 옮기면 해당 과제도 함께 이동합니다.
+각 부의 `content/workshops/part-N.json`에 부 번호 `part`, 전체 장 번호 `chapter`를 담은 장별 과제 목록 `chapters`, 종합 과제 `final`, 실험할 개념 ID 목록 `labs`를 둡니다. 장별 과제와 종합 과제에는 관찰값 `case`, 원인 질문 `diagnose`, 풀이 `reason`, 응용 과제 `apply`, 모범 답 `solution`, 과목을 바꾼 사례 `transfer`를 작성합니다. 과제에서 `{{question}}`, `{{misconception}}`, `{{hint}}`를 쓰면 [광합성 수업의 공통 발화](content/scenarios/photosynthesis.json)에서 뿌리 질문, 호흡에 관한 오개념, 단서 요청을 각각 가져옵니다. 목차에서 장이나 부의 마지막 절을 옮기면 해당 과제도 함께 이동합니다.
 
 실험 화면은 `web/part-N.js`에서 `renderLab(id, state)`로 만들고 `bindLab(root, id, state)`로 조작을 연결합니다. `root`는 해당 절의 `.chapter-lab`입니다. 같은 탭의 교재와 사전에서 실험을 이어 갈 수 있도록 바꾼 조건을 해당 개념의 `state`에 기록하고 결과를 `role="status"` 영역에 표시하세요. 부별 스타일이 필요하면 `web/part-N.css`에서 `.chapter-lab` 안으로 적용 범위를 제한하세요.
 

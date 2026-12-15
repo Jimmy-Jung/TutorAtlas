@@ -33,7 +33,18 @@ def exercise_text(path):
     return "\n\n#### 결과 예측\n\n".join(block.strip() for block in blocks)
 
 
-def section_text(content, entry, names):
+def lesson_scenarios(content):
+    source = content / "scenarios/photosynthesis.json"
+    data = json.loads(source.read_text())
+    lines = {}
+    for key in ("question", "misconception", "hint"):
+        if not isinstance(data, dict) or not isinstance(data.get(key), str) or not data[key].strip():
+            raise ValueError(f"{source} · 공통 발화 확인 · {key}")
+        lines[key] = data[key]
+    return lines
+
+
+def section_text(content, entry, names, scenarios):
     key = entry["id"]
     number = f"{key + 1:03}"
     source = markdown(content / f"textbook/{key}.md")
@@ -58,9 +69,8 @@ def section_text(content, entry, names):
             raise ValueError(f"관련 개념 링크 확인 · {link}")
     question = ""
     if "scenario" in entry or "{{question}}" in parts["학습 튜터 사례"]:
-        scenario = json.loads((content / "scenarios/photosynthesis.json").read_text())
-        question = scenario[entry["scenario"]]
-        if not question.strip() or "{{question}}" not in parts["학습 튜터 사례"]:
+        question = scenarios[entry["scenario"]]
+        if "{{question}}" not in parts["학습 튜터 사례"]:
             raise ValueError("학습 튜터 사례의 공통 질문 확인")
     result = [f"## {number}. {heading.removeprefix('# ').strip()}"]
     for i, title in enumerate(titles, 1):
@@ -162,7 +172,7 @@ def foundation_files(root, names, header):
     return files
 
 
-def workshop_files(root, index, header):
+def workshop_files(root, index, header, scenarios):
     directory, web = root / "content/workshops", root / "web"
     files, imports, styles, modules = {}, [], [], []
     chapters, finals, labs = {}, {}, {}
@@ -172,10 +182,16 @@ def workshop_files(root, index, header):
     if unknown := (manifests ^ expected) | (assets - manifests):
         raise ValueError(f"부 번호와 과제 파일 확인 · {sorted(unknown)}")
 
-    def validate_task(task, label):
+    def prepare_task(task, label):
         for key in ("case", "diagnose", "reason", "apply", "solution", "transfer"):
             if not isinstance(task, dict) or not isinstance(task.get(key), str) or not task[key].strip():
                 raise ValueError(f"{label} · {key} 누락")
+            text = task[key]
+            for name, line in scenarios.items():
+                text = text.replace("{{" + name + "}}", line)
+            if "{{" in text or "}}" in text:
+                raise ValueError(f"{label} · {key} 공통 발화 확인 · {text}")
+            task[key] = text
 
     chapter_number = 0
     for number, part in enumerate(index["parts"], 1):
@@ -192,12 +208,12 @@ def workshop_files(root, index, header):
         if not isinstance(tasks, list) or len(tasks) != len(numbers):
             raise ValueError(f"{stem} · 장별 과제 누락 또는 중복")
         for task in tasks:
-            validate_task(task, stem)
+            prepare_task(task, stem)
             key = task.get("chapter")
             if type(key) is not int or key not in numbers or key in chapters:
                 raise ValueError(f"{stem} · 장 번호 확인 · {key}")
             chapters[key] = task
-        validate_task(data.get("final"), stem + " 종합 과제")
+        prepare_task(data.get("final"), stem + " 종합 과제")
         finals[number] = data["final"]
         ids = {s["id"] for s in index["sections"] if s["chapter"] in part["chapters"]}
         targets = data.get("labs")
@@ -230,13 +246,13 @@ def generate(root):
     names = concept_names(handbook)
     chapters = {}
     header = "// JunyoungJung · 2026-12-15\n"
-    workshops = workshop_files(root, index, header)
     for part in index["parts"]:
         for chapter in part["chapters"]:
             if not chapter or chapter in chapters:
                 raise ValueError(f"장 이름 누락 또는 중복 · {chapter}")
             chapters[chapter] = []
     details, links = {}, {}
+    scenarios = None
     for entry in index["sections"]:
         key = entry["id"]
         try:
@@ -248,7 +264,9 @@ def generate(root):
             if not intro.strip() or not question.strip() or "|" in intro or "\n" in intro + question:
                 raise ValueError("목차 도입과 질문 확인")
             chapters[entry["chapter"]].append(f"{key} {intro}|{question}")
-            details[key] = section_text(content, entry, names)
+            if scenarios is None and "scenario" in entry:
+                scenarios = lesson_scenarios(content)
+            details[key] = section_text(content, entry, names, scenarios)
             links[key] = lesson_links(content, entry, names)
         except (OSError, ValueError, KeyError) as error:
             raise ValueError(f"개념 ID {key} · {error}") from error
@@ -272,7 +290,9 @@ def generate(root):
     # 실험에 공개할 가상 교재의 문단만 포함한다.
     dataset = json.loads((root / "practice/datasets/photosynthesis.json").read_text())
     dataset["pages"] = [page for page in dataset["pages"] if page.get("readable") is True]
-    dataset["question"] = json.loads((content / "scenarios/photosynthesis.json").read_text())["question"]
+    scenarios = scenarios or lesson_scenarios(content)
+    workshops = workshop_files(root, index, header, scenarios)
+    dataset["question"] = scenarios["question"]
     return {
         **foundation_files(root, names, header),
         **workshops,
