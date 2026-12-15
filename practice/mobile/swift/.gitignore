@@ -1,0 +1,5 @@
+# JunyoungJung · 2026-12-15
+.build/
+.swiftpm/
+xcuserdata/
+*.xcworkspace/

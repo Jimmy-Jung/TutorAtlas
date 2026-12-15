@@ -1,0 +1,7 @@
+# JunyoungJung · 2026-12-15
+/.gradle/
+/.kotlin/
+/build/
+/.idea/
+/local.properties
+*.iml
