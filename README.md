@@ -37,7 +37,7 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 교재를 열고 상단 **근거 찾기**를 선택하세요. [V0·V1의 답변 확인](http://127.0.0.1:8765/#evidence/0)에서 벡터 비교와 검색 실험을 거쳐 V2를 직접 구현하고, 처음 보는 질문에서 검색과 인용을 따로 평가합니다. 교재와 같은 버전의 저장소에서 실행하세요. 배포 전에도 로컬에서 진행할 수 있습니다.
 
-[사용자 검수 안내](docs/m2-review.md) · [검수 기록 양식 · 미검수](docs/m2-review-record.md) · [실전 프로젝트](practice/README.md)
+[사용자 검수 안내](docs/m2-review.md) · [AI 대체 검수 완료 · 판정 포함](docs/m2-ai-review.md) · [사용자 검수 양식](docs/m2-review-record.md) · [실전 프로젝트](practice/README.md)
 
 ## 첫 실험
 
