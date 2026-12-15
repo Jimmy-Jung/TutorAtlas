@@ -1,0 +1,53 @@
+<!-- JunyoungJung · 2026-12-15 -->
+
+# 7부 에이전트 실행 검토
+
+[이슈 #22](https://github.com/Jimmy-Jung/TutorAtlas/issues/22) 범위를 교재 순서로 검토했다. 숫자는 고정 개념 ID다. 26절 모두 V3에 연결된다. 난이도는 입문·초급·중급으로 나누고, 모의 실행을 직접 추적할 절에 핵심 표시를 붙였다. 선수 지식은 먼저 읽으면 도움이 되는 항목이다.
+
+시간과 호출 한도는 가상 조건이다. [V2 가상 교재](../../practice/datasets/photosynthesis.json)는 제2판 12쪽, [V3 반복 실행](../../web/loop-demo.js)은 42쪽을 반환한다. 같은 설명이라도 실행에서 반환된 출처를 대조한다. 외부 문서는 각 기술의 원리와 적용 범위를 확인하는 데 썼다. 문항의 판정 기준과 강의 시각은 이 교재의 설정이다.
+
+| ID | 절 | 정확성 및 출처 | 난이도·선수 지식 | 광합성 사례와 보완 결과 |
+|---|---|---|---|---|
+| 99 | LLM 애플리케이션 | 검색 자료와 예시를 갖춘 단일 호출이 충분한 경우, 최종 결과의 별도 검증을 대조했다. [Anthropic · Building effective agents](https://www.anthropic.com/research/building-effective-agents) · [OpenAI · Guardrails and approvals](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) | 입문 · HTTP 요청(16)과 지시(83)에서 읽을 자료와 목적을 나눈다. | 42쪽이 맞아도 흡수 대상이 틀린 초안을 대조한다. |
+| 100 | AI 에이전트 | 모델이 다음 도구와 절차를 정한다는 분류와 행동 뒤 외부 정보를 받아 계획을 갱신하는 과정을 확인했다. [Anthropic · Building effective agents](https://www.anthropic.com/research/building-effective-agents) · [Yao et al. · ReAct](https://arxiv.org/abs/2210.03629) | 입문 · 앱과 모델(99)을 구분한 뒤 관측의 의미를 익힌다. | 자막에 두 동작이 있는 경우와 구간이 빈 경우를 나눴다. |
+| 110 | 워크플로와 에이전트 | 미리 정의된 코드 경로와 모델의 동적 선택을 구별했다. 모델 사용 자체는 분류 기준이 아니다. [Anthropic · Building effective agents](https://www.anthropic.com/research/building-effective-agents) · [OpenAI · Guardrails and approvals](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) | 초급 · 행동 선택(100)에 조건 분기 예시를 붙인다. | 같은 실행 순서라도 자막 누락 때의 결정 주체가 다를 수 있다. |
+| 109 | 요청 라우팅 | 라우팅은 입력 분류 후 전문 작업으로 보내는 단계다. 올바른 분류와 후속 성과를 다른 분모로 계산했다. [Anthropic · Building effective agents](https://www.anthropic.com/research/building-effective-agents) · [OpenAI · Evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices/) | 초급 · 행동(100)과 비율의 분모를 예시로 구분한다. | 뿌리 사진과 잎 자막이 충돌하면 지시 대상을 묻는다. |
+| 108 | 계획 수립 | 독립 과제의 병렬 처리와 의존 과제의 순서를 구분했다. 시간은 가상 조건에서 계산했다. [Anthropic · Building effective agents](https://www.anthropic.com/research/building-effective-agents) | 초급 · 목표와 행동(100)을 입력과 결과의 관계로 풀었다. | 기체 이름이 빠진 요약과 학생 지식의 공백을 구별한다. |
+| 101 | 에이전트 하네스 | 하네스가 실행에 필요한 환경·진행 기록을 마련한 사례와 도구 검사를 참고했다. 하네스의 범위는 교재 정의다. [Anthropic · Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) · [OpenAI · Guardrails and approvals](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) | 초급 · 에이전트(100)에 세션과 인자 풀이를 덧붙였다. | 호흡 오답 조회, 기록 부재, 거부 뒤의 대응을 나눴다. |
+| 102 | 에이전트 런타임 | 스레드 단위로 상태를 저장하는 사례와 도구 호출별 식별자를 확인했다. 스레드 한 개와 실행 한 건을 구별했다. [LangGraph · Persistence](https://docs.langchain.com/oss/python/langgraph/persistence) · [OpenAI · Function calling](https://developers.openai.com/api/docs/guides/function-calling/) | 중급 · 공통 정책(101)과 개별 상태를 나누고 ID를 풀었다. | 과학 A와 영어 B에서 같은 번호를 쓰고 중복 도착까지 추적한다. |
+| 104 | 도구 호출 | 함수 호출 수신, 앱의 코드 실행, 같은 call_id를 붙인 결과 전달을 문서에서 확인했다. [OpenAI · Function calling](https://developers.openai.com/api/docs/guides/function-calling/) | 초급 · 행동(100)에 도구 이름·인자·호출 ID의 역할을 연결한다. | 질문한 755초와 재생이 진행된 795초의 차이를 계산한다. |
+| 105 | 도구 명세와 JSON 스키마 | 속성 선언과 필수 지정, 추가 키 차단, 정수와 양 끝값 포함 조건을 각각 대조했다. [JSON Schema · Object](https://json-schema.org/understanding-json-schema/reference/object) · [JSON Schema · Numeric types](https://json-schema.org/understanding-json-schema/reference/numeric) | 초급 · 인자(104)를 객체 표기와 숫자·문자열로 풀었다. | 광합성 검색에 결과 수 5와 문자열을 넣고 학생 번호 추가도 점검한다. |
+| 106 | 도구 등록과 실행 | 앱의 실행 책임과 도구 서버의 입력 검증·접근 통제를 확인했다. 등록표는 구현 예다. [OpenAI · Function calling](https://developers.openai.com/api/docs/guides/function-calling/) · [MCP · Tools (2025-11-25)](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) | 중급 · 스키마(105) 다음에 권한을 검사하는 이유를 짚는다. | 자막은 허용하고 교재만 거부한 경우와 검색 결과 0건을 나눈다. |
+| 103 | 에이전트 반복 실행 | 도구 결과 뒤 최종 답 또는 추가 호출로 이어지는 순환과 최대 반복 조건을 대조했다. 3회는 이 순차 사례의 값이다. [OpenAI · Function calling](https://developers.openai.com/api/docs/guides/function-calling/) · [Anthropic · Building effective agents](https://www.anthropic.com/research/building-effective-agents) | 중급 핵심 · 도구 요청(104), 실행기(106)에서 결과가 넘어가는 경계를 짚는다. | 호출 1·2·3회와 자료 도착을 분리하고 V2의 12쪽과 V3 예시 42쪽을 구분했다. |
+| 107 | 구조화된 출력 | 거절 없이 끝난 응답에 대한 형식 제약, 거절·불완전 응답 처리와 별도 업무 검사를 확인했다. [OpenAI · Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs/) · [OpenAI · Function calling](https://developers.openai.com/api/docs/guides/function-calling/) | 중급 · 스키마(105), 필드와 디코딩을 화면에 대응시켰다. | 문단 7 미조회와 흡수·합성의 대상 오류를 별도 검사한다. |
+| 111 | 상태 기계 | SCXML의 이벤트와 전이 조건을 대조했다. 취소를 종료 상태로 두는 규칙은 이 튜터의 정책이다. [W3C · SCXML 3.5 transition](https://www.w3.org/TR/scxml/) | 중급 · 상태 관리(98)에 사건·조건·전이를 한 문장으로 대응시켰다. | A의 #8과 중복 #7을 무시하고 취소 시점에 따라 공개 여부를 확인한다. |
+| 123 | 실행 예산 | 최대 반복 제한과 재시도 부하를 대조했다. 모델·도구를 분리해서 세는 방식은 학습 정책이다. [Anthropic · Building effective agents](https://www.anthropic.com/research/building-effective-agents) · [AWS · Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) | 중급 핵심 · 반복 실행(103)에서 횟수 차감과 동시 예약을 계산한다. | 자막 두 번 뒤 교재를 찾을 여유가 있는지 계산한다. |
+| 113 | 재시도·시간 제한·취소 | 재시도 전 대기와 서버의 협력적 중단을 대조했다. gRPC의 기한 전파나 Python wait_for의 취소 대기와 모의 정책은 다르다. [AWS · Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) · [gRPC · Cancellation](https://grpc.io/docs/guides/cancellation/) | 중급 핵심 · 비동기 대기(13), HTTP(16)에 시각과 시간 길이의 차이를 연결했다. | 자막 시도 2회와 모델 3회, 1.5초 기한, 실제 중단과 늦은 응답을 비교한다. |
+| 114 | 멱등성 | 호출자 키와 입력 불일치, 키 보존 기간, 점수·키의 원자적 기록을 확인했다. 고유 제약만으로 별도 알림을 보호하지 않는다. [AWS · Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) · [PostgreSQL · Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html) | 중급 · 요청(16)과 세션(20)에 한 시도를 가리키는 제출 키를 더한다. | 퀴즈 답안 하나를 세 번 보냈을 때와 힌트 후 새 시도를 구별한다. |
+| 112 | 체크포인트와 재개 | 체크포인트 뒤의 모델·API 호출은 다시 실행될 수 있다. 외부 저장 상태를 별도로 확인하는 근거다. [LangGraph · Use time-travel](https://docs.langchain.com/oss/python/langgraph/use-time-travel) · [AWS · Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) | 중급 · 상태 전이(111)와 재전송 키를 사용해 재개 지점을 정한다. | 이산화 탄소를 추가한 수정본에서 어느 단계부터 다시 읽을지 제시했다. |
+| 115 | 다중 에이전트 | 병렬 조사와 조정자의 통합, 여러 관점의 개별 검토를 확인했다. 5초는 동시 시작을 가정한 계산이다. [Anthropic · Multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) · [Anthropic · Building effective agents](https://www.anthropic.com/research/building-effective-agents) | 중급 · 하네스(101)를 여러 역할에 적용하며 병렬 소요 시간을 비교한다. | 이산화 탄소의 과학적 타당성과 첫 힌트의 답 노출을 나눠 판정한다. |
+| 116 | 하위 작업 위임과 인계 | 인계와 수신 입력 필터를 확인했다. 다음 대화에서 담당자를 유지하는 일은 앱의 정책이다. [OpenAI Agents SDK · Handoffs](https://openai.github.io/openai-agents-python/handoffs/) · [Anthropic · Multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) | 초급 · 다중 에이전트(115)에서 결과 반환과 담당 변경을 나눈다. | take in 번역에 퀴즈 기록을 넘기지 않도록 입력 범위를 제시했다. |
+| 117 | 모델 컨텍스트 프로토콜 | 호스트·클라이언트·서버 구성과 tools/list, tools/call, 서버의 접근 검사를 판본에 맞춰 대조했다. [MCP · Architecture](https://modelcontextprotocol.io/docs/learn/architecture) · [MCP · Tools (2025-11-25)](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) | 중급 · 도구 명세(105)와 실행(106)에 두 요청 번호를 연결했다. | 교재 검색 #8과 서버 통신 21이 서로 다른 이유를 설명한다. |
+| 118 | 에이전트 스킬 | 필수 파일과 이름·설명, 선택 후 본문과 자료를 더 읽는 절차를 명세와 대조했다. [Agent Skills · Specification](https://agentskills.io/specification) | 초급 · 도구 호출(104)과 절차 선택의 역할을 나눴다. | 양분 비교 스킬이 자막 부재를 대신할 수 없음을 보여 준다. |
+| 120 | 실행 권한 관리 | 최소 권한과 모든 요청에서의 권한 재검사를 확인했다. 접근 허가와 자료의 존재를 구별했다. [OWASP · Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) · [OpenAI · Guardrails and approvals](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) | 초급 · 인증·인가(19)와 실행기(106)에 현재 소속을 적용한다. | 소속 변경 뒤 이전 모둠의 비공개 보고서를 다시 쓰지 않는다. |
+| 121 | 실행 격리 환경 | 기본 자원 제한이 없는 컨테이너와 격리 설정의 한계를 대조했다. 실제 비신뢰 코드의 안전성을 검증하는 실습은 아니다. [Docker · Resource constraints](https://docs.docker.com/engine/containers/resource_constraints/) · [Docker · Engine security](https://docs.docker.com/engine/security/) | 중급 · 제출 권한(120)과 실행 자원 통제를 나눈다. | 가상 측정값의 합 14를 기준으로 미완료 출력과 오답을 나눈다. |
+| 119 | 안전 제약과 결과 검사 | 외부 문서가 지시로 작용할 위험과 입력·도구·출력별 검사 지점을 확인했다. 누적 단서 평가는 교육 정책이다. [OpenAI · Guardrails and approvals](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) · [OWASP · Prompt Injection](https://genai.owasp.org/glossary/prompt-injection/) | 중급 · 지시의 우선순위(84)와 음성 공개 시점을 연결한다. | 두 문장에 나뉜 광합성 정답을 합쳐 검사한다. |
+| 122 | 사람의 개입과 승인 | 일시 중지 후 사람의 결정과 실행 직전 승인 범위 대조를 확인했다. 거래 승인 원칙을 답안 버전에 적용했다. [OpenAI · Guardrails and approvals](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) · [OWASP · Transaction Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html) | 중급 · 실행 권한(120)과 승인한 항목의 일치를 구분한다. | 밤에만 호흡한다는 답과 그 원인에 대한 추정을 분리했다. |
+| 124 | 피드백 루프 | 지식 추적 논문 초록에서 관측에 따른 규칙별 습득 확률 추정을 확인했다. 예시의 두 정답률은 숙달 확률 추정치가 아니다. [Corbett & Anderson · Knowledge Tracing](https://doi.org/10.1007/BF01099821) · [OpenAI · Evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices/) | 중급 · 한 질문의 반복(103)에서 수업 간 피드백으로 확장한다. | 낮의 호흡에 대한 새 설명과 힌트 후 정답을 구분하고 분모 10을 명시했다. |
+
+## 장별 과제를 풀어 본 결과
+
+[문제와 해설](../../content/workshops/part-7.json)에서 학생이 제공한 자료와 허용된 행동만 사용했다.
+
+- **23장**에서 자막이 비어 강의 제목만 남으면 현재 과정이 무엇인지 모른다. 단서를 요청한다. 학생이 문장을 직접 선택한 경우에는 해당 문장부터 확인할 수 있다. 두 경로의 결정 주체는 실행 순서만으로 구별하기 어렵다.
+- **24장**에서 12분 35초는 755초다. 자막 #7과 교재 #8의 연결이 올바를 때만 두 결과를 다음 호출에 건넨다. 교재를 #7에 연결한 기록은 모델 한도를 늘려도 복구되지 않는다. 위치가 −1초면 조회 0회다.
+- **25장**에서 첫 자막 조회 1초에 대기 0.5초와 다음 조회 0.5초를 더하면 2초다. 1.5초 기한에는 다시 읽지 못한다. 기한이 5초여도 모델 한도가 2회면 설명 전 종료한다.
+- **26장**에서 영어 번역만 부탁하면 과학 담당이 다음 질문을 받고, 전환을 확정한 뒤에는 영어 담당이 받는다. 어느 경우에도 과학 성적을 넘길 필요가 없다.
+- **27장**에서 열 문제 중 최종 정답 여덟 건에 힌트 뒤 정답 세 건이 포함됐다. 첫 시도 정답은 다섯 건으로 50%이고 최종 정답률은 80%다. 음성으로 노출된 답은 따로 표시한다.
+- **7부 종합**에서 정상·자막 누락·수강 거부·교재 대기 중 취소는 각각 모델 3·2·1·2회로 끝난다. 취소 뒤의 교재 결과가 이력에 들어가거나 음성으로 공개되면 실패다.
+
+## 확인 범위
+
+[브라우저 실험](../../web/part-7.js)과 [공개 결과 검사](../../tests/part-7.test.mjs)에서 자막 읽기와 모델 호출을 따로 셌다. 대기 기한 뒤 6초에 도착한 응답과 취소 뒤 1.2초에 온 응답은 버린다. 서버 중단 확인은 작업이 실제로 멈췄다고 정한 경우에만 표시한다. 자막 누락은 되묻기로, 권한·인자 거부는 자막 시도 0회로 끝난다.
+
+로컬 생성본을 Chrome에서 열어 교재와 사전 26절의 그림·개념 확인·결과 예측, 23~27장의 마무리와 부 종합 과제 위치를 확인했다. 기존 반복 실험에서는 한도 1·2·3회, 자막 없음, 교재 검색 실패, 중간 취소를 조작했다. 320 × 720 화면에서 V3 실험 링크로 이동해 실행 상황 9개를 바꾸고 다른 절 방문 뒤 조건 복원을 확인했다. 서버·음성·모델은 모의 사례로만 다뤘다. 실제 서비스의 취소 전파나 실기기 음성 재생은 검사하지 않았다.
