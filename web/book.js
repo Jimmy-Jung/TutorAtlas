@@ -193,7 +193,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
   }).join('')
   const heading=`<h3>${esc(c.title)}</h3>`
   const title=`<div class="small-label">${item.label} · ${esc(c.name)}</div>${heading}`
-  const panel=tab==='memo'?title+`<textarea aria-label="이 절의 메모" placeholder="읽다가 떠오른 생각을 적어 보세요.">${esc(state.notes[id]||'')}</textarea><p>이 브라우저에 자동 저장됩니다.</p>`:
+  const panel=tab==='memo'?title+`<textarea aria-label="이 절의 메모" placeholder="읽다가 떠오른 생각을 적어 보세요."></textarea><p>이 브라우저에 자동 저장됩니다.</p>`:
    tab==='basics'?heading+`<b>기초 지식</b>
     <div class="row wrap">${foundationLinks(forConcept(id),esc)}</div>
     <a href="#foundations" class="textlink">기초 지식맵 전체 보기</a>
@@ -209,7 +209,11 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
   if(tab==='sim'&&c.figure.interactive&&!hasLab(id)){
    bindIllustration(id,tools,i=>{session.figure=i})
   }
-  if(tab==='memo')tools.querySelector('textarea').oninput=e=>saveNote(id,e.target.value)
+  if(tab==='memo'){
+   const editor=tools.querySelector('textarea')
+   editor.value=state.notes[id]||''
+   editor.oninput=e=>saveNote(id,e.target.value)
+  }
  }
  tools.onclick=e=>{
   if(e.target.closest('[data-jump-lab]')){
@@ -282,7 +286,15 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  }
  progress()
  show(item)
- return {show,get tool(){return tab},stop(){
+ function editMemo(){
+  tab='memo'
+  drawTools()
+  openTools()
+  const editor=tools.querySelector('textarea')
+  editor.focus({preventScroll:true})
+  editor.setSelectionRange(editor.value.length,editor.value.length)
+ }
+ return {show,editMemo,get tool(){return tab},stop(){
   resize.disconnect()
   narrow.removeEventListener('change',closeShelf)
   mobile.removeEventListener('change',layoutChanged)
