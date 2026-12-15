@@ -26,3 +26,6 @@
 .toc-chapter:not(.current) small,.toc-sections a:not([aria-current]) small{color:#5c6f88}
 .toc-heading-link{letter-spacing:-.025em}
 .toc-sections a[aria-current]{background:var(--tint);box-shadow:inset 3px 0 var(--accent);border-radius:2px 6px 6px 2px}
+
+.toc-part.toc-sections{margin:0;padding:0;box-shadow:none}
+.toc-part.toc-sections a small:last-child{margin-left:auto;flex-basis:auto}
