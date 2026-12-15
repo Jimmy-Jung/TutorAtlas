@@ -1,6 +1,6 @@
 // JunyoungJung · 2026-12-14
 import {esc} from './html.js'
-import {showFoundations,forConcept,projectFoundations} from './foundations.js?v=7'
+import {showFoundations,foundationEntries,forConcept,projectFoundations} from './foundations.js?v=7'
 import {conceptMap} from './knowledge-map.js?v=8'
 import {firstTutorLab,bindFirstTutorLab} from './first-tutor.js?v=8'
 import {showEvidence} from './evidence.js?v=8'
@@ -79,16 +79,30 @@ function modal(html,wide=false){
  D.scrollTop=0
 }
 function search(){
- modal('<h2>통합 검색</h2><input id="q" placeholder="예: 응답, Agent, 교재, 잘못된 정답" autocomplete="off"><div id="results"></div>')
+ modal('<h2>통합 검색</h2><input id="q" aria-label="검색어" placeholder="예: 임베딩, Embedding, 벡터의 길이와 방향" autocomplete="off"><div id="results"></div>')
+ const normalize=text=>text.normalize('NFC').toLowerCase()
+ const entries=[]
+ function add(titles,terms,destinations){
+  entries.push({
+   titles:titles.map(normalize),
+   text:normalize([...titles,...terms].join(' ')),
+   links:destinations.map(([path,label])=>link(path,tag(esc(label))+' '+esc(titles.join(' · ')),'result')).join('')
+  })
+ }
+ for(const t of foundationEntries)add([t.title],[t.label],[[t.path,t.label]])
+ course.forEach((c,i)=>add([c.name],[c.title,c.goal,c.scene],[['learn/'+i,'입문 수업']]))
+ issues.forEach((r,i)=>add([r[0]],r,[['issue/'+i,'문제 해결']]))
+ V.forEach((r,i)=>add(['V'+i+' '+r[0]],r,[['project/'+i,'실전 프로젝트']]))
+ diagrams.forEach((r,i)=>add([r[0]],r,[['arch/'+i,'구조']]))
+ for(const {concept:c,label,chapter,question} of book.sections){
+  add([c.title,c.name],[c.search,M[c.m][0],state.notes[c.id],chapter.title,label,question],
+   [['book/'+c.id,'교재 '+label],['read/'+c.id,'개념 사전']])
+ }
  const run=()=>{
- const q=$('#q').value.trim().toLowerCase(), test=a=>a.join(' ').toLowerCase().includes(q)
- const list=[...course.map((c,i)=>[[c.name,c.title,c.goal,c.scene],'learn/'+i,'수업']),...issues.map((r,i)=>[r,'issue/'+i,'문제 해결']),...V.map((r,i)=>[['V'+i,...r],'project/'+i,'프로젝트']),...diagrams.map((r,i)=>[r,'arch/'+i,'구조']),...C.map(c=>{
-  const item=book.byId.get(c.id)
-  const terms=[c.name,c.title,c.search,M[c.m][0],state.notes[c.id]||'',item.chapter.title,item.label,item.question]
-  return page==='book'?[terms,'book/'+c.id,'교재 '+item.label]:[terms,'read/'+c.id,c.p]
- })]
- const hits=list.filter(([r])=>test(r)).sort(([a],[b])=>Number(test(b.slice(0,1)))-Number(test(a.slice(0,1))))
- $('#results').innerHTML=hits.slice(0,80).map(([r,h,k])=>link(h,tag(k)+(h.startsWith('project')?r[0]+' '+r[1]:r[0]),'result')).join('')||'<p>검색어를 짧게 바꿔 보세요.</p>'
+  const q=normalize($('#q').value.trim())
+  const rank=entry=>entry.titles.includes(q)?2:entry.titles.some(t=>t.includes(q))?1:0
+  const hits=entries.filter(entry=>entry.text.includes(q)).sort((a,b)=>rank(b)-rank(a))
+  $('#results').innerHTML=hits.slice(0,80).map(entry=>entry.links).join('')||'<p role="status">검색 결과가 없습니다. 검색어를 짧게 바꿔 보세요.</p>'
  }
  $('#q').oninput=run;$('#q').focus();run()
 }
