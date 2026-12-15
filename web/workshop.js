@@ -1,4 +1,5 @@
 // JunyoungJung · 2026-12-15
+import {isChapterEnd,isPartEnd} from './outline.js?v=7'
 import {esc} from './html.js'
 import {modules,workshops} from './workshop-data.js?v=7'
 import {studySession} from './study.js?v=7'
@@ -19,9 +20,9 @@ function task(scope,title,activity){
 export function workshopFor(item){
  const {chapter,part}=item
  const exercise=workshops.chapters[chapter.number]
- if(!exercise||item!==chapter.items.at(-1))return ''
+ if(!exercise||!isChapterEnd(item))return ''
  const chapterTask=task('chapter',chapter.number+'장 마무리',exercise)
- return chapter===part.chapters.at(-1)
+ return isPartEnd(item)
   ?chapterTask+task('part',part.number+'부 종합 과제',workshops.finals[part.number])
   :chapterTask
 }

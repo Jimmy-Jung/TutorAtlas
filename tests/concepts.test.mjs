@@ -118,3 +118,18 @@ test('부별 검토표에는 해당 부의 모든 개념 ID가 한 번씩만 나
   assert.deepEqual(rows.sort((a,b)=>a-b),expected.sort((a,b)=>a-b),part.number+'부 검토표')
  }
 })
+
+test('목차의 마지막 절이 바뀌면 장 과제와 부 종합 과제·사례 판단이 함께 이동한다',async()=>{
+ const {workshopFor}=await import(new URL('workshop.js',site))
+ const {reviewFor}=await import(new URL('part-review.js',site))
+ const {sections}=makeBook([{id:11},{id:7},{id:4}],
+  '# 첫 부\n## 앞 장\n11 설명|질문\n7 설명|질문\n## 뒤 장\n4 설명|질문')
+ const [first,chapterEnd,partEnd]=sections
+ assert.equal(workshopFor(first),'')
+ assert.equal(reviewFor(first),undefined)
+ assert.match(workshopFor(chapterEnd),/1장 마무리/)
+ assert.doesNotMatch(workshopFor(chapterEnd),/종합 과제/)
+ assert.equal(reviewFor(chapterEnd),undefined)
+ assert.match(workshopFor(partEnd),/2장 마무리[\s\S]*1부 종합 과제/)
+ assert.match(reviewFor(partEnd).question,/부호가 다르게/)
+})

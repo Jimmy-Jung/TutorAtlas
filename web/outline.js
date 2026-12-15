@@ -32,3 +32,6 @@ export function makeBook(concepts,source=manuscript){
  }
  return {sections,byId,parts}
 }
+
+export const isChapterEnd=item=>item===item.chapter.items.at(-1)
+export const isPartEnd=item=>isChapterEnd(item)&&item.chapter===item.part.chapters.at(-1)
