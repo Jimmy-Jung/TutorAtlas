@@ -41,6 +41,11 @@ const fraction=(k,n)=>n===null?'0':`1/(${k} + ${n})`
 const score=n=>n.toFixed(6)
 const percent=n=>Number((n*100).toFixed(1))+'%'
 
+export function localSearch({k=60,limit=2}={}){
+ const query=new URLSearchParams({k,limit})
+ return `<a class="btn" target="_blank" rel="noopener noreferrer" href="http://127.0.0.1:8002/experiments?${query}">같은 조건으로 V2 검색</a>`
+}
+
 export function retrievalExperiment(esc){
  const {embedding,rows}=retrieve(60,2)
  return `<div class="retrieval-lab" role="region" aria-label="광합성 근거 찾기">
@@ -67,6 +72,8 @@ export function retrievalExperiment(esc){
   </div>
   <div role="region" aria-label="결합 점수" class="retrieval-scores"></div>
   <div role="status"></div>
+  <p>V2 서버를 8002번 포트에서 실행했다면 아래 링크를 열어 보자. 현재 상수 k와 반환 수 K를 적용한 결과가 새 탭에 열린다. 후보의 id와 rrf를 위 점수와 대조하자.</p>
+  <div class="retrieval-local"></div>
   <p>기대 문단은 ${esc(lesson.expected.join(', '))}이다. 정밀도는 돌려준 문단 중 필요한 문단의 비율이고, 재현율은 필요한 문단 중 찾아낸 비율이다. 둘 다 100%여도 각 주장에 맞는 문단을 인용했는지는 따로 검사한다.</p>
   <h4>4. 가상 순위로 역전 조건 찾기</h4>
   <p>위 교재와 별개의 두 후보를 비교한다. A는 어휘 1위이고 의미 목록에는 없어 0점을 더한다. B는 두 목록에 모두 나온다. k를 키우면 두 번 등장한 B가 언제 앞설까?</p>
@@ -91,6 +98,7 @@ export function bindRetrievalExperiment(article,session,esc){
   lab.querySelector('.retrieval-scores').innerHTML=rows.map(r=>`<div class="${selected.includes(r.id)?'chosen':''}">
    <b>${esc(r.id)}</b> ${fraction(k,r.lexicalRank)} + ${fraction(k,r.semanticRank)} ≈ <b>${score(r.rrf)}</b>
    </div>`).join('')
+  lab.querySelector('.retrieval-local').innerHTML=localSearch({k,limit})
   lab.querySelector('[role=status]').innerHTML=`<b>인용 후보 ${esc(selected.join(', '))}</b><br>
    정밀도 ${percent(precision)} (${hits}/${selected.length}) · 재현율 ${percent(recall)} (${hits}/${lesson.expected.length})<br>
    ${hits===lesson.expected.length?'두 설명을 뒷받침할 문단이 모두 있다.':'잎에서 당을 만드는 근거가 빠졌다. V2는 인용을 보류한다.'}`

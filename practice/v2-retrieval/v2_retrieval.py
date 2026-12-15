@@ -1,9 +1,13 @@
 # JunyoungJung · 2026-12-15
 """V2 교재를 읽는 튜터 모범 구현."""
 
+import json
 from math import hypot
 
-from lesson import BOOK, build_app
+from lesson import BOOK_PATH, build_app
+
+# 원문 위치를 표시할 제목과 판본, 임베딩에 쓸 개념 묶음도 함께 가져온다.
+BOOK = json.loads(BOOK_PATH.read_text(encoding="utf-8"))
 
 
 def split(book):
@@ -26,7 +30,7 @@ def embed(text):
     return [int(any(word in text for word in group)) for group in BOOK["concepts"]]
 
 
-def search(question, passages, limit):
+def search(question, passages, limit, k=60):
     query = embed(question)
     rows = []
     for passage in passages.values():
@@ -49,7 +53,7 @@ def search(question, passages, limit):
         for rank, row in enumerate(ranked, start=1):
             if row[method] > 0:
                 row[f"{method}_rank"] = rank
-                row["rrf"] += 1 / (60 + rank)
+                row["rrf"] += 1 / (k + rank)
 
     ranked = sorted(rows, key=lambda row: (-row["rrf"], row["id"]))
     candidates = [row for row in ranked if row["rrf"] > 0][:limit]
@@ -78,4 +82,4 @@ def answer(draft, sources, clues, expected):
 
 
 def create_app(db_path=".tutor-atlas/v2.db"):
-    return build_app(db_path, split, search, answer)
+    return build_app(db_path, BOOK, split, search, answer)

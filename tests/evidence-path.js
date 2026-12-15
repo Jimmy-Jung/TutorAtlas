@@ -53,6 +53,11 @@ async page=>{
   }
   await lab.getByLabel('RRF 상수 k').selectOption('2')
   check((await lab.getByRole('img').getAttribute('aria-label')).includes('동점'),'RRF 동점')
+  const replay=link('같은 조건으로 V2 검색')
+  check(await replay.count()===1,'실험 조건을 로컬에서 다시 열기')
+  check(await replay.getAttribute('href')==='http://127.0.0.1:8002/experiments?k=2&limit=1','실험 조건 반영')
+  const scores=await lab.getByRole('region',{name:'결합 점수'}).innerText()
+  const textbook=await lab.innerText()
   await link('다음 · V2 구현').click()
   await main.getByText('V2 시작 코드와 테스트',{exact:true}).waitFor()
   const basic='V2_PROGRAM=starter python3 -m pytest -q tests'
@@ -81,6 +86,13 @@ async page=>{
    await tab.close()
    return response
   }
+  const current=await open('같은 조건으로 V2 검색','/experiments?k=2&limit=1')
+  check(current.candidates.length===1&&current.evaluation.retrieved===false,'같은 반환 수와 근거 누락')
+  const [best]=current.candidates
+  check(best.id==='12-1'&&scores.split('\n')[0].includes(best.rrf.toFixed(6)),'같은 1위 문단과 점수')
+  const source=await open('원문 12-1','/passages/12-1')
+  check(textbook.includes(source.title+' '+source.edition)&&textbook.includes(source.text)
+   &&best.id===source.page+'-'+source.paragraph,'판본과 원문 위치')
   for(const [sample,ids,found,matched] of [['normal','12-1,12-2',true,true],['missing','12-1',false,null],['wrong','12-1,12-2',true,false]]){
    const answer=await open(sample,'/experiments?case='+sample)
    check(answer.candidates.map(x=>x.id).join(',')===ids,sample+' 문단')
@@ -117,6 +129,12 @@ async page=>{
    await link(stage).click()
    await main.getByRole('heading',{level:1,name:title}).waitFor()
    check(await main.evaluate(el=>el.scrollWidth<=el.clientWidth),stage+' 모바일 폭')
+  }
+  await reader.goto(original.split('#')[0]+'#project/2')
+  await main.getByRole('heading',{name:'교재를 읽는 튜터',exact:true}).waitFor()
+  for(const [label,step] of [['V1 답변 확인',0],['검색 실험',2],['검색과 인용 평가',4]]){
+   check(await main.getByRole('link',{name:label,exact:true}).count()===1,'V2 실습에서 '+label)
+   check(await main.getByRole('link',{name:label,exact:true}).getAttribute('href')==='#evidence/'+step,label+' 단계')
   }
   check(!errors.length,errors.join(', '))
   return '광합성 질문의 근거 찾기 경로 확인'

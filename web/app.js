@@ -507,7 +507,10 @@ function exampleBody(i,command){
   ${file('모범 구현',solution)}`
 }
 function lesson(i){
- return `<section class="panel roomy top"><div class="eyebrow">LAB NOTE · V${i}</div><h2>${examples[i][0]}</h2>${exampleBody(i)}</section>`
+ return `<section class="panel roomy top"><div class="eyebrow">LAB NOTE · V${i}</div><h2>${examples[i][0]}</h2>
+ ${i===2?`<p>V1에 저장한 답변부터 확인하세요. 검색 조건을 바꿔 본 뒤 아래 코드를 수정하고 같은 조건으로 평가해 보세요.</p>
+ <div class="row wrap">${link('evidence/0','V1 답변 확인','btn')}${link('evidence/2','검색 실험','btn')}${link('evidence/4','검색과 인용 평가','btn')}</div>`:''}
+ ${exampleBody(i)}</section>`
 }
 function choose(){
  return `<details class="panel"><summary>프롬프트, RAG, 도구 호출, 파인튜닝은 언제 쓸까요?</summary>

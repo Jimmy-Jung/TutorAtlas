@@ -8,6 +8,8 @@ ATTEMPT = {"attempt_id": 1, "question": QUESTION}
 
 
 def test_open_the_original_paragraph_in_its_edition(student):
+    first = student.get("/passages/12-1").json()
+    assert first["title"] == "식물의 하루" and first["edition"] == "제2판"
     source = student.get("/passages/12-2")
     assert source.status_code == 200
     paragraph = source.json()
@@ -41,6 +43,21 @@ def test_compare_search_scores_and_combined_candidates(student):
     history = student.get("/turns")
     assert "99-1" not in history.text and "교사용" not in history.text
     assert history.json() == [turn]
+
+    # 브라우저에서 k를 2로 바꾸고 네 문단을 모두 펼친다.
+    experiment = student.get("/experiments?k=2&limit=4").json()
+    rows = experiment["candidates"]
+    assert [row["id"] for row in rows] == ["12-1", "12-2", "13-2", "13-1"]
+    assert [row["rrf"] for row in rows] == pytest.approx([2 / 3, 2 / 4, 2 / 5, 1 / 6])
+    assert [row["semantic_rank"] for row in rows] == [1, 2, 3, 4]
+    assert [row.get("lexical_rank") for row in rows] == [1, 2, 3, None]
+    assert experiment["evaluation"] == {"retrieved": True, "grounded": True}
+    limited = student.get("/experiments?k=2&limit=1").json()
+    assert limited["candidates"] == rows[:1]
+    assert limited["citations"] == []
+    assert student.get("/turns").json() == [turn]
+    for invalid in ("k=-1", "limit=0"):
+        assert student.get("/experiments?" + invalid).status_code == 422
 
 
 def test_each_claim_links_to_its_own_evidence(student):
@@ -81,10 +98,19 @@ def test_the_same_candidates_can_still_lead_to_wrong_citations(student):
     assert "99-1" not in str(wrong) and "교사용" not in str(wrong)
 
 
-def test_synonym_can_retrieve_evidence_without_a_prepared_answer(student):
+def test_unprepared_questions_can_match_a_synonym_or_lack_a_search_term(student):
     turn = student.post("/turns", json={"attempt_id": 1, "question": "언제 숨을 쉬어?"}).json()
     assert [row["id"] for row in turn["candidates"]] == ["13-1"]
     passage = turn["candidates"][0]
     assert passage["lexical"] == 0 and passage["rrf"] == pytest.approx(1 / 61)
     assert turn["citations"] == []
     assert turn["evaluation"] == {"retrieved": None, "grounded": None}
+
+    # 같은 학생이 명칭을 생략하면 교재만으로는 검색할 개념을 정할 수 없다.
+    vague = student.post("/turns", json={
+        "attempt_id": 2, "question": "방금 그 과정을 교재와 함께 설명해 줘.",
+    }).json()
+    assert vague["embedding"] == [0, 0, 0, 0, 0]
+    assert vague["candidates"] == vague["citations"] == []
+    assert "자막" in vague["answer"]
+    assert vague["evaluation"] == {"retrieved": None, "grounded": None}

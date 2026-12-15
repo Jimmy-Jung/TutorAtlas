@@ -1,7 +1,16 @@
 # JunyoungJung · 2026-12-15
 """V2 시작 코드. 쪽 단위의 어휘 검색을 문단 단위의 결합 검색으로 바꿔 보자."""
 
-from lesson import BOOK, build_app
+import json
+
+from lesson import BOOK_PATH, build_app
+
+# 쪽과 검색 어휘만 가져와서 출처를 열어도 책과 판본을 확인할 수 없다.
+data = json.loads(BOOK_PATH.read_text(encoding="utf-8"))
+BOOK = {
+    "title": "", "edition": "", "pages": data["pages"],
+    "terms": data["terms"], "expected": data["expected"],
+}
 
 
 def split(book):
@@ -23,7 +32,7 @@ def embed(text):
     return [int(word in text) for word in BOOK["terms"]]
 
 
-def search(question, passages, limit):
+def search(question, passages, limit, k=60):
     query = embed(question)
     rows = []
     for passage in passages.values():
@@ -41,4 +50,4 @@ def answer(draft, sources, clues, expected):
 
 
 def create_app(db_path=".tutor-atlas/v2-starter.db"):
-    return build_app(db_path, split, search, answer)
+    return build_app(db_path, BOOK, split, search, answer)
