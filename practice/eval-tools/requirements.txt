@@ -1,0 +1,4 @@
+# JunyoungJung · 2026-12-15
+-r ../requirements.txt
+pydantic-evals==1.70.0
+opentelemetry-sdk==1.41.1
