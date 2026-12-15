@@ -3,6 +3,7 @@ export {makeBook} from './outline.js'
 import {bookDiagram,hasLab,labTitle,simulator,updateExperiment} from './loop-demo.js?v=2'
 import {illustration,bindIllustration} from './figures.js?v=2'
 import {forConcept,foundationLinks} from './foundations.js'
+import {hasChapterLab} from './workshop.js'
 import {studySession} from './study.js?v=4'
 import {icon as I} from './icons.js'
 
@@ -89,7 +90,7 @@ export function closeShelf(){
  $('#toc-toggle')?.setAttribute('aria-expanded','false')
 }
 export function setupBook(book,initial,{state,esc,preserve,activate,practice,saveNote,reading}){
- const experiment=s=>hasLab(s.id)||s.concept.figure.interactive
+ const experiment=s=>hasChapterLab(s.id)||hasLab(s.id)||s.concept.figure.interactive
  let item=initial,tab=reading.tool??(experiment(item)?'sim':'words')
  const initialOffset=chapterOffset(item.chapter)
  const shelf=$('#shelf'),bar=$('#bar'),tools=$('#book-tools'),body=document.body
@@ -200,15 +201,25 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
    tab==='words'?heading+`<b>관련 개념</b>${words}<a href="#map/${id}" class="textlink">이 개념의 네 관점 보기</a>`:
    hasLab(id)?simulator(id,session.settings??[]):
    c.figure.interactive?illustration(id,Number(session.figure??0)):title+`<p>${esc(c.ex)}</p>${practice(c)}`
+  const jump=tab==='sim'&&hasChapterLab(id)
+   ?`<p><button class="btn" data-jump-lab>${I('lab',16)} 본문 실험으로 이동 ${I('arrow',15)}</button></p>`:''
   tools.innerHTML=`<header class="row spread"><b>학습 도구</b>${icon('close-tools','close','학습 도구 접기')}</header>
    <div class="book-tabs">${[['sim','lab','실험'],['basics','book','기초 지식'],['words','blocks','관련 개념'],['memo','pen','메모']].map(([k,key,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${I(key,15)}${t}</button>`).join('')}</div>
-   <div class="tool-body">${panel}</div>`
+   <div class="tool-body">${jump}${panel}</div>`
   if(tab==='sim'&&c.figure.interactive&&!hasLab(id)){
    bindIllustration(id,tools,i=>{session.figure=i})
   }
   if(tab==='memo')tools.querySelector('textarea').oninput=e=>saveNote(id,e.target.value)
  }
  tools.onclick=e=>{
+  if(e.target.closest('[data-jump-lab]')){
+   const lab=$(`[data-book-id="${item.id}"] .chapter-lab`)
+   closeShelf()
+   lab.tabIndex=-1
+   lab.focus({preventScroll:true})
+   window.scrollBy({top:lab.getBoundingClientRect().top-bar.offsetHeight-12,behavior:'instant'})
+   return
+  }
   if(e.target.closest('#close-tools')){
    if(body.classList.contains('tools-open'))closeShelf()
    else preserve(()=>body.classList.remove('tools-pinned'))

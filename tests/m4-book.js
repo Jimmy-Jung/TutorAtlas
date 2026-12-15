@@ -8,6 +8,34 @@ async page=>{
  reader.on('pageerror',error=>errors.push(error.message))
  reader.on('requestfailed',request=>errors.push(request.url()+' '+request.failure().errorText))
  try{
+  reader.setDefaultTimeout(8000)
+  for(const width of [1360,360]){
+   await reader.setViewportSize({width,height:860})
+   await reader.goto(root+'#book/113')
+   const tools=reader.locator('#book-tools')
+   const article=reader.locator('[data-book-id="113"]')
+   const lab=article.locator('.chapter-lab')
+   await lab.waitFor()
+   if(!await tools.isVisible())await reader.getByRole('button',{name:'학습 도구 열기'}).click()
+   await tools.getByRole('button',{name:'실험',exact:true}).click()
+   const jump=tools.getByRole('button',{name:'본문 실험으로 이동'})
+   if(await jump.count()!==1)throw Error(width+'px · 본문 실험 이동 버튼')
+   await jump.press('Enter')
+   if(width===360&&await tools.isVisible())throw Error('모바일 도구 패널 닫기')
+   if(!await lab.evaluate(el=>{
+    const top=el.getBoundingClientRect().top
+    return el===document.activeElement&&top>=document.querySelector('#bar').offsetHeight&&top<innerHeight/2
+   }))throw Error(width+'px · 실험으로 스크롤 및 포커스')
+   await reader.keyboard.press('Tab')
+   const event=lab.getByLabel('실행 상황')
+   if(!await event.evaluate(el=>el===document.activeElement))throw Error('키보드로 첫 조건 선택')
+   await event.selectOption('denied')
+   if(!await tools.isVisible())await reader.getByRole('button',{name:'학습 도구 열기'}).click()
+   await jump.click()
+   if(await event.inputValue()!=='denied'||await tools.locator('.chapter-lab').count())throw Error('실험 조건 유지와 중복 방지')
+   await event.selectOption('retry')
+  }
+  await reader.setViewportSize({width:1360,height:860})
   await reader.goto(root+'#book/2')
   await reader.locator('#toc-list [aria-current]').waitFor({timeout:8000})
   // 목차와 해시 링크를 따라간다. 현재 절 앞뒤만 본문에 남는 연속 읽기에서도 검사한다.
@@ -37,7 +65,7 @@ async page=>{
     }
    }
    const ids=new Set(sections.map(s=>s.id))
-   check(ids.size===sections.length&&Array.from({length:196},(_,id)=>ids.has(id)).every(Boolean),'기존 절 누락·중복')
+   check(ids.size===197&&ids.size===sections.length&&Array.from({length:197},(_,id)=>ids.has(id)).every(Boolean),'기존 절 누락·중복')
    function reveal(article,name){
     const detail=article.querySelector('[data-panel="'+name+'"]')
     const summary=detail?.querySelector('summary'),answer=detail?.querySelector('p')
