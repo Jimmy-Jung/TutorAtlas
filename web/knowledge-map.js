@@ -29,22 +29,24 @@ function implementation(c,project,esc){
 }
 export function conceptMap(root,book,session,esc,draw,choose){
  const selected=()=>book.byId.get(session.concept).concept
- root.innerHTML=`<div class="map-choice">
+ const choice=choose?`<div class="map-choice">
   <select aria-label="탐색할 개념">${book.sections.map(({id,label,concept:c})=>
    `<option value="${id}">${label} · ${esc(c.title)} · ${esc(c.name)}</option>`).join('')}</select>
-  <a class="textlink" href="#book/${session.concept}">선택한 절 읽기</a></div>
-  <div class="map-switch" role="group" aria-label="지식맵 관점">
+  <a class="textlink" href="#book/${session.concept}">선택한 절 읽기</a></div>`:`<h2>${esc(selected().title)}의 네 관점</h2>`
+ root.innerHTML=choice+`<div class="map-switch" role="group" aria-label="지식맵 관점">
    ${views.map(label=>`<button>${label}</button>`).join('')}</div>
   <section class="map-context"></section>`
  const select=root.querySelector('select'),context=root.querySelector('section')
  const buttons=[...root.querySelectorAll('button')]
- select.value=session.concept
- select.onchange=()=>{
-  session.concept=Number(select.value)
-  root.querySelector('a').href='#book/'+session.concept
-  choose(session.concept)
-  session.step=0
-  refresh()
+ if(select){
+  select.value=session.concept
+  select.onchange=()=>{
+   session.concept=Number(select.value)
+   root.querySelector('a').href='#book/'+session.concept
+   choose(session.concept)
+   session.step=0
+   refresh()
+  }
  }
  buttons.forEach((button,i)=>button.onclick=()=>{session.perspective=i;refresh()})
  function refresh(){
@@ -67,7 +69,7 @@ export function conceptMap(root,book,session,esc,draw,choose){
   context.setAttribute('aria-label',views[perspective])
   context.innerHTML=content[perspective]+(related?`<div class="row wrap"><small>관련 개념</small>${related}</div>`:'')
   buttons.forEach((button,i)=>button.setAttribute('aria-pressed',i===perspective))
-  draw()
+  draw?.()
  }
  refresh()
 }

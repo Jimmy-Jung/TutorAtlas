@@ -2,11 +2,67 @@
 export {makeBook} from './outline.js?v=7'
 import {bookDiagram,hasLab,labTitle,simulator,updateExperiment} from './loop-demo.js?v=2'
 import {illustration,bindIllustration} from './figures.js?v=7'
-import {forConcept,foundationLinks} from './foundations.js?v=7'
+import {forConcept,showFoundations} from './foundations.js?v=7'
+import {conceptMap} from './knowledge-map.js?v=8'
 import {hasChapterLab} from './workshop.js?v=7'
 import {studySession} from './study.js?v=7'
 import {setupShelf,closeShelf} from './shelf.js'
 import {icon as I} from './icons.js?v=7'
+
+function basicsMenu(id,title,esc){
+ const topics=forConcept(id)
+ const row=(path,label)=>`<a href="#${path}" aria-haspopup="dialog">${esc(label)} ${I('chev',16)}</a>`
+ return `${topics.length?`<nav class="basics-list" aria-label="기초 주제"><b>기초 주제</b>
+   ${topics.map(t=>row('foundations/'+t.id,t.title)).join('')}</nav>`:''}
+  <nav class="basics-list" aria-label="지식맵 탐색"><b>지식맵 탐색</b>
+   ${row('foundations','기초 지식맵 전체 보기')}
+   ${row('map/'+id,title+'의 네 관점 보기')}</nav>`
+}
+
+function plainLink(e){
+ if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)return e.target.closest('a')
+}
+
+function openBasics(link,book,esc){
+ const dialog=document.createElement('dialog')
+ dialog.className='book-basics'
+ dialog.innerHTML=`<header class="row spread"><b>기초 지식</b><button class="icon" aria-label="닫기">${I('close',21)}</button></header>
+  <div class="basics-content"></div>`
+ const content=dialog.lastElementChild
+ const close=dialog.querySelector('button')
+ close.onclick=()=>dialog.close()
+ function show(target){
+  dialog.setAttribute('aria-label',target.textContent.trim())
+  const [route,id]=target.hash.slice(1).split('/')
+  if(route==='map')conceptMap(content,book,{concept:Number(id)},esc)
+  else showFoundations(content,id,null,book,esc)
+  content.scrollTop=0
+ }
+ content.onclick=e=>{
+  const next=plainLink(e)
+  if(!next)return
+  if(!next.hash.startsWith('#foundations'))return dialog.close()
+  e.preventDefault()
+  show(next)
+  close.focus()
+ }
+ dialog.onkeydown=e=>{
+  // Esc는 브라우저가 모달에만 적용하게 하고, Tab은 주소창으로 빠져나가지 않게 한다.
+  e.stopPropagation()
+  if(e.key!=='Tab')return
+  const last=[...dialog.querySelectorAll('a[href],button,select,input,textarea,summary')]
+   .filter(el=>el.tabIndex>=0&&!el.disabled&&el.getClientRects().length).at(-1)
+  if(e.target!==(e.shiftKey?close:last))return
+  e.preventDefault()
+  const next=e.shiftKey?last:close
+  next.focus()
+ }
+ dialog.onclose=()=>dialog.remove()
+ document.body.append(dialog)
+ show(link)
+ link.focus({preventScroll:true})
+ dialog.showModal()
+}
 
 const storageKey='atlasBook1'
 
@@ -184,10 +240,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
   const heading=`<h3>${esc(c.title)}</h3>`
   const title=`<div class="small-label">${item.label} · ${esc(c.name)}</div>${heading}`
   const panel=tab==='memo'?title+`<textarea aria-label="이 절의 메모" placeholder="읽다가 떠오른 생각을 적어 보세요.">${esc(state.notes[id]||'')}</textarea><p>이 브라우저에 자동 저장됩니다.</p>`:
-   tab==='basics'?heading+`<b>기초 지식</b>
-    <div class="row wrap">${foundationLinks(forConcept(id),esc)}</div>
-    <a href="#foundations" class="textlink">기초 지식맵 전체 보기</a>
-    <a href="#map/${id}" class="textlink">이 개념의 네 관점 보기</a>`:
+   tab==='basics'?heading+basicsMenu(id,c.title,esc):
    tab==='words'?heading+`<b>관련 개념</b>${words}<a href="#map/${id}" class="textlink">이 개념의 네 관점 보기</a>`:
    hasLab(id)?simulator(id,session.settings??[]):
    c.figure.interactive?illustration(id,Number(session.figure??0)):title+`<p>${esc(c.ex)}</p>${practice(c)}`
@@ -202,6 +255,12 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
   if(tab==='memo')tools.querySelector('textarea').oninput=e=>saveNote(id,e.target.value)
  }
  tools.onclick=e=>{
+  const link=plainLink(e)
+  if(link?.matches('.basics-list a')){
+   e.preventDefault()
+   openBasics(link,book,esc)
+   return
+  }
   if(e.target.closest('[data-jump-lab]')){
    const lab=$(`[data-book-id="${item.id}"] .chapter-lab`)
    closeShelf()
@@ -273,6 +332,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  progress()
  show(item)
  return {show,get tool(){return tab},stop(){
+  $('.book-basics')?.close()
   resize.disconnect()
   narrow.removeEventListener('change',closeShelf)
   mobile.removeEventListener('change',layoutChanged)

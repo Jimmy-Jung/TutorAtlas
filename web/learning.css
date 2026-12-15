@@ -26,3 +26,13 @@
 #book-tools .book-tabs button{height:36px}
 #book-tools .tool-body .chip{max-width:100%}
 #book-tools .tool-body .textlink{margin-top:14px}
+.book-basics{width:min(960px,94vw);padding:0;overflow:hidden}
+.book-basics header{padding:10px 20px;border-bottom:1px solid var(--line)}
+.basics-content{padding:0 clamp(16px,4vw,32px) 24px;overflow:auto;overscroll-behavior:contain;max-height:calc(85vh - 56px)}
+.basics-list{display:grid;gap:8px;margin-top:20px}
+.basics-list b{font-size:14px;color:var(--muted)}
+.basics-list a{justify-content:space-between;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;line-height:1.5;color:var(--blue-ink)}
+.basics-list a:hover{background:var(--tint)}
+html:has(.book-basics[open]){overflow:hidden}
+.basics-content>h2{margin-top:18px}
+.basics-content>.map-context{margin-bottom:0}
