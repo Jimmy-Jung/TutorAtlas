@@ -94,6 +94,56 @@ def lesson_links(content, entry, names):
     return lesson
 
 
+def foundation_files(root, names, header):
+    directory = root / "content/foundations"
+    files, topics, domains = {}, {}, []
+    for domain in ("math", "python", "server"):
+        manifest = directory / f"{domain}.json"
+        if not manifest.exists():
+            continue
+        domains.append(domain)
+        for ext in ("js", "css"):
+            filename = f"foundation-{domain}.{ext}"
+            files[filename] = (root / "web" / filename).read_text()
+        entries = json.loads(manifest.read_text())
+        if not isinstance(entries, list) or not entries:
+            raise ValueError(f"기초 지식맵 목록 확인 · {manifest}")
+        for item in entries:
+            if not isinstance(item, dict):
+                raise ValueError(f"기초 주제 형식 확인 · {manifest}")
+            key = item["id"]
+            for field in ("id", "source", "example"):
+                value = item.get(field)
+                if field == "example" and value is None:
+                    continue
+                if not isinstance(value, str) or not re.fullmatch(r"[a-z][a-z0-9_-]*", value):
+                    raise ValueError(f"기초 {key} · {field} 확인 · {value}")
+            if key in topics:
+                raise ValueError(f"기초 주제 ID 중복 · {key}")
+            for field, allowed in [("concepts", names), ("projects", range(8))]:
+                ids = item[field]
+                if not isinstance(ids, list) or any(type(i) is not int or i not in allowed for i in ids):
+                    raise ValueError(f"기초 {key} · {field} 확인 · {ids}")
+            text = markdown(directory / f"{item['source']}.md")
+            title, _, body = text.partition("\n\n")
+            if title != f"# {item['title']}" or not body.strip():
+                raise ValueError(f"기초 {key} · 원고 제목과 본문 확인 · {item['title']}")
+            code = read_example(root, key, f"foundations/{item['example']}.py") if item.get("example") else ""
+            topics[key] = dict(item, domain=domain, body=body, code=code)
+    for key, item in topics.items():
+        predecessors = item["prerequisites"]
+        if not isinstance(predecessors, list) or any(
+            not isinstance(i, str) or i not in topics or i == key for i in predecessors
+        ):
+            raise ValueError(f"기초 {key} · 선수 지식 확인 · {predecessors}")
+    data = json.dumps(list(topics.values()), ensure_ascii=False)
+    files["foundation-data.js"] = f"{header}export const topics = {data}\n"
+    imports = "".join(f"import * as {d} from './foundation-{d}.js'\n" for d in domains)
+    files["foundation-renderers.js"] = header + imports + "export const lessons = {" + ", ".join(domains) + "}\n"
+    files["foundation-lessons.css"] = "".join(f"@import './foundation-{d}.css';\n" for d in domains)
+    return files
+
+
 def generate(root):
     content = root / "content"
     index = json.loads((content / "textbook/index.json").read_text())
@@ -143,6 +193,7 @@ def generate(root):
     dataset["pages"] = [page for page in dataset["pages"] if page.get("readable") is True]
     dataset["question"] = json.loads((content / "scenarios/photosynthesis.json").read_text())["question"]
     return {
+        **foundation_files(root, names, header),
         "retrieval-data.js": f"{header}export const lesson = {json.dumps(dataset, ensure_ascii=False)}\n",
         "DeepDive.md": f"{intro}\n\n{sections.rstrip()}\n",
         "Handbook.md": handbook,

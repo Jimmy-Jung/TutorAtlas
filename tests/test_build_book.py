@@ -126,3 +126,37 @@ class PublishedBook(unittest.TestCase):
         result = self.publish()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse((self.site / draft.name).exists())
+
+    def test_foundation_map_and_text_share_the_lesson_and_executable_source(self):
+        foundations = self.root / "content/foundations"
+        topic = dict(id="arrows", title="벡터의 길이와 방향", source="vectors", example="vectors",
+                     concepts=[3, 70], projects=[2], prerequisites=[])
+        (foundations / "math.json").write_text(json.dumps([topic]))
+        for ext in ["js", "css"]:
+            (self.root / f"web/foundation-math.{ext}").write_text("/* illustration */")
+        result = self.publish()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        module = (self.site / "foundation-data.js").read_text()
+        topics = json.loads(module.split("export const topics = ")[1].splitlines()[0])
+        lesson = next(t for t in topics if t["id"] == "arrows")
+        self.assertEqual(lesson["domain"], "math")
+        self.assertIn("[0.8, 0.6]", lesson["body"])
+        self.assertEqual(lesson["code"], (ROOT / "practice/foundations/vectors.py").read_text())
+        for ext in ["js", "css"]:
+            self.assertTrue((self.site / f"foundation-math.{ext}").is_file())
+
+    def test_foundation_links_and_sources_are_checked_before_publication(self):
+        manifest = self.root / "content/foundations/math.json"
+        topic = dict(id="arrows", title="벡터의 길이와 방향", source="vectors", example="vectors",
+                     concepts=[3, 70], projects=[2], prerequisites=[])
+        for ext in ["js", "css"]:
+            (self.root / f"web/foundation-math.{ext}").write_text("/* illustration */")
+        for key, value in [("prerequisites", ["missing"]), ("prerequisites", ["arrows"]),
+                           ("concepts", [9876]), ("projects", [8]), ("source", "../textbook/70"),
+                           ("title", "설명과 다른 제목"), ("example", "../v1-server/starter")]:
+            with self.subTest(key=key):
+                manifest.write_text(json.dumps([{**topic, key: value}]))
+                result = self.publish()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("arrows", result.stderr)
+                self.assertIn(str(value).strip("[]'"), result.stderr)
