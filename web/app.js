@@ -729,7 +729,7 @@ document.addEventListener('click',async e=>{
   if(a.hasAttribute('aria-current')&&!e.metaKey&&!e.ctrlKey)e.preventDefault()
   return
  }
- if(a?.closest('#workspace-pages')&&a.hasAttribute('aria-current')&&page!=='read'&&!e.metaKey&&!e.ctrlKey){
+ if(a?.closest('#workspace-pages')&&a.hasAttribute('aria-current')&&page!=='read'&&page!=='foundations'&&!e.metaKey&&!e.ctrlKey){
   e.preventDefault()
   return
  }

@@ -20,6 +20,6 @@ export function restoreReading(main,session) {
  if(main.matches('[data-book-id]')&&opened?.length===panels.length+2){
   opened=[opened[1],...opened.slice(3)]
  }
- panels.forEach((el,i)=>{if(opened?.[i])el.open=true})
+ panels.forEach((el,i)=>{if(typeof opened?.[i]==='boolean')el.open=opened[i]})
  if(session.figure)main.querySelector('[data-fig="'+session.figure+'"]')?.click()
 }

@@ -5,7 +5,7 @@ import {studySession} from './study.js?v=3'
 
 const domains={math:'수학',python:'Python',server:'서버'}
 const byId=new Map(topics.map(t=>[t.id,t]))
-const routes={book:'읽던 교재',read:'개념 사전',project:'실전 프로젝트',evidence:'근거 찾기',map:'지식맵',learn:'입문 수업'}
+const routes={book:'읽던 교재로',read:'개념 사전으로',project:'실전 프로젝트로',evidence:'근거 찾기로',map:'지식맵으로',learn:'입문 수업으로'}
 export const forConcept=id=>topics.filter(t=>t.concepts.includes(id))
 export function foundationLinks(list,esc){
  return list.map(t=>`<a class="chip" href="#foundations/${t.id}">${esc(t.title)}</a>`).join('')
@@ -13,7 +13,7 @@ export function foundationLinks(list,esc){
 export function showFoundations(main,id,origin,book,esc){
  const topic=byId.get(id)
  const from=routes[origin?.split('/')[0]]
- const back=from?`<a href="#${origin}" class="textlink return-study">${from}로 돌아가기</a>`:''
+ const back=from?`<a href="#${origin}" class="textlink return-study">${from} 돌아가기</a>`:''
  const grouped=Object.entries(domains).map(([domain,label])=>{
   const items=topics.filter(t=>t.domain===domain)
   return items.length?`<section><h2>${label}</h2>

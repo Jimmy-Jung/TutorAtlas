@@ -9,6 +9,17 @@ async page=>{
  const check=(ok,msg)=>{if(!ok)throw Error(msg)}
  const link=name=>reader.getByRole('link',{name,exact:true})
  try{
+  await reader.goto(root+'#project/1')
+  await reader.getByText('시작 코드 · starter.py',{exact:true}).click()
+  await reader.getByText('해설',{exact:true}).click()
+  const expanded=reader.getByText('해설',{exact:true}).locator('..').getByRole('paragraph')
+  await expanded.waitFor()
+  await link('HTTP 요청과 응답, API의 약속').click()
+  await reader.getByRole('navigation',{name:'탐색 메뉴'}).getByRole('link',{name:'기초 지식맵'}).click()
+  await reader.getByRole('heading',{name:'기초 지식맵'}).waitFor()
+  await link('실전 프로젝트로 돌아가기').click()
+  await expanded.waitFor()
+  check(!await reader.getByText('시작 코드 · starter.py',{exact:true}).locator('..').getByRole('button',{name:'복사'}).isVisible(),'접은 시작 코드 유지')
   await reader.goto(root+'#book/70')
   const article=reader.locator('article[data-book-id="70"]')
   const length=article.getByLabel('문단 길이')
