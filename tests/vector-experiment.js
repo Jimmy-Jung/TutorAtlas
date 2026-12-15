@@ -47,7 +47,7 @@ async page => {
    await lab.getByLabel('질문 길이').selectOption({label:'0'})
    check((await scores.innerText()).includes('정의되지 않음'),'길이 0의 코사인')
    check((await scores.innerText()).includes('0으로 나눌 수 없'),'영벡터 해설')
-   const foundation=reader.locator('details').filter({hasText:'벡터의 길이와 방향'})
+   const foundation=article.locator('details').filter({hasText:'벡터의 길이와 방향'})
    await foundation.locator('summary').click()
    const previous=foundation.getByRole('link',{name:'Embedding',exact:true})
    await previous.scrollIntoViewIfNeeded()
