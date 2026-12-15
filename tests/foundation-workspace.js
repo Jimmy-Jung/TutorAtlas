@@ -100,6 +100,17 @@ async page=>{
    await direct.reload()
    check((await restored.innerText()).includes(expected),id+' · 새 형식 재저장')
   }
+  for(const id of [12,74]){
+   await direct.goto(root+'#book/'+id)
+   const section=direct.locator('article[data-book-id="'+id+'"]')
+   await section.locator('summary').filter({hasText:'Python ·'}).first().click()
+   const practice=section.locator('details').filter({has:direct.locator('summary').filter({hasText:'Python ·'})})
+   await practice.getByText('해설',{exact:true}).click()
+   await direct.reload()
+   await practice.waitFor()
+   const expanded=await practice.locator('details[open] summary').allTextContents()
+   check(expanded.length===2&&expanded[0].startsWith('시작 코드')&&expanded[1]==='해설',id+' · 중첩된 실습 복원 '+expanded)
+  }
   check(!errors.length,errors.join(', '))
   return '기초 지식맵과 원래 학습 화면 복원 통과'
  }catch(e){throw Error(reader.url()+' '+e.message+' '+errors.join(', '))}
