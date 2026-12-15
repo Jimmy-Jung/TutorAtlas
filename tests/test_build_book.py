@@ -1,0 +1,91 @@
+"""JunyoungJung · 2026-12-15 — 집필 원본에서 독자가 받는 정적 파일까지 검사한다."""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class PublishedBook(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        for folder in ("web", "content"):
+            shutil.copytree(ROOT / folder, self.root / folder)
+        (self.root / "practice").symlink_to(ROOT / "practice", target_is_directory=True)
+        self.site = self.root / "site"
+
+    def publish(self):
+        return subprocess.run(
+            [sys.executable, ROOT / "build_book.py", "--output", self.site],
+            cwd=self.root, capture_output=True, text=True,
+        )
+
+    def test_publish_representative_and_existing_sections(self):
+        result = self.publish()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        details = (self.site / "DeepDive.md").read_text()
+        self.assertIn("트랜스포머 · Transformer", details)
+        section = details.split("## 071. ")[1].split("\n## ")[0]
+        self.assertIn("벡터 비교 기준", section)
+        self.assertIn("뿌리로 양분을 흡수하는데 왜 잎에서 만든다고 해?", section)
+        self.assertIn("좌표가 모두 0인 문단", section)
+        self.assertIn("https://jimmy-jung.github.io/TutorAtlas/#read/67", section)
+        self.assertIn("https://github.com/pgvector/pgvector", section)
+        self.assertTrue((self.site / "index.html").is_file())
+        self.assertFalse((self.site / "practice").exists())
+
+    def test_missing_material_names_the_affected_section(self):
+        for filename in ("foundations/vectors.md", "exercises/70.md", "references/70.md",
+                         "textbook/70.md", "scenarios/photosynthesis.json"):
+            with self.subTest(filename=filename):
+                path = self.root / "content" / filename
+                path.unlink()
+                result = self.publish()
+                shutil.copyfile(ROOT / "content" / filename, path)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("개념 ID 70", result.stderr)
+                self.assertIn(filename, result.stderr)
+
+    def test_invalid_links_name_the_affected_section_and_target(self):
+        index = self.root / "content/textbook/index.json"
+        for name, value in (("prerequisites", [9999]), ("project", 99), ("chapter", "없는 장"),
+                            ("scenario", "unknown")):
+            with self.subTest(name=name):
+                data = json.loads((ROOT / "content/textbook/index.json").read_text())
+                entry = next(item for item in data["sections"] if item["id"] == 70)
+                entry[name] = value
+                index.write_text(json.dumps(data))
+                result = self.publish()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("개념 ID 70", result.stderr)
+                self.assertIn(str(value).strip("[]"), result.stderr)
+
+    def test_incomplete_section_is_rejected_before_upload(self):
+        for filename, old, new in [
+            ("references/70.md", "https://github.com", "not-an-address"),
+            ("textbook/70.md", "#read/67", "#read/9876"),
+            ("textbook/70.md", "## 동작 원리", "## 설명 누락"),
+            ("exercises/70.md", None, "해설 없는 질문"),
+            ("foundations/vectors.md", None, "# 기초\n\n"),
+        ]:
+            with self.subTest(filename=filename, change=new):
+                path = self.root / "content" / filename
+                original = path.read_text()
+                path.write_text(original.replace(old, new) if old else new)
+                result = self.publish()
+                path.write_text(original)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("개념 ID 70", result.stderr)
+
+    def test_design_drafts_are_excluded_from_the_public_site(self):
+        draft = self.root / "web/blue.html"
+        draft.write_text("개인 시안")
+        result = self.publish()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.site / draft.name).exists())

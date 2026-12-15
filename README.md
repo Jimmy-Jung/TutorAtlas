@@ -82,7 +82,11 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 ## 기여하기
 
-`main` 브랜치에 푸시하면 [GitHub Actions](.github/workflows/pages.yml)가 `web/`의 정적 파일을 GitHub Pages에 배포합니다. Python 서버와 CLI는 로컬에서만 실행됩니다.
+`main` 브랜치에 푸시하면 [GitHub Actions](.github/workflows/pages.yml)가 교재 원본을 검증하고 [생성기](build_book.py)로 만든 정적 사이트를 GitHub Pages에 배포합니다. Python 서버와 CLI는 로컬에서만 실행됩니다.
+
+[벡터 비교 기준](content/textbook/70.md)은 [목차 연결 정보](content/textbook/index.json)에서 ID 70과 장, 선수 지식, 프로젝트, 기초 설명, 공통 질문을 연결합니다. [벡터 기초](content/foundations/vectors.md)는 교재와 개념 사전 양쪽에 표시됩니다. [이해 확인](content/exercises/70.md)과 [심화 출처](content/references/70.md)도 같은 ID로 찾습니다. 이 절은 `content/`만 수정하고 로컬 서버를 다시 시작하세요. 다른 절은 아래 기존 형식으로 관리합니다.
+
+정적 미리보기는 저장소 루트에서 `python3 build_book.py --output "$OUTPUT_DIR"`로 생성합니다. `OUTPUT_DIR`에는 원본과 분리한 전용 출력 폴더를 지정합니다. 로컬 서버는 시작할 때 같은 생성기를 실행합니다. 새 웹 자산은 생성기의 `PUBLIC_ASSETS`에 등록하세요. `python3 -m unittest discover -s tests -p test_build_book.py`와 `BOOK_SITE="$OUTPUT_DIR" node --test tests/concepts.test.mjs`로 원본과 정적 교재를 검사합니다.
 
 교재 오류를 제보할 때는 절 번호와 문제가 된 문장을, 동작 오류에는 실행 환경과 재현 순서를 함께 적어 주세요.
 

@@ -1,4 +1,5 @@
 // JunyoungJung · 2026-12-14
+import {curriculum} from './curriculum.js'
 import {navigation,rememberTab} from './navigation.js'
 import {scrollReader} from './scroll-reader.js'
 import {makeBook,historyBook,bookLink,bookArticle,setupBook,closeShelf,rememberSection} from './book.js?v=4'
@@ -393,10 +394,15 @@ function reader(sectionId=arg){
  const unit=course.findIndex(unit=>unit.ids.includes(id))
  const iss=issues.findIndex(a=>a[3].split('|').some(v=>c.name.includes(v)))
  const sim=simulatorFor(id),sample=sampleFor(id)
- const study=sample>=0?sample:m[4]
+ const lessonLinks=curriculum[id]
+ const study=lessonLinks?.project??(sample>=0?sample:m[4])
  const sourceLinks=c.sources.map(([name,url])=>`<a class="source" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${I('link',16)}${esc(name)}${I('external',15)}</a>`).join('')
  const snippets=sample>=0?`<details class="inline-sample"><summary>${I('terminal',16)} ${examples[sample][2]} · ${examples[sample][0]}</summary><p>${examples[sample][1]}</p><div class="snippet"><div class="row spread"><b>V${sample} 실습</b>${btn('snippet:'+sample,I('copy',15)+'복사')}</div><pre><code>${esc(examples[sample][3])}</code></pre></div><p>${examples[sample][4]}</p></details>`:''
  const paragraphs=text=>esc(text).split(/\n\n+/).map(t=>`<p>${t}</p>`).join('')
+ const foundation=lessonLinks?.foundation
+ const basics=foundation?`<details class="extra foundation"><summary>기초 설명 · ${esc(foundation.title)}</summary>
+  ${paragraphs(foundation.body)}
+  <div class="row wrap">선수 지식 ${lessonLinks.prerequisites.map(i=>pill(conceptFor(i))).join('')}</div></details>`:''
  const summary=readingSummary(c,paragraphs)
  const back=activeSession.from
  const returnLink=back?link(back,I('back',16)+(back.startsWith('book')?'교재로 돌아가기':back.startsWith('learn')?'수업으로 돌아가기':back==='map/folders'?'폴더 구조로 돌아가기':back.startsWith('map')?'지식맵으로 돌아가기':'이전 자료로 돌아가기'),'textlink'):''
@@ -410,7 +416,7 @@ function reader(sectionId=arg){
    btn('ask:'+id,'이 개념으로 질문하기','btn')
   const template=document.createElement('template')
   template.innerHTML=bookArticle(book,id,{words,extras,summary,snippets,sources:sourceLinks,
-   why:paragraphs(c.why),how:paragraphs(c.how),application:paragraphs(c.application)})
+   why:paragraphs(c.why),how:paragraphs(c.how)+basics,application:paragraphs(c.application)})
   const article=template.content.firstElementChild
   const session=studySession('book/'+id)
   addPartReview(article,book.byId.get(id),session)
@@ -426,7 +432,7 @@ function reader(sectionId=arg){
  <div class="local-title">${esc(c.title)}</div>
  <section class="reason"><h2>왜 필요한가</h2>${paragraphs(c.why)}</section>
  <p class="definition">${esc(c.def)}</p>
- <section class="principle"><h2>동작 원리</h2>${paragraphs(c.how)}</section>
+ <section class="principle"><h2>동작 원리</h2>${paragraphs(c.how)}${basics}</section>
  ${illustration(id,0)}
  <section class="worked"><h2>${I('cap',21)} 학습 튜터에 적용하기</h2>${paragraphs(c.application)}<div class="apply"><b>적용할 때</b> ${esc(c.ex)}</div></section>
  ${summary}${snippets}

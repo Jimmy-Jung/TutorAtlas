@@ -3,12 +3,16 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {makeBook} from '../web/outline.js'
-import {loadConcepts} from '../web/reading.js'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+
+const site=process.env.BOOK_SITE?pathToFileURL(resolve(process.env.BOOK_SITE)+'/'):new URL('../web/',import.meta.url)
+const {makeBook}=await import(new URL('outline.js',site))
+const {loadConcepts}=await import(new URL('reading.js',site))
 
 const text=path=>readFileSync(new URL(path,import.meta.url),'utf8')
-const handbook=text('../web/Handbook.md')
-const details=text('../web/DeepDive.md')
+const handbook=readFileSync(new URL('Handbook.md',site),'utf8')
+const details=readFileSync(new URL('DeepDive.md',site),'utf8')
 
 test('개편 전 196개 링크에서 같은 개념을 찾는다',()=>{
  const original=text('./legacy-concepts.tsv').trim().split('\n').slice(1)

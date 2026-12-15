@@ -1,0 +1,14 @@
+{
+  "author": "JunyoungJung",
+  "date": "2026-12-15",
+  "sections": [
+    {
+      "id": 70,
+      "chapter": "단어가 달라도 같은 뜻 찾기",
+      "prerequisites": [3, 67],
+      "project": 2,
+      "foundation": "vectors",
+      "scenario": "question"
+    }
+  ]
+}

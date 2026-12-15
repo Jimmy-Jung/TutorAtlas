@@ -1,5 +1,5 @@
 // JunyoungJung · 2026-12-15
-// web/을 열고 playwright-cli run-code --filename=tests/reading-records.js
+// 로컬 또는 정적 교재를 열고 playwright-cli run-code --filename=tests/reading-records.js
 async page => {
  const root=page.url().split('#')[0]
  const context=await page.context().browser().newContext()
