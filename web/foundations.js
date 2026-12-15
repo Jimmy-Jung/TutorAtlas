@@ -4,6 +4,10 @@ import {lessons} from './foundation-renderers.js'
 import {studySession} from './study.js?v=7'
 
 const domains={math:'수학',python:'Python',server:'서버'}
+export const foundationEntries=[
+ {title:'기초 지식맵',path:'foundations',label:'전체 보기'},
+ ...topics.map(t=>({title:t.title,path:'foundations/'+t.id,label:'기초 지식 · '+domains[t.domain]}))
+]
 const byId=new Map(topics.map(t=>[t.id,t]))
 const routes={book:'읽던 교재로',read:'개념 사전으로',project:'실전 프로젝트로',evidence:'근거 찾기로',map:'지식맵으로',learn:'입문 수업으로'}
 export const forConcept=id=>topics.filter(t=>t.concepts.includes(id))
