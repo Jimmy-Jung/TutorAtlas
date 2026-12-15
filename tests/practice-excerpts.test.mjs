@@ -1,0 +1,32 @@
+// JunyoungJung · 2026-12-15
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {site} from './book-site.mjs'
+
+const {examples}=await import(new URL('examples.js',site))
+const stages=[
+ ['v0-playground','tests/test_playground.py','solution.py'],
+ ['v1-server','tests/test_server.py','v1_server.py'],
+ ['v2-retrieval','tests/test_retrieval.py','v2_retrieval.py']
+]
+for(const [stage,[folder,testFile,solution]] of stages.entries()){
+ for(const [role,name] of Object.entries({starter:'starter.py',test:testFile,solution})){
+  test(`V${stage} · ${folder}/${name}의 교재 예제가 실행 원본과 일치한다`,()=>{
+   const source=readFileSync(new URL(`../practice/${folder}/${name}`,import.meta.url),'utf8')
+   const lesson=examples[stage][3]
+   assert.equal(lesson.folder,folder)
+   assert.equal(lesson[role].name,name)
+   assert.equal(lesson[role].code,source)
+  })
+ }
+}
+test('V2 실습용 교사용 본문은 웹에 싣지 않는다',()=>{
+ assert.ok(!readFileSync(new URL('practice-excerpts.js',site),'utf8').includes('교사용 채점표'))
+})
+
+test('기초 70 · foundations/vectors.py의 교재 예제가 실행 원본과 일치한다',async()=>{
+ const {curriculum}=await import(new URL('curriculum.js',site))
+ const source=readFileSync(new URL('../practice/foundations/vectors.py',import.meta.url),'utf8')
+ assert.equal(curriculum[70].foundation.code,source)
+})

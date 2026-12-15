@@ -112,6 +112,10 @@ code{font-family:ui-monospace,Menlo,monospace}
 .inline-sample{border:1px solid var(--line);padding:18px 22px;border-radius:14px}
 .inline-sample pre{white-space:pre;max-width:100%;overflow-x:auto}
 .inline-sample .snippet{margin-top:16px}
+.practice-file{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
+.practice-file summary{display:list-item;cursor:pointer;color:var(--accent)}
+.practice-file pre{max-height:26rem;white-space:pre}
+.practice-file .snippet{margin-top:14px}
 .inline-sample:hover{border-color:#cfe2ff}
 .reading .quick{width:100%}
 .reading .learning{padding:24px 0 0;border-top:1px solid var(--line)}

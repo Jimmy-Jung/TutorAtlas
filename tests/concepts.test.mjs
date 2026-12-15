@@ -1,20 +1,10 @@
 // JunyoungJung · 2026-12-15
 // node --test tests/concepts.test.mjs
-import {after,test} from 'node:test'
+import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
-import {execFileSync} from 'node:child_process'
-import {tmpdir} from 'node:os'
-import {pathToFileURL} from 'node:url'
-import {resolve} from 'node:path'
+import {readFileSync} from 'node:fs'
+import {site} from './book-site.mjs'
 
-let output=process.env.BOOK_SITE
-if(!output){
- output=mkdtempSync(resolve(tmpdir(),'atlas-'))
- after(()=>rmSync(output,{recursive:true,force:true}))
- execFileSync('python3',['build_book.py','--output',output],{cwd:new URL('../',import.meta.url)})
-}
-const site=pathToFileURL(resolve(output)+'/')
 const {makeBook}=await import(new URL('outline.js',site))
 const {loadConcepts}=await import(new URL('reading.js',site))
 

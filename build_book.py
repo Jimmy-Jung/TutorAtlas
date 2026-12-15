@@ -5,12 +5,15 @@ import re
 import shutil
 from pathlib import Path
 
+from practice_excerpts import practice_excerpts, read_example
+
 # web/에는 배포하지 않는 디자인 시안도 있다. 교재에서 쓰는 자산만 공개한다.
 PUBLIC_ASSETS = """
 index.html mark.svg
 book.css guide.css loop-demo.css outline.css style.css visual.css workspace.css vector-lab.css
 app.js book.js cases.js course.js data.js examples.js figures.js flow-examples.js
 guide.js icons.js loop-demo.js navigation.js outline.js part-review.js reading.js scroll-reader.js study.js vector-lab.js
+practice-excerpts.js
 """.split()
 
 
@@ -85,7 +88,9 @@ def lesson_links(content, entry, names):
         title, body = foundation.removeprefix("# ").split("\n\n", 1)
         lesson["foundation"] = {"title": title, "body": body}
         if entry["foundation"] == "vectors":
-            lesson["foundation"]["code"] = (content.parent / "practice/foundations/vectors.py").read_text()
+            lesson["foundation"]["code"] = read_example(
+                content.parent, f"기초 {entry['id']}", "foundations/vectors.py"
+            )
     return lesson
 
 
@@ -136,6 +141,7 @@ def generate(root):
     return {
         "DeepDive.md": f"{intro}\n\n{sections.rstrip()}\n",
         "Handbook.md": handbook,
+        "practice-excerpts.js": practice_excerpts(root),
         "references.md": (content / "references/modules.md").read_text(),
         "chapters.js": f"{header}export const manuscript = `\n{manuscript}\n`\n",
         "curriculum.js": f"{header}export const curriculum = {json.dumps(links, ensure_ascii=False)}\n",

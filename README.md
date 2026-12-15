@@ -86,7 +86,9 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 교재 196절의 원본은 [content/](content/)에 있습니다. 예를 들어 [벡터 비교 기준](content/textbook/70.md)은 [목차 연결 정보](content/textbook/index.json)에서 ID 70과 장, 선수 지식, 프로젝트, 기초 설명, 공통 질문을 연결합니다. [벡터 기초](content/foundations/vectors.md)는 교재와 개념 사전 양쪽에 표시됩니다. [이해 확인](content/exercises/70.md)과 [심화 출처](content/references/70.md)도 같은 ID로 찾습니다. 내용을 수정한 뒤 로컬 서버를 다시 시작하면 교재와 사전에 함께 반영됩니다. `web/DeepDive.md`는 이관 전 대조용 원고입니다. 생성기와 서버는 이 파일을 읽지 않습니다.
 
-정적 미리보기는 저장소 루트에서 `python3 build_book.py --output "$OUTPUT_DIR"`로 생성합니다. `OUTPUT_DIR`에는 원본과 분리한 전용 출력 폴더를 지정합니다. 로컬 서버는 시작할 때 같은 생성기를 실행합니다. 새 웹 자산은 생성기의 `PUBLIC_ASSETS`에 등록하세요. `python3 -m unittest discover -s tests -p test_build_book.py`와 `BOOK_SITE="$OUTPUT_DIR" node --test tests/concepts.test.mjs`로 원본과 정적 교재를 검사합니다.
+정적 미리보기는 저장소 루트에서 `python3 build_book.py --output "$OUTPUT_DIR"`로 생성합니다. `OUTPUT_DIR`에는 원본과 분리한 전용 출력 폴더를 지정합니다. 로컬 서버는 시작할 때 같은 생성기를 실행합니다. 새 웹 자산은 생성기의 `PUBLIC_ASSETS`에 등록하세요. `python3 -m unittest discover -s tests`와 `BOOK_SITE="$OUTPUT_DIR" node --test tests/*.test.mjs`로 원본과 정적 교재를 검사합니다.
+
+V0~V2의 시작 코드와 테스트, 모범 구현은 [실전 프로젝트](practice/README.md)에서 수정하세요. [발췌 목록](practice_excerpts.py)에 등록한 파일과 각 단계 README의 시작 코드 테스트 명령을 생성기가 가져옵니다. Python 가상 환경에서 `python3 -m pip install -r practice/requirements.txt` 후 `python3 -m pytest -q practice`로 완성 코드를 검증합니다. Chrome으로 로컬 서버나 정적 미리보기를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/practice-excerpts.js`를 실행하면 실습 순서와 복사 결과도 확인할 수 있습니다.
 
 교재 오류를 제보할 때는 절 번호와 문제가 된 문장을, 동작 오류에는 실행 환경과 재현 순서를 함께 적어 주세요.
 

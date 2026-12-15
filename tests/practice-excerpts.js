@@ -1,0 +1,47 @@
+// JunyoungJung · 2026-12-15
+// Chrome에서 로컬 서버와 정적 미리보기를 각각 열고 playwright-cli run-code로 실행한다.
+async page => {
+ const root=page.url().split('#')[0]
+ const context=await page.context().browser().newContext()
+ const reader=await context.newPage()
+ const errors=[]
+ reader.on('pageerror',error=>errors.push(error.message))
+ reader.setDefaultTimeout(4000)
+ const check=(ok,message)=>{if(!ok)throw Error(message)}
+ try{
+  await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(root).origin})
+  for(const [stage,id,comment] of [[0,83,'질문과 가상 모델을 고정'],[1,12,'재시작하면 이 목록'],[2,74,'지금은 한 쪽 전체']]){
+   for(const route of ['project/'+stage,'book/'+id,'read/'+id]){
+    await reader.goto(root+'#'+route)
+    const article=route.startsWith('book')?reader.locator('[data-book-id="'+id+'"]'):reader.locator('main')
+    if(!route.startsWith('project'))await article.locator('.inline-sample > summary').click()
+    const panel=label=>article.locator('.practice-file > summary').filter({hasText:label})
+    await panel('시작 코드').waitFor()
+    const labels=await article.locator('.practice-file > summary').allTextContents()
+    const positions=['시작 코드','테스트 코드','해설','모범 구현'].map(label=>labels.findIndex(t=>t.includes(label)))
+    check(positions.every((v,i)=>v>=0&&(!i||v>positions[i-1])),route+' 실습 순서')
+    for(const label of ['해설','모범 구현'])check(!await panel(label).evaluate(el=>el.parentElement.open),route+' '+label+' 노출')
+    for(const label of ['시작 코드','테스트 코드','모범 구현']){
+     const section=panel(label).locator('..')
+     if(!await section.evaluate(el=>el.open))await panel(label).click()
+     const code=await section.locator('pre code').textContent()
+     if(label==='시작 코드')check(code.includes('    # '+comment),route+' 한글 주석 또는 들여쓰기')
+     await section.getByRole('button',{name:'복사'}).click()
+     await reader.waitForFunction(value=>navigator.clipboard.readText().then(text=>text===value),code)
+    }
+    await panel('해설').click()
+    check(await panel('해설').locator('..').locator('p').isVisible(),route+' 해설')
+   }
+  }
+  for(const route of ['book','read']){
+   await reader.goto(root+'#'+route+'/70')
+   const article=route==='book'?reader.locator('[data-book-id="70"]'):reader.locator('main')
+   const vector=article.locator('.snippet').filter({hasText:'vectors.py'})
+   const code=await vector.locator('pre code').textContent()
+   await vector.getByRole('button',{name:'복사'}).click()
+   await reader.waitForFunction(value=>navigator.clipboard.readText().then(text=>text===value),code)
+  }
+  check(!errors.length,errors.join(', '))
+  return 'V0·V1·V2 실습 순서와 예제 복사, 벡터 코드 복사 확인'
+ }finally{await context.close()}
+}

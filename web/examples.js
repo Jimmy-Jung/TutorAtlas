@@ -1,43 +1,9 @@
-// JunyoungJung · 2026-12-14
-import {prompts,question} from './course.js?v=2'
+// JunyoungJung · 2026-12-15
+import {practice} from './practice-excerpts.js'
 export const examples=[
-['문제를 그대로 두고 한 가지 조건만 바꾸기','V0에서는 모델의 품질과 프롬프트의 효과가 섞이기 쉽다. 먼저 같은 CLI를 두 번 사용한다. Playground에서 A로 실행한 뒤 결과를 저장하고, B로 바꿔 같은 질문을 실행한다.','실험 조건',`A  ${prompts[0]}
-B  ${prompts[1]}
-
-공통 질문  ${question}
-관찰  흡수와 합성을 구분했는가? · 질문에 답했는가? · 이해를 어떻게 확인하는가?`,'입력을 바꾸지 않고 한 번 더 실행해 변동성을 확인한다. 두 CLI는 고유 지시문이 달라서 기반 모델만의 차이를 보여주지는 않는다.'],
-['Swift의 protocol을 Python에서 생각하기','요청 검증과 피드백 생성 책임을 나눈다. Python의 구조적 타입에서는 Demo가 Tutor를 상속하지 않아도 메서드 모양이 맞으면 타입 검사에 사용할 수 있다.','Python · FastAPI',`from typing import Protocol
-from fastapi import FastAPI
-from pydantic import BaseModel, Field
-
-class Attempt(BaseModel):
-    item_id: str = Field(min_length=1)
-    attempt_id: str = Field(min_length=1)
-    answer: str = Field(min_length=1, max_length=120)
-
-class Tutor(Protocol):
-    async def hint(self, attempt: Attempt) -> str: ...
-
-class Demo:
-    async def hint(self, attempt: Attempt) -> str:
-        return f"‘{attempt.answer}’라고 생각한 근거를 설명해 볼래요?"
-
-app = FastAPI()
-tutor: Tutor = Demo()  # 실제 모델 대신 입력 경로를 먼저 검사한다.
-
-@app.post("/attempts")
-async def create(attempt: Attempt):
-    return {"feedback": await tutor.hint(attempt)}`,'이 예시는 입력 계약에 집중한다. 실제 저장 전에는 인증 주체, 문항 권한과 중복 요청을 별도로 검사해야 한다.'],
-['정답 문단은 어디에서 사라졌을까?','순위만 있는 두 검색기를 연결해 본다. 어휘 검색은 문항 번호를, 벡터 검색은 의미가 비슷한 질문을 잘 찾을 수 있다. 서로 다른 점수 단위를 섞지 않도록 순위를 쓴다.','Python · RRF',`def fuse(rankings, allowed, k=60):
-    scores = {}
-    for documents in rankings:
-        visible = [d for d in dict.fromkeys(documents) if d in allowed]
-        for rank, doc in enumerate(visible, 1):
-            scores[doc] = scores.get(doc, 0) + 1 / (k + rank)
-    return sorted(scores, key=scores.get, reverse=True)
-
-result = fuse([["A", "B"], ["C", "B"]], {"A", "B"})
-assert result == ["B", "A"]  # 두 검색기에 공통으로 등장한 근거`,'이 실습은 순위 결합만 다룬다. 실제 검색기에서도 읽기 권한을 먼저 적용하고, 모델로 보낼 때 다시 확인한다.'],
+['두 번째 지시문만 바꾸기','학생의 질문에 가상 모델이 같은 답을 두 번 내놓는다. 첫 번째 답은 그대로 두고, 두 번째에는 뿌리와 잎의 역할을 비교하고 이해를 확인하는 질문을 덧붙이도록 지시해 보자.','Python · 가상 모델',practice[0],'두 번째 지시문만 GUIDED로 바꾸면 답의 차이를 만든 조건을 정확히 짚을 수 있다. 뿌리가 흡수한 물을 잎에서 광합성에 쓴다고 설명했는지, 물과 포도당 중 식물이 새로 만든 것을 학생에게 물었는지 확인해 보자.'],
+['같은 시도는 한 번만 저장하기','응답을 받기 전에 연결이 끊겨 앱이 같은 질문을 다시 보냈다. 같은 시도 번호에 다른 질문이 들어왔을 때도 이전 답변을 돌려줘야 할까? 서버를 재시작한 뒤에도 두 요청을 구분할 수 있게 바꿔 보자.','Python · FastAPI',practice[1],'질문만 대조하면 학생이 같은 내용을 다시 연습한 기록까지 지워진다. 번호와 질문이 모두 같을 때만 저장한 응답을 돌려주고, 같은 번호에 질문이 다르면 409로 거절한다. 두 요청이 동시에 도착해도 대화가 중복되지 않도록 조회와 저장을 같은 SQLite 트랜잭션에서 처리한다.'],
+['어느 문장이 이 답을 뒷받침할까?','뿌리가 흡수하는 물질과 잎이 만드는 물질을 서로 다른 문단에서 설명한다. 한 쪽을 통째로 보여 주는 검색기를 바꿔서 각 주장에 맞는 문단을 연결해 보자. 두 문단 중 하나만 찾았다면 어떻게 답해야 할까?','Python · 교재 검색',practice[2],'읽을 수 있는 쪽을 문단 단위로 나눈다. 같은 표현을 찾은 순위와 의미가 비슷한 순위를 각각 계산하고, 각 목록에서 얻은 1 / (60 + 순위)를 더해 후보를 고른다. 두 문단을 모두 찾아도 인용 순서가 뒤바뀔 수 있다. 문장을 하나씩 원문과 대조하고, 한 문장이라도 근거가 빠지면 이 실습에서는 답변과 인용을 모두 보류한다.'],
 ['프레임워크 없이 도구 호출 루프 만들기','모델에서 올 수 있는 응답을 고정하면 API 비용 없이 반복문을 테스트할 수 있다. 여기서는 같은 가상 모델에 자막과 교재를 순차적으로 조회하게 한다. 모델을 부를 수 있는 횟수만 바꿔 어느 시점에 결과가 이력에 남는지 확인한다.','Python · 독립 실행 예제',`def tutor(model, limit=3):
     # 수강 권한이 확인된 강의 한 편과 해당 교재만 담은 가상 도구다.
     sources = {("caption", 755): "뿌리는 양분을 흡수하고 잎은 양분을 만듭니다.",

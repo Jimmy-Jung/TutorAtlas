@@ -11,9 +11,9 @@ import {studySession,captureReading,restoreReading} from './study.js?v=3'
 import {flowExamples} from './flow-examples.js'
 import {addPartReview} from './part-review.js'
 import {illustration,bindIllustration,figureIndex} from './figures.js?v=2'
-import {modules as M,versions as V,steps,diagrams,issues} from './data.js?v=2'
+import {modules as M,versions as V,steps,diagrams,issues} from './data.js?v=3'
 import {loadConcepts,simulatorFor,sampleFor} from './reading.js?v=4'
-import {examples} from './examples.js?v=2'
+import {examples} from './examples.js?v=3'
 import {icon as I} from './icons.js?v=3'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 // 원고 형식이 달라진 개정판은 이전 정적 캐시와 구별한다.
@@ -399,7 +399,7 @@ function reader(sectionId=arg){
  const lessonLinks=curriculum[id]
  const study=lessonLinks?.project??(sample>=0?sample:m[4])
  const sourceLinks=c.sources.map(([name,url])=>`<a class="source" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${I('link',16)}${esc(name)}${I('external',15)}</a>`).join('')
- const snippets=sample>=0?`<details class="inline-sample"><summary>${I('terminal',16)} ${examples[sample][2]} · ${examples[sample][0]}</summary><p>${examples[sample][1]}</p><div class="snippet"><div class="row spread"><b>V${sample} 실습</b>${btn('snippet:'+sample,I('copy',15)+'복사')}</div><pre><code>${esc(examples[sample][3])}</code></pre></div><p>${examples[sample][4]}</p></details>`:''
+ const snippets=sample>=0?`<details class="inline-sample"><summary>${I('terminal',16)} ${examples[sample][2]} · ${examples[sample][0]}</summary>${exampleBody(sample)}</details>`:''
  const paragraphs=text=>esc(text).split(/\n\n+/).map(t=>`<p>${t}</p>`).join('')
  const foundation=lessonLinks?.foundation
  const basics=foundation?`<details class="extra foundation"><summary>기초 설명 · ${esc(foundation.title)}</summary>
@@ -407,7 +407,7 @@ function reader(sectionId=arg){
   <div class="row wrap">선수 지식 ${lessonLinks.prerequisites.map(i=>pill(conceptFor(i))).join('')}</div></details>`:''
  const how=id===70?vectorExperiment()+basics+paragraphs(c.how)+`
   <h3>같은 계산을 Python으로 확인하기</h3>
-  <div class="snippet top"><div class="row spread wrap"><b>vectors.py · Python 3</b>${btn('vector-code',I('copy',15)+'복사')}</div><pre><code>${esc(foundation.code)}</code></pre></div>`
+  ${codeSnippet(70,'vectors.py · Python 3',foundation.code)}`
   :paragraphs(c.how)+basics
  const summary=readingSummary(c,paragraphs)
  const back=activeSession.from
@@ -458,9 +458,26 @@ function reader(sectionId=arg){
  $('#note').oninput=e=>{state.notes[id]=e.target.value;persist()}
 }
 
+function codeSnippet(i,label,code){
+ return `<div class="snippet"><div class="row spread wrap"><b>${esc(label)}</b>${btn('snippet:'+i,I('copy',15)+'복사')}</div><pre><code>${esc(code)}</code></pre></div>`
+}
+function exampleBody(i){
+ const [,why,lang,source,after]=examples[i]
+ const snippet=(label,code)=>codeSnippet(i,label,code)
+ if(typeof source==='string')return `<p>${why}</p>${snippet(lang,source)}<p>${after}</p>`
+ const {folder,starter,test,solution}=source
+ const file=(label,item,open=false)=>`<details class="practice-file" ${open?'open':''}><summary>${label} · ${esc(item.name)}</summary>${snippet('V'+i+' · Python',item.code)}</details>`
+ return `<p>${why}</p>
+  <p>저장소의 <a class="textlink" href="https://github.com/Jimmy-Jung/TutorAtlas/blob/main/practice/${esc(folder)}/README.md" target="_blank" rel="noopener noreferrer">실습 안내</a>(<code>practice/${esc(folder)}/README.md</code>)에서 실행 방법을 확인하세요. 가상 모델은 로그인 없이 사용할 수 있습니다.</p>
+  ${file('시작 코드',starter,true)}
+  ${file('테스트 코드',test)}
+  <p>이 폴더에서 다음 명령으로 실패한 테스트를 확인하고 시작 코드를 수정하세요.</p>
+  ${snippet('시작 코드 테스트',source.command)}
+  <details class="practice-file"><summary>해설</summary><p>${after}</p></details>
+  ${file('모범 구현',solution)}`
+}
 function lesson(i){
- const [title,why,lang,code,after]=examples[i]
- return `<section class="panel roomy top"><div class="eyebrow">LAB NOTE · V${i}</div><h2>${title}</h2><p>${why}</p><div class="snippet"><div class="row spread"><b>${lang}</b>${btn('snippet:'+i,I('copy',15)+'복사')}</div><pre><code>${esc(code)}</code></pre></div><p>${after}</p></section>`
+ return `<section class="panel roomy top"><div class="eyebrow">LAB NOTE · V${i}</div><h2>${examples[i][0]}</h2>${exampleBody(i)}</section>`
 }
 function choose(){
  return `<details class="panel"><summary>프롬프트, RAG, 도구 호출, 파인튜닝은 언제 쓸까요?</summary>
@@ -777,8 +794,7 @@ document.addEventListener('click',async e=>{
   break
  case 'run':execute();break
  case 'cancel':abort?.abort();break
- case 'vector-code':try{await navigator.clipboard.writeText(curriculum[70].foundation.code);toast('예시를 복사했습니다.')}catch{toast('코드를 선택해 복사해 주세요.')}break
- case 'snippet':try{await navigator.clipboard.writeText(examples[i][3]);toast('예시를 복사했습니다.')}catch{toast('코드를 선택해 복사해 주세요.')}break
+ case 'snippet':try{await navigator.clipboard.writeText(b.closest('.snippet').querySelector('code').textContent);toast('예시를 복사했습니다.')}catch{toast('코드를 선택해 복사해 주세요.')}break
  case 'copy':try{await navigator.clipboard.writeText(run.answers[v].text);toast('응답을 복사했습니다.')}catch{toast('응답을 선택해 복사해 주세요.')}break
  case 'keep':state.runs=[structuredClone(run),...state.runs.filter(r=>r.id!==run.id)];if(persist())toast('실험 기록에 저장했습니다.');break
  case 'restore':if(busy)return toast('현재 실험을 마친 뒤 열어 주세요.');run=structuredClone(state.runs[i]);for(const k of Object.keys(draft))draft[k]=structuredClone(run[k]);location.hash='lab';break

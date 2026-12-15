@@ -28,11 +28,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 실전 프로젝트 완성 코드 실행
+        run: |
+          python3 -m pip install -r practice/requirements.txt
+          python3 -m pytest -q practice
       - name: 교재 생성과 원본 검증
         run: |
-          python3 -m unittest discover -s tests -p test_build_book.py
+          python3 -m unittest discover -s tests
           python3 build_book.py --output "$RUNNER_TEMP/site"
-          BOOK_SITE="$RUNNER_TEMP/site" node --test tests/concepts.test.mjs
+          BOOK_SITE="$RUNNER_TEMP/site" node --test tests/*.test.mjs
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/site
