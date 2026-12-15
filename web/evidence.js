@@ -36,7 +36,7 @@ python3 -m uvicorn v1_server:create_app --factory --port 8001`)}
  const vectors=()=>`<h1>벡터 길이가 검색에 미치는 영향</h1>
  <p>뿌리의 흡수를 설명한 문단의 벡터가 길어지면 잎의 합성을 설명한 문단보다 검색 순위가 높아질까요? 먼저 질문과 문단을 두 숫자로 단순화해 볼게요.</p>
  <details><summary>${esc(curriculum[70].foundation.title)}</summary>
- ${curriculum[70].foundation.body.split(/\n\n+/).map(text=>`<p>${esc(text)}</p>`).join('')}</details>
+ ${curriculum[70].foundation.body.split('\n\n## ',1)[0].split(/\n\n+/).map(text=>`<p>${esc(text)}</p>`).join('')}</details>
  ${vectorExperiment()}
  <p>내적은 같은 자리의 수끼리 곱해 더합니다. 이 합을 두 길이의 곱으로 나누면 방향이 얼마나 비슷한지 나타내는 코사인 유사도가 됩니다.</p>
  <a class="btn" href="#book/70">벡터 기초와 내적 계산</a>

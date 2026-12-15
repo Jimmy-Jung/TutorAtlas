@@ -116,12 +116,12 @@ export function renderLesson(topic,state){
   ${usesVectors(topic)?vectorExperiment():experimentPanel(topic,state)}
   ${paragraphs(intro)}
   <h3>수식과 기호</h3>
-  ${paragraphs(formula??'v = [x, y]에서 x는 가로, y는 세로 성분이다. ‖v‖ = √(x² + y²)는 길이다. ²는 같은 수를 한 번 더 곱하라는 뜻이다. √는 제곱하면 안의 수가 되는 0 이상의 수를 구한다. 코드의 length가 이 길이를 계산한다.')}
+  ${paragraphs(formula)}
   <h3>Python으로 확인하기</h3>
   <p>저장소 루트에서 <code>python3 practice/foundations/${topic.example}.py</code>를 실행해 그림과 비교해 보자.</p>
   <pre><code>${esc(topic.code)}</code></pre>
   <h3>실제 활용</h3>
-  ${paragraphs(application??'V2에서는 질문과 교재 문단을 같은 임베딩 모델로 숫자 묶음으로 바꾼다. 좌표가 수백 개여도 길이를 구하는 원리는 같다. 내적과 코사인 유사도에서 문단의 길이가 순위를 바꾸는 경우를 비교해 보자.')}
+  ${paragraphs(application)}
  </div>`
 }
 
