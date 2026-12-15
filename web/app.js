@@ -388,6 +388,10 @@ function readingSummary(c,paragraphs){
   <details><summary>${esc(c.check[0])}<span>해설 ${I('chev',16)}</span></summary>${paragraphs(c.check[1])}</details>
  </div>`
 }
+function bindReadingExperiment(id,root,session){
+ if(id===70)bindVectorExperiment(root,session)
+ if(id===75)bindRetrievalExperiment(root,session,esc)
+}
 function reader(sectionId=arg){
  const c=conceptFor(sectionId),m=M[c.m],id=c.id
  const sequence=activeSession.sequence?.includes(id)?activeSession.sequence:C.map(c=>c.id)
@@ -429,8 +433,7 @@ function reader(sectionId=arg){
    why:paragraphs(c.why),how,application:paragraphs(c.application)+searchLab})
   const article=template.content.firstElementChild
   const session=studySession('book/'+id)
-  if(id===70)bindVectorExperiment(article,session)
-  if(id===75)bindRetrievalExperiment(article,session,esc)
+  bindReadingExperiment(id,article,session)
   addPartReview(article,book.byId.get(id),session)
   restoreReading(article,session)
   return article
@@ -458,8 +461,7 @@ function reader(sectionId=arg){
  </details>
  <div class="article-nav">${adjacent(-1,'← 이전 개념')}${adjacent(1,'다음 개념 →')}</div></article>`
  }
- if(id===70)bindVectorExperiment(main,activeSession)
- if(id===75)bindRetrievalExperiment(main,activeSession,esc)
+ bindReadingExperiment(id,main,activeSession)
  bindIllustration(id)
  $('#note').oninput=e=>{state.notes[id]=e.target.value;persist()}
 }
