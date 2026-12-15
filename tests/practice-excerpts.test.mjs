@@ -143,3 +143,26 @@ test('V7 · 가중치와 처리량 실험에서 열리는 모델과 서버는 �
   assert.equal(lesson[role].code,source)
  }
 })
+
+test('V7 · 단서 조정 과제에서 검증으로 고른 후보를 새 문항에 적용한다',async()=>{
+ const {tuning}=await import(new URL('examples.js',site))
+ const {sampleFor}=await import(new URL('reading.js',site))
+ for(const id of [48,57,60])assert.equal(sampleFor(id),7)
+ const lesson=tuning[3]
+ assert.equal(lesson.folder,'v7-optimization/tuning')
+ assert.equal(lesson.command,'V7_PROGRAM=starter python3 -m pytest -q tests')
+ for(const [role,name] of Object.entries({starter:'starter.py',test:'tests/test_tuning.py',solution:'v7_tuning.py'})){
+  assert.equal(lesson[role].code,readFileSync(new URL(`../practice/${lesson.folder}/${name}`,import.meta.url),'utf8'))
+ }
+ const {execFileSync}=await import('node:child_process')
+ const script=`
+import json
+from v7_tuning import train, exam, TinyTutor
+model, trials = train()
+print(json.dumps([next(t["epochs"] for t in trials if t["selected"]),
+                  [r["after"]["verdict"] for r in exam(TinyTutor(),model).values()]]))
+`
+ const [epochs,verdicts]=JSON.parse(execFileSync('python3',['-B','-c',script],{cwd:new URL('../practice/v7-optimization/tuning/',import.meta.url)}))
+ assert.ok(tuning[4].includes(epochs+'회 후보'))
+ assert.ok(tuning[4].includes('설명 부족 '+verdicts.filter(v=>v==='설명 부족').length+'건'))
+})

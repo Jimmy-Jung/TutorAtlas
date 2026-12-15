@@ -15,6 +15,7 @@
 | [V6 평가와 회귀 검사](v6-evaluation/README.md) | V5의 수업 기록을 문항별로 비교해 새 정답 노출, 근거 오류와 누락을 찾습니다. | [시작 코드](v6-evaluation/starter.py) · [테스트](v6-evaluation/tests/test_evaluation.py) |
 | [V6 실행 관측과 비용](v6-evaluation/observation/README.md) | 모델과 도구의 지연, 한도 소진과 취소에 따른 비용을 비교합니다. | [시작 코드](v6-evaluation/observation/starter.py) · [테스트](v6-evaluation/observation/tests/test_observation.py) |
 | [V7 심화 · 자체 서빙과 양자화](v7-optimization/README.md) | CPU에서 가중치 정밀도를 바꾸고 같은 문항의 근거·정답 노출과 자원 사용을 대조합니다. | [시작 코드](v7-optimization/starter.py) · [테스트](v7-optimization/tests/test_serving.py) |
+| [V7 심화 · 미세 조정과 평가](v7-optimization/tuning/README.md) | 첫 단서를 다시 가르치고 새 문항과 기존 회귀 검사를 나눠 채택 여부를 판단합니다. | [시작 코드](v7-optimization/tuning/starter.py) · [테스트](v7-optimization/tuning/tests/test_tuning.py) |
 
 [V0·V1 선택 실습](model-api/README.md)에서 질문과 지시문을 고정하고 가상 모델과 실제 모델의 답변을 비교할 수 있습니다. 실제 API 전송은 로컬에서 직접 선택하며 비용이 들 수 있습니다.
 

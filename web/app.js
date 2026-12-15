@@ -20,7 +20,7 @@ import {addPartReview} from './part-review.js?v=7'
 import {illustration,bindIllustration,figureIndex} from './figures.js?v=7'
 import {modules as M,versions as V,steps,diagrams,issues} from './data.js?v=3'
 import {loadConcepts,simulatorFor,sampleFor} from './reading.js?v=7'
-import {examples,observation} from './examples.js?v=7'
+import {examples,observation,tuning} from './examples.js?v=7'
 import {icon as I} from './icons.js?v=7'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 // 원고 형식이 달라진 개정판은 이전 정적 캐시와 구별한다.
@@ -425,7 +425,7 @@ function reader(sectionId=arg){
  const lessonLinks=curriculum[id]
  const study=lessonLinks?.project??(sample>=0?sample:m[4])
  const sourceLinks=c.sources.map(([name,url])=>`<a class="source" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${I('link',16)}${esc(name)}${I('external',15)}</a>`).join('')
- const example=[185,189].includes(id)?observation:examples[sample]
+ const example=[185,189].includes(id)?observation:[48,57,60].includes(id)?tuning:examples[sample]
  const snippets=sample>=0?`<details class="inline-sample" data-panel="sample"><summary>${I('terminal',16)} ${example[2]} · ${example[0]}</summary>${exampleBody(sample,undefined,example)}</details>`:''
  const paragraphs=text=>esc(text).split(/\n\n+/).map(t=>`<p>${t}</p>`).join('')
  const foundation=lessonLinks?.foundation
@@ -527,7 +527,7 @@ function projects(){
  main.innerHTML=section('실전 프로젝트','강의에 관한 질문 하나에서 시작해 AI 학습 튜터를 단계별로 확장합니다.')+
  `${link('learn/'+course.findIndex(c=>c.v===i),I('cap')+'V'+i+' 수업부터 살펴보기','textlink return-study')}<div class="versions">${V.map((x,j)=>link('project/'+j,'V'+j+(x[4].split('|').every((_,a)=>state.tasks[j+'-'+a])?' ✓':''),j===i?'active':'')).join('')}</div><section class="panel roomy"><h2>${v[0]}</h2><p>${v[1]}</p>${flow(v[2])}<small>기술 스택　${v[3]}</small>
  <h3>${i?'이번 단계에서 추가할 기능':'첫 실험'} </h3>${v[4].split('|').map((x,j)=>`<label class="task"><input type="checkbox" data-task="${i}-${j}" ${state.tasks[i+'-'+j]?'checked':''}>${x}</label>`).join('')}
- <div class="callout"><b>완료 기준</b><br>${v[5]}</div><b>막히는 지점</b><p>${v[6]}</p><div class="row wrap">${i<2?'<small>아래 브라우저 실험은 계정 없이 진행합니다. Playground는 선택 실습입니다.</small>':''}${btn('example:'+i,I('play',15)+'예제로 실습하기',i<2?'btn':'primary')}${v[7].map(n=>link('concept/'+n,M[n][0],'chip')).join('')}</div></section>${i<2?firstTutorLab(i,experiment,flow):''}${projectFoundations([i],esc)}${lesson(i)}${i===6?lesson(i,observation):''}
+ <div class="callout"><b>완료 기준</b><br>${v[5]}</div><b>막히는 지점</b><p>${v[6]}</p><div class="row wrap">${i<2?'<small>아래 브라우저 실험은 계정 없이 진행합니다. Playground는 선택 실습입니다.</small>':''}${btn('example:'+i,I('play',15)+'예제로 실습하기',i<2?'btn':'primary')}${v[7].map(n=>link('concept/'+n,M[n][0],'chip')).join('')}</div></section>${i<2?firstTutorLab(i,experiment,flow):''}${projectFoundations([i],esc)}${lesson(i)}${i===6?lesson(i,observation):i===7?lesson(i,tuning):''}
  ${i===0?'<p class="callout">다음 문제 · 앱이 두 번째 답을 받기 전에 연결이 끊겼습니다. V1에서는 같은 시도를 다시 보내도 대화를 한 번만 저장해 봅니다.</p>':''}
  ${i===1?'<p class="callout">다음 문제 · GET /turns에서 답을 찾았지만 citations가 비어 있습니다. V2에서는 뿌리와 잎에 관한 두 주장을 교재의 어느 문단과 대조할까요?</p>':''}
  ${choose()}<div class="row spread top">${i>0?link('project/'+(i-1),'← 이전 단계','btn'):'<span></span>'}${i<7?link('project/'+(i+1),'다음 단계 →','btn'):link('mine','학습 현황','btn')}</div>`

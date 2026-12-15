@@ -50,7 +50,7 @@ def exercise(root, stage, folder, test, solution):
         example["reviewCommand"] = starter_command(root, stage, folder, "tests review")
     if stage == 4:
         files["screen"] = "screen.js"
-    if stage == 7:
+    if stage == 7 and folder == STAGES[7][0]:
         files.update(decoder="v7_model.py", server="v7_server.py")
     for role, name in files.items():
         code = read_example(root, f"V{stage}", f"{folder}/{name}")
@@ -62,4 +62,6 @@ def practice_excerpts(root):
     data = {stage: exercise(root, stage, *files) for stage, files in STAGES.items()}
     data[6]["observation"] = exercise(root, 6, "v6-evaluation/observation",
                                       "tests/test_observation.py", "v6_observation.py")
+    data[7]["tuning"] = exercise(root, 7, "v7-optimization/tuning",
+                                 "tests/test_tuning.py", "v7_tuning.py")
     return "// JunyoungJung · 2026-12-15\nexport const practice = " + json.dumps(data, ensure_ascii=False) + "\n"

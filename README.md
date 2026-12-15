@@ -76,7 +76,9 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 기존 196절의 링크를 유지하고 10부 38장에 [정답 노출 판정](https://jimmy-jung.github.io/TutorAtlas/#book/196)을 추가했습니다. 각 절에서 개념을 설명하고 결과를 예측한 뒤 해설을 펼쳐 보세요. 장과 부의 마지막 절에는 원인 분석, 응용 과제와 다른 과목에 적용하는 예가 있습니다. [부별 검토표](docs/review/README.md)에서 절별 출처와 본문 실험 28개의 위치를 찾을 수 있습니다.
 
-웹에서는 V0~V7의 설계와 예제를 살펴볼 수 있습니다. [로컬 실습](practice/README.md)의 핵심 과정은 V0~V6입니다. V6에서는 [평가와 회귀 검사](practice/v6-evaluation/README.md), [실행 관측과 비용](practice/v6-evaluation/observation/README.md)을 실습합니다. [V7 심화 · 자체 서빙과 양자화](practice/v7-optimization/README.md)에서는 같은 광합성 문항을 로컬 CPU에서 실행하고 정답 노출과 첫 어절 지연, 메모리 사용을 대조합니다.
+웹에서는 V0~V7의 설계와 예제를 살펴볼 수 있습니다. [로컬 실습](practice/README.md)의 핵심 과정은 V0~V6입니다. V6에서는 [평가와 회귀 검사](practice/v6-evaluation/README.md), [실행 관측과 비용](practice/v6-evaluation/observation/README.md)을 실습합니다. [V7 심화 · 자체 서빙과 양자화](practice/v7-optimization/README.md)에서는 같은 광합성 문항을 로컬 CPU에서 실행하고 정답 노출과 첫 어절 지연, 메모리 사용을 대조합니다. 이어서 [V7 미세 조정과 평가](practice/v7-optimization/tuning/README.md)에서 단서 습관을 바꾸고 처음 보는 퀴즈에서도 도움이 되는지 확인합니다.
+
+V4 서버에 모바일 화면을 연결하려면 [Swift 심화 실습](practice/mobile/swift/README.md)과 [Kotlin 심화 실습](practice/mobile/kotlin/README.md)에서 한글 질문을 보내고 응답 중지와 연결 복구를 확인하세요.
 
 [사용 가이드](docs/guide.md)에서 목차 검색, 메모, 학습 기록과 개념별 실험 방법을 확인할 수 있습니다.
 
