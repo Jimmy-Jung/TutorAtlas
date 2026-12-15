@@ -34,13 +34,12 @@ function predictions(item){
  return `<option value="">선택 안 함</option>${codes.map(code=>`<option>${code}</option>`).join('')}`
 }
 
-export function renderLesson(topic,state){
- const item=topic.cases[state.caseIndex??0]
- return `${topic.body.split(/\n\n+/).map(text=>`<p>${esc(text)}</p>`).join('')}
- <section class="server-lab" aria-label="V1 요청과 대화 기록">
+export function renderCases(cases,state){
+ const item=cases[state.caseIndex??0]
+ return `<section class="server-lab" aria-label="V1 요청과 대화 기록">
   <h3>이해 확인 · 응답과 기록은 어떻게 달라질까?</h3>
   <p>각 사례는 빈 데이터베이스에서 시작한다. 앱이 받는 응답과 서버에 남는 기록을 따로 예상하고 이유를 설명해 보자.</p>
-  <label>요청 사례<select name="scenario">${topic.cases.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></label>
+  <label>요청 사례<select name="scenario">${cases.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></label>
   <div class="server-posts">${requests(item)}</div>
   <p>200은 성공, 409는 기존 기록과 충돌, 422는 입력 검증 실패를 뜻한다. 요청이 두 개일 때는 위에 적힌 순서로 상태 코드를 읽는다.</p>
   <div class="server-predictions">
@@ -50,7 +49,12 @@ export function renderLesson(topic,state){
   </div>
   <div role="status">${feedback(item,state)}</div>
   <small>V1 완성 서버로 확인한 예제 결과다. 이 화면에서는 서버에 요청을 보내지 않는다.</small>
- </section>
+ </section>`
+}
+
+export function renderLesson(topic,state){
+ return `${topic.body.split(/\n\n+/).map(text=>`<p>${esc(text)}</p>`).join('')}
+ ${renderCases(topic.cases,state)}
  <details class="server-source"${state.sourceOpen?' open':''}>
   <summary>같은 요청을 보내는 Python 코드와 실행 방법</summary>
   <p>저장소 루트에서 Python 3.10 이상으로 가상 환경을 활성화하고 아래 명령을 실행한다. 처음 설치할 때만 인터넷이 필요하다.</p>
@@ -62,21 +66,25 @@ python3 practice/foundations/server-turns.py</code></pre>
 }
 
 export function bindLesson(root,topic,state){
+ const source=root.querySelector('.server-source')
+ source.ontoggle=()=>{state.sourceOpen=source.open}
+ bindCases(root,topic.cases,state)
+}
+
+export function bindCases(root,cases,state){
  const lab=root.querySelector('.server-lab')
  const [scenario,response,records]=lab.querySelectorAll('select')
  const result=lab.querySelector('[role=status]')
- const source=root.querySelector('.server-source')
- source.ontoggle=()=>{state.sourceOpen=source.open}
  scenario.selectedIndex=state.caseIndex??0
  response.value=state.response||''
  records.value=state.records||''
  function update(revealed){
   Object.assign(state,{response:response.value,records:records.value,revealed})
-  result.innerHTML=feedback(topic.cases[scenario.selectedIndex],state)
+  result.innerHTML=feedback(cases[scenario.selectedIndex],state)
  }
  scenario.onchange=()=>{
   state.caseIndex=scenario.selectedIndex
-  const item=topic.cases[state.caseIndex]
+  const item=cases[state.caseIndex]
   lab.querySelector('.server-posts').innerHTML=requests(item)
   response.innerHTML=predictions(item)
   records.value=''

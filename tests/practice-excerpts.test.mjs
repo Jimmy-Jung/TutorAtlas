@@ -37,3 +37,15 @@ test('V2 기본 실습에는 응용 문제 판정과 전체 검사 명령이 섞
  assert.equal(v2.command,'V2_PROGRAM=starter python3 -m pytest -q tests')
  assert.equal(v2.reviewCommand,'V2_PROGRAM=starter python3 -m pytest -q tests review')
 })
+
+test('V0 브라우저의 지시문과 응답이 같은 사례로 실행한 완성 코드와 일치한다',async()=>{
+ const {execFileSync}=await import('node:child_process')
+ const {lesson}=await import(new URL('retrieval-data.js',site))
+ const output=execFileSync('python3',['-B','practice/v0-playground/solution.py',lesson.question],{encoding:'utf8'})
+ const {short,guided}=examples[0][3].model
+ assert.deepEqual(output.trimEnd().split('\n'),[
+  '광합성 수업 · 가상 모델','학생 질문 · '+lesson.question,
+  '지시문 1 · '+short.instruction,'응답 1 · '+short.answer,
+  '지시문 2 · '+guided.instruction,'응답 2 · '+guided.answer,
+ ])
+})

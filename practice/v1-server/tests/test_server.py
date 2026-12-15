@@ -3,6 +3,7 @@
 
 from importlib import import_module
 import os
+import subprocess
 from pathlib import Path
 import sys
 
@@ -42,6 +43,8 @@ def client(tmp_path):
     {"attempt_id": 1},
     {"attempt_id": 1, "question": "  "},
     {"attempt_id": 0, "question": QUESTION},
+    {"attempt_id": "1", "question": QUESTION},
+    {"attempt_id": 1.0, "question": QUESTION},
     {"attempt_id": True, "question": QUESTION},
     {"attempt_id": 2**63, "question": QUESTION},
     {**ATTEMPT, "answer": "학생이 넣은 답변"},
@@ -77,3 +80,29 @@ def test_the_two_claims_have_no_textbook_evidence(client):
     ]
     for claim in turn["unverified_claims"]:
         assert claim in turn["answer"]
+
+
+def test_v1_starts_with_the_second_response_of_the_completed_v0(client):
+    program = Path(__file__).resolve().parents[2] / "v0-playground/solution.py"
+    output = subprocess.check_output([sys.executable, program, QUESTION], text=True)
+    turn = client.post("/turns", json=ATTEMPT).json()
+    assert f"응답 2 · {turn['answer']}" in output.splitlines()
+
+
+def test_retry_after_restart_preserves_the_old_answer_but_new_attempt_uses_new_tutor(tmp_path):
+    db_path = tmp_path / "tutor.db"
+    with TestClient(create_app(db_path)) as client:
+        original = client.post("/turns", json={**ATTEMPT, "attempt_id": 7}).json()
+
+    # 서버 재시작 후 튜터가 다른 답변을 주더라도 첫 기록은 유지해야 한다.
+    def updated_tutor(question):
+        return {"answer": "새 설명", "citations": [], "unverified_claims": []}
+
+    with TestClient(create_app(db_path, tutor=updated_tutor)) as client:
+        retry = client.post("/turns", json={"attempt_id": 7, "question": f" {QUESTION} "})
+        assert retry.status_code == 200
+        assert retry.json() == original
+        new_turn = client.post("/turns", json=ATTEMPT).json()
+        assert new_turn["answer"] == "새 설명"
+        assert new_turn["attempt_id"] == 1
+        assert client.get("/turns").json() == [original, new_turn]

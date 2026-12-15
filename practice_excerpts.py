@@ -39,6 +39,9 @@ def practice_excerpts(root):
     for stage, (folder, test, solution) in STAGES.items():
         files = {"starter": "starter.py", "test": test, "solution": solution}
         data[stage] = {"folder": folder, "command": starter_command(root, stage, folder)}
+        if stage == 0:
+            model = root / "practice" / folder / "model.json"
+            data[stage]["model"] = json.loads(model.read_text(encoding="utf-8"))
         if stage == 2:
             data[stage]["reviewCommand"] = starter_command(root, stage, folder, "tests review")
         for role, name in files.items():

@@ -8,8 +8,10 @@ from pathlib import Path
 
 SCENARIO = Path(__file__).resolve().parents[2] / "content/scenarios/photosynthesis.json"
 QUESTION = json.loads(SCENARIO.read_text(encoding="utf-8"))["question"]
-SHORT = "한 문장으로 짧게 답해 줘."
-GUIDED = "흡수와 합성을 비교하고 이해를 확인하는 질문을 한 가지 해 줘."
+# 브라우저와 로컬에서 같은 지시문에 같은 응답을 보여 준다.
+MODEL = json.loads(Path(__file__).with_name("model.json").read_text(encoding="utf-8"))
+SHORT = MODEL["short"]["instruction"]
+GUIDED = MODEL["guided"]["instruction"]
 
 
 def ask(question: str, instruction: str) -> str:
@@ -17,14 +19,9 @@ def ask(question: str, instruction: str) -> str:
     if question.strip() != QUESTION:
         return "가상 모델은 준비된 질문만 지원해요. 광합성 수업의 개념 질문을 사용해 주세요."
     if instruction == GUIDED:
-        return (
-            "뿌리는 흙에 있는 물과 무기질을 흡수해. "
-            "잎은 빛에너지를 이용해 물과 이산화 탄소로 포도당을 합성해. 이게 광합성이야. "
-            "잎에서 양분을 만든다는 건 이렇게 포도당을 새로 만든다는 뜻이야. "
-            "그럼 뿌리로 들어온 물과 잎에서 생긴 포도당 중 식물이 새로 만든 건 어느 쪽일까?"
-        )
+        return MODEL["guided"]["answer"]
     if instruction == SHORT:
-        return "잎에서 광합성으로 포도당을 만들어."
+        return MODEL["short"]["answer"]
     return "가상 모델에서 지원하지 않는 지시문이에요. SHORT 또는 GUIDED를 선택해 주세요."
 
 
