@@ -26,9 +26,9 @@
 | 163 | 단계적 도움과 지원 축소 | [van de Pol 외](https://link.springer.com/article/10.1007/s10648-010-9127-6)가 설명한 반응에 따른 조절·지원 축소·책임 이양 | 기초, 149 | 두 화살표 시범에서 수치만 주는 단계로 옮긴다. 계산과 방향 중 실패한 부분의 도움만 되돌린다. |
 | 161 | 적응형 학습 | [JMIR](https://pmc.ncbi.nlm.nih.gov/articles/PMC11653422/)의 내용·순서·표현·난이도 조절과 [Bloom](https://files.eric.ed.gov/fulltext/ED053419.pdf)의 보충 활동 | 기초, 148·149 | 총량을 근거로 든 학생과 이유 미제시 학생에게 다른 진단 후 같은 새 온실 자료를 준다. |
 | 159 | 숙달 학습 | [Bloom](https://files.eric.ed.gov/fulltext/ED053419.pdf)의 단원별 형성 평가와 보완 방법. 통과 비율은 수업에서 정한 가정이다. | 기초, 152·155 | 독립 정답 4/5에 필수 설명까지 요구하는 경우를 나눴다. 관찰 정답률과 숙달 확률의 혼동을 막는다. |
-| 164 | 회상 연습 | [IES 권고 5b](https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/20072004.pdf)의 능동 인출과 [Butler](https://pubmed.ncbi.nlm.nih.gov/20804289/)의 반복 검사 | 입문, 149 | 자막을 먼저 봤다면 스스로 회상했다고 확정하지 않는다. 시간과 이유 중 무엇을 가릴지 구분했다. |
+| 164 | 회상 연습 | [IES 권고 5b](https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/20072004.pdf)의 능동 인출과 [Butler의 실험 1a (PDF)](https://sites.wustl.edu/mdl1/files/2026/06/Butler-2010-Repeated-testing-produces-superior-transfer-of-learning-relative-to-repeated-studying.pdf)의 반복 검사 | 입문, 149 | 자막을 먼저 봤다면 스스로 회상했다고 확정하지 않는다. 시간과 이유 중 무엇을 가릴지 구분했다. |
 | 165 | 간격을 둔 복습 | [IES 권고 1](https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/20072004.pdf)의 지연 복습 원칙을 확인했다. 연구에서 1·3·7일 규칙을 도출하지 않았다. | 기초, 149와 날짜 차 | 미응답과 오답을 나눠 6일째 실제 회상에 7일을 더한다. 알림에 정답이 보였다면 노출 날짜를 따로 센다. |
-| 168 | 학습 성과 | [Butler의 실험 1a와 1b·2·3](https://pubmed.ncbi.nlm.nih.gov/20804289/)에서 지연 뒤 동일 질문과 새로운 추론 질문을 구별 | 중급, 152·166과 기초 통계 | 가상 20명 중 9명에서 13명으로 순증 4명, 신규 성공 6명과 역방향 2명을 구별했다. |
+| 168 | 학습 성과 | [Butler의 실험 1a와 1b·2·3 (PDF)](https://sites.wustl.edu/mdl1/files/2026/06/Butler-2010-Repeated-testing-produces-superior-transfer-of-learning-relative-to-repeated-studying.pdf)에서 지연 뒤 동일 질문과 새로운 추론 질문을 구별 | 중급, 152·166과 기초 통계 | 가상 20명 중 9명에서 13명으로 순증 4명, 신규 성공 6명과 역방향 2명을 구별했다. |
 
 ## 과제 풀이와 실험 확인
 
