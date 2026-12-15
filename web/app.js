@@ -8,7 +8,7 @@ import {retrievalExperiment,bindRetrievalExperiment} from './retrieval-lab.js'
 import {vectorExperiment,bindVectorExperiment} from './vector-lab.js'
 import {curriculum} from './curriculum.js?v=7'
 import {navigation,rememberTab} from './navigation.js?v=7'
-import {closeShelf} from './shelf.js'
+import {closeShelf,resizePanel} from './shelf.js'
 import {scrollReader} from './scroll-reader.js'
 import {makeBook,historyBook,bookLink,bookArticle,setupBook,rememberSection} from './book.js?v=7'
 import {lectureRun} from './loop-demo.js?v=2'
@@ -243,7 +243,7 @@ main.addEventListener('input',scheduleBookSave)
 main.addEventListener('click',scheduleBookSave)
 $('#toc-veil').onclick=closeShelf
 matchMedia('(max-width:900px)').addEventListener('change',e=>{
- closeShelf()
+ resizePanel($('#shelf'),$('#toc-toggle'),e.matches)
  if(page==='learn'&&!e.matches)$('#toc-list [aria-current]')?.scrollIntoView({block:'nearest'})
 })
 function render(){
@@ -869,7 +869,10 @@ document.addEventListener('click',async e=>{
  }
 })
 window.addEventListener('hashchange',render)
-document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search()}if(e.key==='Escape')closeShelf()})
+document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search()}
+ if(e.key==='Escape'&&!$('dialog[open]'))closeShelf()
+})
 render()
 connect()
 
