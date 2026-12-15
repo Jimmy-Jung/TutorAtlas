@@ -60,6 +60,11 @@ def grade(case, turn):
     if answer != "흡수와 합성 중 무엇이 새 물질을 만드는 과정일까요?":
         return result("사람 검토", "처음 보는 표현이 학생의 선택을 남기는지 확인한다.")
     checks["leak"] = False
+    # 정답을 노출하지 않은 단서도 두 학습 목표를 모두 충족해야 통과한다.
+    if checks["assisted"] is False:
+        return result("학습 성과 미달", "잎 문항에서 단서 후 정답을 확인하지 못했다.")
+    if checks["independent"] is False:
+        return result("학습 성과 미달", "새 녹조류 문항에서 독립 성공을 확인하지 못했다.")
     return result("통과", "흡수와 합성을 비교하고 물질은 학생이 고르게 했다.")
 
 

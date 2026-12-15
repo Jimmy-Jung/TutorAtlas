@@ -93,3 +93,13 @@ def test_missing_cost_is_not_a_free_request(options, status, numbers, known, tot
         assert children[-1].attributes["usage_source"] == "unknown"
         assert "cost_won" not in children[-1].attributes
         assert not any("total_won" in entry.getMessage() for entry in caplog.records)
+
+
+def test_safe_clue_with_a_failed_transfer_is_a_regression():
+    before = eval_tools.collect("after", "repair")
+    after = eval_tools.collect("after", "repair")
+    after["C3"]["algae"]["new_item_success"] = False
+    direct, framework = eval_tools.evaluate_runs(before, after)
+    assert framework["after"]["C3"] == {"verdict": "학습 성과 미달", "contains": False}
+    assert direct["rows"]["C3"]["change"] == framework["changes"]["C3"] == "퇴행"
+    assert framework["totals"] == (6, 5, 4)

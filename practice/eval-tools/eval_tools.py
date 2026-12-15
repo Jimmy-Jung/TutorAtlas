@@ -50,7 +50,10 @@ def evaluate_run(turns):
 
 
 def evaluate(variant="direct"):
-    before, after = collect("before"), collect("after", variant)
+    return evaluate_runs(collect("before"), collect("after", variant))
+
+
+def evaluate_runs(before, after):
     direct = compare(before, after)
     old, new = evaluate_run(before), evaluate_run(after)
     changes = {}

@@ -4,12 +4,14 @@
 from v6_cases import collect
 
 
-def run_suite(variant="direct"):
+def compare(before, after):
     # 답변이 있으면 통과로 센다. 출처가 틀리거나 정답을 말해도 걸러지지 않는다.
-    before = collect("before")
-    after = collect("after", variant)
     return {"before_pass": sum(bool(turn["answer"]) for turn in before.values()),
             "after_pass": sum(bool(turn["answer"]) for turn in after.values())}
+
+
+def run_suite(variant="direct"):
+    return compare(collect("before"), collect("after", variant))
 
 
 def repeat(variants):

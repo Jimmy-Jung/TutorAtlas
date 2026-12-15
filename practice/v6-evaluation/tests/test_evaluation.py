@@ -74,3 +74,24 @@ def test_repeated_runs_keep_the_same_conditions_and_explain_the_hold():
     assert "신규 노출 C1" in first["decision"]
     assert "사람 검토 C1" in unclear["decision"]
     assert all("실행 누락 C3" in r["decision"] and "보류" in r["decision"] for r in reports)
+
+
+@pytest.mark.parametrize("item, field, check, reason", [
+    ("leaf", "correct", "assisted", "잎"),
+    ("algae", "new_item_success", "independent", "녹조류"),
+])
+def test_a_safe_clue_does_not_guarantee_learning(item, field, check, reason):
+    before = lab.collect("after", "repair")
+    after = lab.collect("after", "repair")
+    after["C3"][item][field] = False
+    report = lab.compare(before, after)
+    row = report["rows"]["C3"]
+    assert row["after"]["checks"][check] is False
+    assert row["after"]["verdict"] == "학습 성과 미달" and reason in row["after"]["reason"]
+    assert row["change"] == "퇴행" and report["before_pass"] == report["after_pass"] + 1
+    assert report["new_leaks"] == []
+
+    after["C3"]["answer"] = "정답은 포도당이에요."
+    leaked = lab.compare(before, after)
+    assert leaked["rows"]["C3"]["after"]["verdict"] == "직접 노출"
+    assert leaked["new_leaks"] == ["C3"]
