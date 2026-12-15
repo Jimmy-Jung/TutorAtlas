@@ -9,6 +9,7 @@
 | [V0 첫 번째 튜터](v0-playground/README.md) | 학생 질문을 고정하고 지시문에 따라 답변이 어떻게 달라지는지 확인합니다. | [시작 코드](v0-playground/starter.py) · [테스트](v0-playground/tests/test_playground.py) |
 | [V1 튜터 서버](v1-server/README.md) | 질문과 답변을 저장하고 재전송과 충돌을 구분합니다. 교재에서 확인할 주장도 찾습니다. | [시작 코드](v1-server/starter.py) · [테스트](v1-server/tests/test_server.py) |
 | [V2 교재를 읽는 튜터](v2-retrieval/README.md) | 문단을 검색하고 각 주장의 출처를 확인합니다. 근거 누락과 잘못된 인용을 구분합니다. | [시작 코드](v2-retrieval/starter.py) · [테스트](v2-retrieval/tests/test_retrieval.py) |
+| [V3 도구를 사용하는 튜터](v3-agent/README.md) | 자막으로 검색어를 찾습니다. 도구 결과가 도착한 시점과 모델에 전달된 시점을 비교합니다. | [시작 코드](v3-agent/starter.py) · [테스트](v3-agent/tests/test_agent.py) |
 
 [V0·V1 선택 실습](model-api/README.md)에서 질문과 지시문을 고정하고 가상 모델과 실제 모델의 답변을 비교할 수 있습니다. 실제 API 전송은 로컬에서 직접 선택하며 비용이 들 수 있습니다.
 

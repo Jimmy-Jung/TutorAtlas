@@ -4,39 +4,7 @@ export const examples=[
 ['두 번째 지시문만 바꾸기','학생의 질문에 가상 모델이 같은 답을 두 번 내놓는다. 첫 번째 답은 그대로 두고, 두 번째에는 뿌리와 잎의 역할을 비교하고 이해를 확인하는 질문을 덧붙이도록 지시해 보자.','Python · 가상 모델',practice[0],'두 번째 지시문만 GUIDED로 바꾸면 답의 차이를 만든 조건을 정확히 짚을 수 있다. 뿌리가 흡수한 물을 잎에서 광합성에 쓴다고 설명했는지, 물과 포도당 중 식물이 새로 만든 것을 학생에게 물었는지 확인해 보자.'],
 ['같은 시도는 한 번만 저장하기','응답을 받기 전에 연결이 끊겨 앱이 같은 질문을 다시 보냈다. 같은 시도 번호에 다른 질문이 들어왔을 때도 이전 답변을 돌려줘야 할까? 서버를 재시작한 뒤에도 두 요청을 구분할 수 있게 바꿔 보자.','Python · FastAPI',practice[1],'질문만 대조하면 학생이 같은 내용을 다시 연습한 기록까지 지워진다. 번호와 질문이 모두 같을 때만 저장한 응답을 돌려주고, 같은 번호에 질문이 다르면 409로 거절한다. 두 요청이 동시에 도착해도 대화가 중복되지 않도록 조회와 저장을 같은 SQLite 트랜잭션에서 처리한다.'],
 ['어느 문장이 이 답을 뒷받침할까?','뿌리가 흡수하는 물질과 잎이 만드는 물질을 서로 다른 문단에서 설명한다. 한 쪽을 통째로 보여 주는 검색기를 바꿔서 각 주장에 맞는 문단을 연결해 보자. 두 문단 중 하나만 찾았다면 어떻게 답해야 할까?','Python · 교재 검색',practice[2],'읽을 수 있는 쪽을 문단 단위로 나눈다. 같은 표현을 찾은 순위와 의미가 비슷한 순위를 각각 계산하고, 각 목록에서 얻은 1 / (k + 순위)를 더해 후보를 고른다. 기본값은 k = 60이다. 두 문단을 모두 찾아도 인용 순서가 뒤바뀔 수 있다. 문장을 하나씩 원문과 대조하고, 한 문장이라도 근거가 빠지면 이 실습에서는 답변과 인용을 모두 보류한다.'],
-['프레임워크 없이 도구 호출 루프 만들기','모델에서 올 수 있는 응답을 고정하면 API 비용 없이 반복문을 테스트할 수 있다. 여기서는 같은 가상 모델에 자막과 교재를 순차적으로 조회하게 한다. 모델을 부를 수 있는 횟수만 바꿔 어느 시점에 결과가 이력에 남는지 확인한다.','Python · 독립 실행 예제',`def tutor(model, limit=3):
-    # 수강 권한이 확인된 강의 한 편과 해당 교재만 담은 가상 도구다.
-    sources = {("caption", 755): "뿌리는 양분을 흡수하고 잎은 양분을 만듭니다.",
-               ("search", "광합성"): "42쪽 · 물과 무기 양분 흡수, 유기물 합성"}
-    history = []
-    for _ in range(limit):
-        msg = model(history)
-        if msg["type"] == "final":
-            return msg["text"]
-        if msg["type"] != "tool" or type(msg.get("id")) is not int:
-            return "denied"
-        tool, arg = msg.get("name"), msg.get("arg")
-        if type(tool) is not str or type(arg) not in (str, int):
-            return "denied"
-        if (tool, arg) not in sources:
-            return "denied"
-        result = {"call_id": msg["id"], "text": sources[tool, arg]}
-        history.extend([msg, result])
-    return "budget_exhausted"
-
-def scripted(history):
-    if not history:
-        return {"type": "tool", "name": "caption", "arg": 755, "id": 7}
-    last = history[-1]
-    if last["call_id"] == 7:
-        assert "잎" in last["text"]
-        return {"type": "tool", "name": "search", "arg": "광합성", "id": 8}
-    assert last["call_id"] == 8 and "42쪽" in last["text"]
-    return {"type": "final", "text": "42쪽을 보면 뿌리는 물과 무기 양분을 흡수하고 잎은 유기물을 만들어요. 두 역할은 어떻게 다를까요?"}
-
-assert "42쪽" in tutor(scripted)
-assert tutor(scripted, 1) == tutor(scripted, 2) == "budget_exhausted"
-assert tutor(lambda _: {"type": "write"}) == "denied"`,'SDK는 이력 조립과 도구 호출을 감출 수 있다. 동일한 세 경로를 SDK에서 재생해 누가 인자를 검사하고 종료를 기록하는지 비교한다. 실제 모델 연결에는 스키마 검사, 시간 제한, 오류 처리와 중복 방지가 추가로 필요하다.'],
+['자막은 도착했는데 왜 설명은 없을까?','고정된 순서로 두 도구를 실행하면 자막이 없는 구간에서도 광합성을 검색한다. 자막을 읽은 모델이 다음 행동을 고르게 바꾸고, 호출 한도를 1회에서 3회까지 늘리며 모델이 읽은 결과 번호를 확인해 보자.','Python · 도구 호출',practice[3],'한 번 호출하면 앱에 자막 #7이 도착한다. 두 번째 호출에서 모델은 자막을 읽고 광합성을 검색하도록 요청한다. 이때 교재 #8이 도착해도 세 번째 호출이 있어야 42쪽을 설명할 수 있다. 앱은 요청 번호와 인자, 권한을 검사하고 취소 뒤에 도착한 결과를 폐기한다.'],
 ['끝난 턴의 조각을 그리지 않기','새 질문을 보낸 뒤 이전 스트림이 늦게 도착할 수 있다. 표시할 턴 ID와 순서를 확인한다. 네트워크 디코딩은 이 화면 상태 객체에 들어오기 전에 끝냈다고 가정한다.','Swift · 이벤트 소비',`struct Delta: Sendable {
     let turn: Int
     let sequence: Int

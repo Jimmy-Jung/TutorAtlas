@@ -125,7 +125,7 @@ curl -fsS "$url/passages/12-2" | python3 -m json.tool --no-ensure-ascii
 curl -fsS -H 'Content-Type: application/json' -d '{"attempt_id":3,"question":"방금 그 과정을 교재와 함께 설명해 줘."}' "$url/turns" | python3 -m json.tool --no-ensure-ascii
 ```
 
-`embedding`에서 어떤 축이 켜졌나요? 후보가 하나도 없다면 반환 수를 늘려도 달라질까요? [V3](https://jimmy-jung.github.io/TutorAtlas/#project/3)에서는 강의 12분 35초의 자막을 읽고 다시 교재를 검색합니다.
+`embedding`에서 어떤 축이 켜졌나요? 후보가 하나도 없다면 반환 수를 늘려도 달라질까요? [V3 실습](../v3-agent/README.md)에서는 강의 12분 35초의 자막을 읽고 다시 교재를 검색합니다.
 
 첫 터미널에서 Ctrl+C로 서버를 종료하세요. 직접 수정한 시작 코드로 기본 7건과 응용 1건을 함께 검사합니다.
 

@@ -8,7 +8,8 @@ const {examples}=await import(new URL('examples.js',site))
 const stages=[
  ['v0-playground','tests/test_playground.py','solution.py'],
  ['v1-server','tests/test_server.py','v1_server.py'],
- ['v2-retrieval','tests/test_retrieval.py','v2_retrieval.py']
+ ['v2-retrieval','tests/test_retrieval.py','v2_retrieval.py'],
+ ['v3-agent','tests/test_agent.py','v3_agent.py']
 ]
 for(const [stage,[folder,testFile,solution]] of stages.entries()){
  for(const [role,name] of Object.entries({starter:'starter.py',test:testFile,solution})){
@@ -48,4 +49,29 @@ test('V0 브라우저의 지시문과 응답이 같은 사례로 실행한 완�
   '지시문 1 · '+short.instruction,'응답 1 · '+short.answer,
   '지시문 2 · '+guided.instruction,'응답 2 · '+guided.answer,
  ])
+})
+
+test('V3 · 브라우저에서 본 결과 번호와 최종 설명을 같은 조건의 실행기와 대조한다',async()=>{
+ const {execFileSync}=await import('node:child_process')
+ const {lectureRun}=await import(new URL('loop-demo.js',site))
+ const script=`
+import json
+from v3_agent import run
+from lecture_tools import LECTURE, LectureTools
+q = "방금 그 과정을 교재와 함께 설명해 줘."
+book = {**LECTURE["book"], "pages": []}
+turns = [run(q, limit=n) for n in (1, 2, 3)]
+turns += [run(q, position=756), run(q, tools=LectureTools({**LECTURE, "book": book}))]
+print(json.dumps(turns))
+`
+ const turns=JSON.parse(execFileSync('python3',['-B','-c',script],{cwd:new URL('../practice/v3-agent/',import.meta.url)}))
+ const scenarios=[[1],[2],[3],[3,1],[3,2]]
+ for(const [index,turn] of turns.entries()){
+  const {calls,steps}=lectureRun(...scenarios[index])
+  assert.equal(calls,turn.calls)
+  const ids=turn.events.filter(e=>e.type==='tool_result').map(e=>'결과 #'+e.id)
+  assert.deepEqual(steps.map(([label])=>label).filter(label=>label.startsWith('결과 #')),ids)
+  if(turn.status==='budget_exhausted')assert.equal(steps.at(-1)[0],'호출 한도 도달')
+  else assert.equal(steps.at(-1)[1],turn.answer)
+ }
 })

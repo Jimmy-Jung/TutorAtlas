@@ -6,6 +6,7 @@ STAGES = {
     0: ("v0-playground", "tests/test_playground.py", "solution.py"),
     1: ("v1-server", "tests/test_server.py", "v1_server.py"),
     2: ("v2-retrieval", "tests/test_retrieval.py", "v2_retrieval.py"),
+    3: ("v3-agent", "tests/test_agent.py", "v3_agent.py"),
 }
 
 
