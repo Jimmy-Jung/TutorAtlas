@@ -1,0 +1,6 @@
+<!-- JunyoungJung · 2026-12-15 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#FFFFFF"/>
+    <corners android:radius="20dp"/>
+    <stroke android:color="#D8E6E1" android:width="1dp"/>
+</shape>

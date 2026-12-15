@@ -1,0 +1,6 @@
+<!-- JunyoungJung · 2026-12-15 -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain>127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

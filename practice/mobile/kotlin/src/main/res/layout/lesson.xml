@@ -1,0 +1,44 @@
+<!-- JunyoungJung · 2026-12-15 -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true" android:background="#F3F8F5" android:fillViewport="true">
+    <LinearLayout style="@style/Row" android:orientation="vertical"
+        android:padding="20dp" android:focusableInTouchMode="true">
+        <LinearLayout style="@style/Row" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout style="@style/Row" android:layout_width="0dp" android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView style="@style/Row.Label" android:text="TutorAtlas   /   가상 강의"/>
+                <TextView style="@style/Row" android:layout_marginTop="6dp" android:text="광합성 수업"
+                    android:textStyle="bold" android:textSize="30sp"/>
+            </LinearLayout>
+            <ImageView android:layout_width="88dp" android:layout_height="76dp"
+                android:src="@drawable/sprout" android:importantForAccessibility="no"/>
+        </LinearLayout>
+        <LinearLayout style="@style/Row.Card">
+            <TextView style="@style/Row.Label" android:text="내 질문   ·   12분 35초" android:labelFor="@id/question"/>
+            <EditText style="@style/Row" android:id="@+id/question" android:layout_marginTop="6dp"
+                android:inputType="textMultiLine" android:maxLines="3" android:maxLength="500"
+                android:hint="궁금한 점을 적어 보세요" android:backgroundTint="#369987" android:textSize="18sp"/>
+            <LinearLayout style="@style/Row" android:orientation="horizontal">
+                <Button android:id="@+id/lesson" style="@style/Row.Label" android:background="?android:attr/selectableItemBackground"
+                    android:layout_width="wrap_content" android:text="예시 질문"/>
+                <Button android:id="@+id/hello" style="@style/Row.Label" android:background="?android:attr/selectableItemBackground"
+                    android:layout_width="wrap_content" android:text="안녕"/>
+            </LinearLayout>
+            <Button style="@style/Row.Action" android:id="@+id/send" android:text="질문 보내기"/>
+            <Button style="@style/Row.Action" android:id="@+id/stop" android:text="표시 중지"
+                android:backgroundTint="#A23D2F"/>
+            <Button style="@style/Row.Label" android:id="@+id/cut" android:layout_marginTop="6dp"
+                android:text="실험  ·  연결 끊기" android:background="?android:attr/selectableItemBackground"/>
+            <Button style="@style/Row.Action" android:id="@+id/retry"/>
+        </LinearLayout>
+        <LinearLayout style="@style/Row.Card">
+            <TextView style="@style/Row.Label" android:id="@+id/status" android:accessibilityLiveRegion="polite"/>
+            <TextView style="@style/Row" android:id="@+id/answer" android:textSize="18sp"
+                android:layout_marginTop="12dp" android:lineSpacingExtra="5dp"/>
+            <TextView style="@style/Row.Label" android:id="@+id/sources" android:layout_marginTop="14dp"/>
+            <TextView style="@style/Row" android:id="@+id/trace" android:layout_marginTop="14dp"
+                android:textSize="13sp" android:textColor="#4A6761"/>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
