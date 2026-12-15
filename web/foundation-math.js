@@ -99,10 +99,12 @@ function output(experiment,input){
  <div role="status">${steps.map(step=>`<div>${step}</div>`).join('')}</div>`
 }
 
-function experimentPanel(experiment,state){
+function experimentPanel(topic,state){
+ const experiment=experiments[topic.id]
  const {label,inputs}=experiment
  const selected=inputs.includes(state.input)?state.input:inputs[0]
  return `<div class="math-lab">
+  <p>${esc(topic.question)}</p>
   <label>${label}<select>${inputs.map(value=>`<option${value===selected?' selected':''}>${value}</option>`).join('')}</select></label>
   <div class="math-output">${output(experiment,selected)}</div>
  </div>`
@@ -111,7 +113,7 @@ function experimentPanel(experiment,state){
 export function renderLesson(topic,state){
  const [intro,formula,application]=topic.body.split(/\n\n## (?:수식과 기호|실제 활용)\n\n/)
  return `<div class="math-lesson">
-  ${usesVectors(topic)?vectorExperiment():experimentPanel(experiments[topic.id],state)}
+  ${usesVectors(topic)?vectorExperiment():experimentPanel(topic,state)}
   ${paragraphs(intro)}
   <h3>수식과 기호</h3>
   ${paragraphs(formula??'v = [x, y]에서 x는 가로, y는 세로 성분이다. ‖v‖ = √(x² + y²)는 길이다. ²는 같은 수를 한 번 더 곱하라는 뜻이다. √는 제곱하면 안의 수가 되는 0 이상의 수를 구한다. 코드의 length가 이 길이를 계산한다.')}

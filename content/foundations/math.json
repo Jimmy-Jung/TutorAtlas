@@ -15,30 +15,35 @@
     "author": "JunyoungJung", "date": "2026-12-15",
     "id":"matrices", "title":"행렬로 문단 점수 구하기",
     "concepts":[1,4,69,73], "projects":[2], "prerequisites":["vectors","similarity"],
+    "question":"질문을 [0, 1]로 바꾸면 잎과 뿌리 중 어느 문단의 점수가 더 높을까?",
     "source":"matrices", "example":"matrices"
   },
   {
     "author": "JunyoungJung", "date": "2026-12-15",
     "id":"exponents", "title":"지수와 로그",
     "concepts":[5,6,58], "projects":[0,7], "prerequisites":["probability"],
+    "question":"‘뿌리’ 점수를 2에서 1로 낮춰 ‘먼저’와 같게 만들면 두 단어가 뽑힐 확률은 각각 얼마일까?",
     "source":"exponents", "example":"exponents"
   },
   {
     "author": "JunyoungJung", "date": "2026-12-15",
     "id":"probability", "title":"확률과 조건부 확률",
     "concepts":[5,148,152,155,156,159], "projects":[5], "prerequisites":[],
+    "question":"추측 정답률이 0.2에서 0.4로 오르면 정답을 본 뒤 추정하는 숙달 확률은 높아질까, 낮아질까?",
     "source":"probability", "example":"probability"
   },
   {
     "author": "JunyoungJung", "date": "2026-12-15",
     "id":"gradient", "title":"미분과 경사하강법",
     "concepts":[4,11,48,58,59], "projects":[7], "prerequisites":[],
+    "question":"학습률을 0.1에서 0.3으로 올리면 한 걸음 뒤의 손실은 시작할 때보다 작아질까?",
     "source":"gradient", "example":"gradient"
   },
   {
     "author": "JunyoungJung", "date": "2026-12-15",
     "id":"statistics", "title":"기초 통계",
     "concepts":[41,168,183,185,188], "projects":[6], "prerequisites":[],
+    "question":"세 번째 응답을 3초 대신 12초 동안 기다리면 평균과 중앙값 중 어느 쪽이 더 많이 변할까?",
     "source":"statistics", "example":"wait_times"
   }
 ]

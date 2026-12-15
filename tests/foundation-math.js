@@ -35,6 +35,9 @@ async page=>{
    const input=article.getByLabel(label)
    await article.waitFor()
    const read=await article.innerText()
+   const question=article.getByRole('paragraph').filter({hasText:/[?]$/}).first()
+   check(await question.isVisible()&&(await question.innerText()).includes(change)
+    &&(await question.boundingBox()).y<(await input.boundingBox()).y,title+' · 바꿀 조건을 입력 전에 예측')
    let start=-1
    for(const expected of [before,'수식과 기호',code,'실제 활용']){
     const next=read.indexOf(expected,start+1)
