@@ -1,7 +1,6 @@
 // JunyoungJung · 2026-12-15
+import {esc} from './html.js'
 import {lesson} from './retrieval-data.js'
-
-const esc=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 
 function requests(item){
  if(!item.posts.length)return '<b>앱 → 연결 끊김</b><p>앱이 질문을 보냈지만 POST는 서버에 도착하지 않았다. 연결을 복구한 뒤 대화 목록만 조회한다.</p>'

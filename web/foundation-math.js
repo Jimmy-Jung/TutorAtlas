@@ -1,7 +1,6 @@
 // JunyoungJung · 2026-12-15
+import {esc} from './html.js'
 import {vectorExperiment,bindVectorExperiment} from './vector-lab.js'
-
-const esc=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const paragraphs=text=>text.split(/\n\n+/).map(p=>'<p>'+esc(p)+'</p>').join('')
 const usesVectors=topic=>topic.example==='vectors'
 

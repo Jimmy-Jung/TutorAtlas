@@ -1,4 +1,5 @@
 // JunyoungJung · 2026-12-14
+import {esc} from './html.js'
 import {showFoundations,forConcept,projectFoundations} from './foundations.js'
 import {conceptMap} from './knowledge-map.js'
 import {showEvidence} from './evidence.js'
@@ -41,7 +42,6 @@ function saveCourse(){
 function persist(){try{localStorage.setItem('atlas1',JSON.stringify(state));return true}catch{toast('브라우저 저장 공간이 부족합니다. 이전 실험을 정리하세요.')}}
 let timer
 function toast(s){$('#toast').textContent=s;$('#toast').className='show';clearTimeout(timer);timer=setTimeout(()=>$('#toast').className='',2600)}
-const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const link=(hash,label,style='')=>`<a class="${style}" href="#${hash}">${label}</a>`
 const btn=(action,label,style='',title='')=>`<button type="button" data-action="${action}" class="${style}" ${title?'aria-label="'+title+'" title="'+title+'"':''}>${label}</button>`
 let page,arg,auth={},session='',step=-1,view='map',zoom=1,filter={q:'',p:'',m:'',v:'',s:''},lastModule='',currentSim=0
