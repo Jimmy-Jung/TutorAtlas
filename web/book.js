@@ -299,7 +299,7 @@ export function bookArticle(book,id,body){
   <h2>학습 튜터에 적용하기</h2>${body.application}
   <p class="book-apply"><b>직접 해 보기</b>　${c.ex}</p>
   ${body.summary}${body.snippets}
-  <details class="extra"><summary>참고 자료와 실습</summary>
+  <details class="extra" data-panel="references"><summary>참고 자료와 실습</summary>
     ${body.sources}
     <div class="row wrap top"><a class="btn" href="#read/${id}">개념 사전에서 보기 ${I('arrow',15)}</a>${body.extras}</div>
   </details>

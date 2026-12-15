@@ -83,9 +83,23 @@ async page=>{
   await openProbability(159)
   check(await back.getAttribute('href')==='#book/159','같은 주제를 새로 열면 최근 출발점 사용')
   const direct=await context.newPage()
+  direct.setDefaultTimeout(5000)
   await direct.goto(root+'#foundations/probability')
   await direct.getByRole('article',{name:'확률과 조건부 확률'}).waitFor()
   check(!await direct.getByRole('link',{name:/돌아가기/}).count(),'직접 연 기초 설명에 출발점 없음')
+  // M2에서는 70번 절에만 벡터 기초 설명 한 개가 해설 앞에 있었다.
+  for(const [id,panels] of [[5,[true,false]],[70,[false,true,false]],[70,[true,false,false]]]){
+   await direct.goto(root+'#mine')
+   await direct.evaluate(([last,panels])=>{
+    localStorage.setItem('atlasBook1',JSON.stringify({last,view:{panels,y:0}}))
+   },[id,panels])
+   await direct.goto(root+'?restore='+panels.join('-')+'#book/'+id)
+   const restored=direct.locator('article[data-book-id="'+id+'"] details[open] summary')
+   const expected=id===70&&panels[0]?'벡터의 길이와 방향':'해설'
+   check((await restored.innerText()).includes(expected),id+' · 개편 전 '+expected+' 대신 '+await restored.innerText())
+   await direct.reload()
+   check((await restored.innerText()).includes(expected),id+' · 새 형식 재저장')
+  }
   check(!errors.length,errors.join(', '))
   return '기초 지식맵과 원래 학습 화면 복원 통과'
  }catch(e){throw Error(reader.url()+' '+e.message+' '+errors.join(', '))}

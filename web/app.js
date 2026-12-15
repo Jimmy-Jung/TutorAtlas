@@ -397,7 +397,7 @@ function readingSummary(c,paragraphs){
  })
  return `<div class="thought">
   <ol class="reading-flow" aria-label="처리 흐름">${steps.join('')}</ol>
-  <details><summary>${esc(c.check[0])}<span>해설 ${I('chev',16)}</span></summary>${paragraphs(c.check[1])}</details>
+  <details data-panel="answer"><summary>${esc(c.check[0])}<span>해설 ${I('chev',16)}</span></summary>${paragraphs(c.check[1])}</details>
  </div>`
 }
 function bindReadingExperiment(id,root,session){
@@ -418,10 +418,10 @@ function reader(sectionId=arg){
  const lessonLinks=curriculum[id]
  const study=lessonLinks?.project??(sample>=0?sample:m[4])
  const sourceLinks=c.sources.map(([name,url])=>`<a class="source" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${I('link',16)}${esc(name)}${I('external',15)}</a>`).join('')
- const snippets=sample>=0?`<details class="inline-sample"><summary>${I('terminal',16)} ${examples[sample][2]} · ${examples[sample][0]}</summary>${exampleBody(sample)}</details>`:''
+ const snippets=sample>=0?`<details class="inline-sample" data-panel="sample"><summary>${I('terminal',16)} ${examples[sample][2]} · ${examples[sample][0]}</summary>${exampleBody(sample)}</details>`:''
  const paragraphs=text=>esc(text).split(/\n\n+/).map(t=>`<p>${t}</p>`).join('')
  const foundation=lessonLinks?.foundation
- const basics=forConcept(id).map(t=>`<details class="extra foundation"><summary>기초 설명 · ${esc(t.title)}</summary>
+ const basics=forConcept(id).map(t=>`<details class="extra foundation" data-panel="foundation-${t.id}"><summary>기초 설명 · ${esc(t.title)}</summary>
   ${t.body.split(/\n\n+/).map(part=>part.startsWith('## ')?`<h3>${esc(part.slice(3))}</h3>`:paragraphs(part)).join('')}
   ${lessonLinks?.prerequisites.length?`<div class="row wrap">선수 지식 ${lessonLinks.prerequisites.map(i=>pill(conceptFor(i))).join('')}</div>`:''}
   ${t.domain==='math'?'<p>그림의 입력을 바꾸며 계산을 확인해 보세요.</p>':''}${link('foundations/'+t.id,'기초 지식맵에서 이어 보기','textlink')}</details>`).join('')
