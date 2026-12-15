@@ -19,3 +19,10 @@
 .foundation-index a:hover,.foundation-index a[aria-current]{color:var(--accent);background:var(--tint);font-weight:650}
 .foundation-lesson{margin:20px 0;line-height:1.75;min-width:0}
 .foundation-lesson pre{overflow:auto;max-width:100%}
+.foundation-path{padding:14px 16px;margin:20px 0;background:var(--surface);border-radius:12px}
+.foundation-path .row{gap:7px;margin-top:9px}
+.foundation-path .chip{white-space:normal;background:white}
+#book-tools .book-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:0 5px}
+#book-tools .book-tabs button{height:36px}
+#book-tools .tool-body .chip{max-width:100%}
+#book-tools .tool-body .textlink{margin-top:14px}

@@ -4,7 +4,25 @@ import {topics} from './foundation-data.js'
 import {modules,versions} from './data.js?v=3'
 
 const views=['전체 구조','요청 흐름','선수 지식','구현 흐름']
-export function conceptMap(root,book,session,esc,draw){
+// 실습에서 손으로 작성하는 범위와 외부 모델·실행 환경이 맡는 범위를 구별한다.
+function implementation(c,project,esc){
+ const {id,m}=c
+ let owner='앱으로 확장할 때'
+ if(m===0)owner=id===2?'모델 입력 처리':id===6?'출력 선택 설정':'모델 내부'
+ else if(m===2||id===188)owner='서빙 엔진과 실행 환경'
+ else if(m===3)owner=[55,56,57].includes(id)?'학습 준비':'모델 학습과 최적화'
+ else if([14,16,20,65,67,70,73,74,75,81,82,83].includes(id))owner='직접 구현'
+ else if([24,25,26,27,184,185,186,187,191,195].includes(id))owner='서버 운영과 배포'
+ const scope=[
+  '학생 질문을 고정하고 지시문을 바꿔 두 응답을 비교합니다. V0의 가상 모델은 정해진 응답을 돌려주므로 실제 모델 내부 연산을 실행하지 않습니다.',
+  '요청을 검증하고 같은 시도 번호의 재전송을 구분해 질문과 응답을 SQLite에 저장합니다.',
+  '교재를 문단으로 나누고 간단한 임베딩과 어휘·의미 순위를 계산합니다. 두 목록을 합쳐 근거를 고르고 인용을 검사합니다.'
+ ][project]??versions[project][4].split('|').join(' · ')
+ return `<b>${owner} · ${esc(c.title)}</b><p>${esc(c.def)}</p>
+  <b>V${project} · 직접 구현${project>2?'과 비교 과제':''}</b><p>${esc(scope)}</p>
+  <a class="primary" href="#project/${project}">V${project} 실전 프로젝트</a>`
+}
+export function conceptMap(root,book,session,esc,draw,choose){
  const selected=()=>book.byId.get(session.concept).concept
  root.innerHTML=`<div class="map-choice">
   <select aria-label="탐색할 개념">${book.sections.map(({id,label,concept:c})=>
@@ -19,6 +37,7 @@ export function conceptMap(root,book,session,esc,draw){
  select.onchange=()=>{
   session.concept=Number(select.value)
   root.querySelector('a').href='#book/'+session.concept
+  choose(session.concept)
   session.step=0
   refresh()
  }
@@ -28,12 +47,9 @@ export function conceptMap(root,book,session,esc,draw){
   const project=curriculum[c.id]?.project??modules[c.m][4]
   const prerequisite=curriculum[c.id]?.prerequisites??[]
   const connections=ids=>ids.map(id=>`<a class="chip" href="#book/${id}">${esc(book.byId.get(id).concept.title)}</a>`).join('')
-  const related=connections(c.peerIDs.filter(id=>!prerequisite.includes(id)))
+  const related=connections(c.peerIDs.filter(id=>perspective!==2||!prerequisite.includes(id)))
   const foundations=topics.filter(t=>t.concepts.includes(c.id))
   const previous=foundations.map(t=>`<a class="chip" href="#foundations/${t.id}">${esc(t.title)}</a>`).join('')
-  const inModel=c.m===0||c.m===3
-  const role=inModel?`<b>모델 내부 · ${esc(c.title)}</b><p>${esc(c.def)} ${project===0?'V0의 가상 모델은 응답만 흉내 내므로 이 연산을 실행하지 않습니다.':''}</p>`:
-   `<b>직접 구현할 때 · ${esc(c.title)}</b><p>${esc(c.ex)}</p><b>모델 내부</b><p>실제 모델은 전달받은 문맥에서 다음 토큰을 예측합니다. 도구 실행과 결과 검사는 앱이 맡습니다.</p>`
   const content=[
    `<b>${modules[c.m][0]} · ${esc(c.title)}</b><p>${esc(c.def)}</p>`,
    `<b>${esc(c.title)}</b><p>${c.route.map(esc).join(' → ')}</p>`,
@@ -41,8 +57,7 @@ export function conceptMap(root,book,session,esc,draw){
     <div class="row wrap">${previous}${connections(prerequisite)}</div>
     ${!previous&&!prerequisite.length?'<p>이 절에서 바로 시작하거나 관련 개념을 함께 읽어 보세요.</p>':''}
     <a href="#foundations" class="textlink">기초 지식맵 전체 보기</a>`,
-   `${role}<b>V${project} · 직접 구현</b><p>${esc(versions[project][2]).replaceAll('&gt;',' → ')}</p>
-    <a class="primary" href="#project/${project}">V${project} 실전 프로젝트</a>`
+   implementation(c,project,esc)
   ]
   context.setAttribute('aria-label',views[perspective])
   context.innerHTML=content[perspective]+(related?`<div class="row wrap"><small>관련 개념</small>${related}</div>`:'')

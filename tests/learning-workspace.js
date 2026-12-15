@@ -22,6 +22,12 @@ async page => {
   }
   const explanation=await reader.getByRole('region',{name:'구현 흐름'}).innerText()
   for(const word of ['직접 구현','모델 내부','어텐션','가상 모델'])check(explanation.includes(word),word)
+  for(const [id,role] of [[57,'학습 준비'],[34,'서빙 엔진'],[35,'서빙 엔진'],[75,'직접 구현']]){
+   await selected.selectOption(String(id))
+   const description=await reader.getByRole('region',{name:'구현 흐름'}).innerText()
+   check(description.startsWith(role),id+' · '+role)
+  }
+  await selected.selectOption('1')
   await link('V0 실전 프로젝트').click()
   await reader.getByRole('heading',{name:'LLM Playground'}).waitFor()
   await reader.goBack()
@@ -42,6 +48,15 @@ async page => {
   await button('전체 구조').click()
   await link('선택한 절 읽기').click()
   await reader.locator('article[data-book-id="1"] h1').waitFor()
+  await reader.goto(root+'#map/103')
+  await button('선수 지식').click()
+  await reader.getByRole('region',{name:'선수 지식'}).getByRole('link',{name:'도구 등록과 실행'}).waitFor()
+  await selected.selectOption('1')
+  await link('선택한 절 읽기').click()
+  await reader.waitForURL('**/#book/1')
+  await reader.goBack()
+  await selected.waitFor()
+  check(await selected.inputValue()==='1','다른 절을 본 뒤 선택한 개념 복원')
   check(!errors.length,errors.join(', '))
   return '학습 경로와 지식맵 통과'
  }catch(e){throw Error(reader.url()+' '+e.message+' '+errors.join(', '))}

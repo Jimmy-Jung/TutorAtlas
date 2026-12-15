@@ -1,4 +1,5 @@
 // JunyoungJung · 2026-12-15
+import {projectFoundations} from './foundations.js'
 import {practice} from './practice-excerpts.js'
 import {lesson} from './retrieval-data.js'
 import {retrievalExperiment,bindRetrievalExperiment} from './retrieval-lab.js'
@@ -93,6 +94,7 @@ python3 -m uvicorn v2_retrieval:create_app --factory --port 8002`)}`
  ${steps.map((title,i)=>`<a href="#evidence/${i}" ${i===current?'aria-current="step"':''}>${i+1}. ${title}</a>`).join('')}
  </nav>
  ${[failure,vectors,search,implement,evaluate][current]()}
+ ${projectFoundations(current===0?[0,1]:[2],esc)}
  <div class="row wrap spread top">${move(current-1,'이전','btn')}${move(current+1,'다음','primary')}</div>`
  if(current===2)bindRetrievalExperiment(main,studySession('book/75'),esc)
  if(current===1)bindVectorExperiment(main,studySession('book/70'))

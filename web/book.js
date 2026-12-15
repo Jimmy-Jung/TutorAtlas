@@ -2,6 +2,7 @@
 export {makeBook} from './outline.js'
 import {bookDiagram,hasLab,labTitle,simulator,updateExperiment} from './loop-demo.js?v=2'
 import {illustration,bindIllustration} from './figures.js?v=2'
+import {forConcept,foundationLinks} from './foundations.js'
 import {studySession} from './study.js?v=3'
 import {icon as I} from './icons.js'
 
@@ -192,11 +193,15 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
   const heading=`<h3>${esc(c.title)}</h3>`
   const title=`<div class="small-label">${item.label} · ${esc(c.name)}</div>${heading}`
   const panel=tab==='memo'?title+`<textarea aria-label="이 절의 메모" placeholder="읽다가 떠오른 생각을 적어 보세요.">${esc(state.notes[id]||'')}</textarea><p>이 브라우저에 자동 저장됩니다.</p>`:
-   tab==='words'?heading+`<b>관련 개념</b>${words}`:
+   tab==='basics'?heading+`<b>기초 지식</b>
+    <div class="row wrap">${foundationLinks(forConcept(id),esc)}</div>
+    <a href="#foundations" class="textlink">기초 지식맵 전체 보기</a>
+    <a href="#map/${id}" class="textlink">이 개념의 네 관점 보기</a>`:
+   tab==='words'?heading+`<b>관련 개념</b>${words}<a href="#map/${id}" class="textlink">이 개념의 네 관점 보기</a>`:
    hasLab(id)?simulator(id,session.settings??[]):
    c.figure.interactive?illustration(id,Number(session.figure??0)):title+`<p>${esc(c.ex)}</p>${practice(c)}`
   tools.innerHTML=`<header class="row spread"><b>학습 도구</b>${icon('close-tools','close','학습 도구 접기')}</header>
-   <div class="book-tabs">${[['sim','lab','실험'],['words','book','개념'],['memo','pen','메모']].map(([k,key,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${I(key,15)}${t}</button>`).join('')}</div>
+   <div class="book-tabs">${[['sim','lab','실험'],['basics','book','기초 지식'],['words','blocks','관련 개념'],['memo','pen','메모']].map(([k,key,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${I(key,15)}${t}</button>`).join('')}</div>
    <div class="tool-body">${panel}</div>`
   if(tab==='sim'&&c.figure.interactive&&!hasLab(id)){
    bindIllustration(id,tools,i=>{session.figure=i})

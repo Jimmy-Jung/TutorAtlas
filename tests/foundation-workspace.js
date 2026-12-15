@@ -24,6 +24,24 @@ async page=>{
   await next.waitFor()
   check(Math.abs((await next.boundingBox()).y-y)<2,'펼친 기초 설명과 위치 복원')
   check(await length.inputValue()==='2','실험 복원')
+  const tools=reader.getByRole('complementary',{name:'학습 도구'})
+  await reader.getByRole('button',{name:'학습 도구 열기'}).click()
+  for(const name of ['실험','관련 개념','메모','기초 지식']){
+   await tools.getByRole('button',{name,exact:true}).click()
+   if(name==='메모')await tools.getByLabel('이 절의 메모').fill('길이 두 배')
+  }
+  await tools.getByRole('link',{name:'벡터의 길이와 방향'}).click()
+  await link('읽던 교재로 돌아가기').first().click()
+  await tools.getByRole('button',{name:'메모',exact:true}).click()
+  check(await tools.getByLabel('이 절의 메모').inputValue()==='길이 두 배','메모 보존')
+  for(const [route,label] of [['project/2','실전 프로젝트'],['evidence/1','근거 찾기']]){
+   await reader.goto(root+'#'+route)
+   const entry=reader.getByRole('main').getByRole('link',{name:'벡터의 길이와 방향',exact:true})
+   await entry.click()
+   await link(label+'로 돌아가기').first().click()
+   await entry.waitFor()
+   check(reader.url().endsWith('#'+route),label+' 돌아가기')
+  }
   check(!errors.length,errors.join(', '))
   return '기초 지식맵과 원래 학습 화면 복원 통과'
  }catch(e){throw Error(reader.url()+' '+e.message+' '+errors.join(', '))}

@@ -1,5 +1,5 @@
 // JunyoungJung · 2026-12-14
-import {showFoundations,forConcept} from './foundations.js'
+import {showFoundations,forConcept,projectFoundations} from './foundations.js'
 import {conceptMap} from './knowledge-map.js'
 import {showEvidence} from './evidence.js'
 import {retrievalExperiment,bindRetrievalExperiment} from './retrieval-lab.js'
@@ -257,7 +257,7 @@ function render(){
  if(page==='read'&&!book.byId.has(arg))arg=C[0].id
  if(page==='learn'&&!course[arg])arg=resume(guideProgress)
  currentKey=page==='map'&&view!=='map'?'map/'+view:page+(arg===null?'':'/'+arg)
- activeSession=studySession(currentKey)
+ activeSession=studySession(page==='map'&&view==='map'?'map':currentKey)
  if(page==='book'&&arg===historyBook.last&&activeSession.y==null)Object.assign(activeSession,historyBook.view)
  if((page==='learn'||page==='book')&&location.hash!=='#'+currentKey)history.replaceState(null,'','#'+currentKey)
  if(['book','learn','read'].includes(lastModule)&&['project','lab','sim'].includes(page))referenceFrom=from
@@ -289,7 +289,11 @@ function atlas(){
   </div>`
  $$('.atlas-head .toggle button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('sel'))))
  if(view==='folders')draw()
- else conceptMap($('#concept-map'),book,activeSession,esc,draw)
+ else conceptMap($('#concept-map'),book,activeSession,esc,draw,id=>{
+  currentKey='map/'+id
+  history.replaceState(null,'','#'+currentKey)
+  $('#workspace-rail [aria-current]').href=location.hash
+ })
 }
 const exchange=`<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="요청과 응답"><path d="M7 4v16m-4-4 4 4 4-4M17 20V4m-4 4 4-4 4 4"/></svg>`
 const layerLink=(id,label)=>link('read/'+id,label,'term')
@@ -413,9 +417,9 @@ function reader(sectionId=arg){
  const paragraphs=text=>esc(text).split(/\n\n+/).map(t=>`<p>${t}</p>`).join('')
  const foundation=lessonLinks?.foundation
  const basics=forConcept(id).map(t=>`<details class="extra foundation"><summary>기초 설명 · ${esc(t.title)}</summary>
-  ${paragraphs(t.body)}
+  ${t.body.split(/\n\n+/).map(part=>part.startsWith('## ')?`<h3>${esc(part.slice(3))}</h3>`:paragraphs(part)).join('')}
   ${lessonLinks?.prerequisites.length?`<div class="row wrap">선수 지식 ${lessonLinks.prerequisites.map(i=>pill(conceptFor(i))).join('')}</div>`:''}
-  ${link('foundations/'+t.id,'기초 지식맵에서 이어 보기','textlink')}</details>`).join('')
+  ${t.domain==='math'?'<p>그림의 입력을 바꾸며 계산을 확인해 보세요.</p>':''}${link('foundations/'+t.id,'기초 지식맵에서 이어 보기','textlink')}</details>`).join('')
  const how=id===70?vectorExperiment()+basics+paragraphs(c.how)+`
   <h3>같은 계산을 Python으로 확인하기</h3>
   ${codeSnippet(70,'vectors.py · Python 3',foundation.code)}`
@@ -428,7 +432,7 @@ function reader(sectionId=arg){
  const words=c.peerIDs.map(i=>btn('word:'+i,esc(conceptFor(i).title)+I('plus',13),'term-tip')).join('')
  const note=`<textarea id="note" aria-label="개념 메모" placeholder="헷갈리는 점과 실험 결과를 적어 두세요. 이 브라우저에 자동 저장됩니다.">${esc(state.notes[id]||'')}</textarea>`
  if(page==='book'){
-  const extras=link('project/'+study,'V'+study+' 프로젝트','btn')+
+  const extras=link('map/'+id,'지식맵에서 보기','btn')+link('project/'+study,'V'+study+' 프로젝트','btn')+
    (sim>=0?link('sim/'+sim,simNames[sim]+' 실험','btn'):'')+
    (unit>=0?link('learn/'+unit,'입문 수업 · '+course[unit].name,'btn'):'')+
    btn('ask:'+id,'이 개념으로 질문하기','btn')
@@ -444,7 +448,7 @@ function reader(sectionId=arg){
  }else{
  main.innerHTML=`<article class="reading">
  <div class="row spread wrap">${returnLink||(view==='folders'&&treeState.selected===id?link('map/folders',I('back',16)+'폴더 구조로 돌아가기','textlink'):link('concept',I('back',16)+'개념 사전','textlink'))}
-  <div class="row wrap">${back==='book/'+id?'':link('book/'+id,I('book',15)+'교재에서 읽기','textlink')}${star}</div>
+  <div class="row wrap">${back==='book/'+id?'':link('book/'+id,I('book',15)+'교재에서 읽기','textlink')}${link('map/'+id,'지식맵에서 보기','textlink')}${star}</div>
  </div>
  <div class="row eyebrow-line">${groupIcon(c.m)} ${m[0]} ${tag(c.p)}<small>${sequence.length<C.length?'선택 목록 ':''}${position+1} / ${sequence.length}</small></div>
  <div class="row spread"><h1>${esc(c.name)}</h1><button class="textlink contents" data-action="contents" aria-haspopup="dialog">${I('menu',16)}목차</button></div>
@@ -502,7 +506,7 @@ function projects(){
  main.innerHTML=section('실전 프로젝트','강의에 관한 질문 하나에서 시작해 AI 학습 튜터를 단계별로 확장합니다.')+
  `${link('learn/'+course.findIndex(c=>c.v===i),I('cap')+'V'+i+' 수업부터 살펴보기','textlink return-study')}<div class="versions">${V.map((x,j)=>link('project/'+j,'V'+j+(x[4].split('|').every((_,a)=>state.tasks[j+'-'+a])?' ✓':''),j===i?'active':'')).join('')}</div><section class="panel roomy"><h2>${v[0]}</h2><p>${v[1]}</p>${flow(v[2])}<small>기술 스택　${v[3]}</small>
  <h3>${i?'이번 단계에서 추가할 기능':'첫 실험'} </h3>${v[4].split('|').map((x,j)=>`<label class="task"><input type="checkbox" data-task="${i}-${j}" ${state.tasks[i+'-'+j]?'checked':''}>${x}</label>`).join('')}
- <div class="callout"><b>완료 기준</b><br>${v[5]}</div><b>막히는 지점</b><p>${v[6]}</p><div class="row wrap">${btn('example:'+i,I('play',15)+'예제로 실습하기','primary')}${v[7].map(n=>link('concept/'+n,M[n][0],'chip')).join('')}</div></section>${lesson(i)}${choose()}<div class="row spread top">${i>0?link('project/'+(i-1),'← 이전 단계','btn'):'<span></span>'}${i<7?link('project/'+(i+1),'다음 단계 →','btn'):link('mine','학습 현황','btn')}</div>`
+ <div class="callout"><b>완료 기준</b><br>${v[5]}</div><b>막히는 지점</b><p>${v[6]}</p><div class="row wrap">${btn('example:'+i,I('play',15)+'예제로 실습하기','primary')}${v[7].map(n=>link('concept/'+n,M[n][0],'chip')).join('')}</div></section>${projectFoundations([i],esc)}${lesson(i)}${choose()}<div class="row spread top">${i>0?link('project/'+(i-1),'← 이전 단계','btn'):'<span></span>'}${i<7?link('project/'+(i+1),'다음 단계 →','btn'):link('mine','학습 현황','btn')}</div>`
  $$('[data-task]').forEach(e=>e.onchange=()=>{state.tasks[e.dataset.task]=e.checked;persist();projects()})
 }
 function catalog(rows,label,detail){

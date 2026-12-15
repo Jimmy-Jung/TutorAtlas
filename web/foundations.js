@@ -43,3 +43,12 @@ export function showFoundations(main,id,origin,book,esc){
  </article>${navigation}`)
  lesson.bindLesson(page.querySelector('.foundation-lesson'),topic,state)
 }
+
+export function projectFoundations(projects,esc){
+ const relevant=topics.filter(t=>t.projects.some(p=>projects.includes(p)))
+ if(!relevant.length)return ''
+ return `<nav class="foundation-path" aria-label="실습의 기초 지식">
+  <a href="#foundations" class="textlink">기초 지식맵</a>
+  <div class="row wrap">${foundationLinks(relevant,esc)}</div>
+ </nav>`
+}
