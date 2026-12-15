@@ -60,3 +60,80 @@ def test_conflict_preserves_the_original(server):
         assert conflict.status_code == 409
         assert "시도 번호" in conflict.json()["detail"]
         assert client.get("/turns").json() == [first.json()]
+
+
+@pytest.fixture(params=["V2", "cosine", "Qdrant"])
+def method(request):
+    return request.param
+
+
+@pytest.fixture
+def reader(method, tmp_path):
+    from vector_search import textbook
+
+    with textbook(method, tmp_path / "v2.db") as app, TestClient(app) as client:
+        print(f"\n{method}", end=" · ")
+        yield client
+
+
+def describe(turn, single, expected):
+    rows = turn["candidates"]
+    metric = "rrf" if "rrf" in rows[0] else "semantic"
+    ranking = " → ".join(f"{row['id']}({row[metric]:.6f})" for row in rows)
+    sources = ", ".join(cite["id"] for cite in turn["citations"])
+    kept = {row["id"] for row in single["candidates"]}
+    missing = ", ".join(source for source in expected if source not in kept)
+    return f"{turn['question']} · {metric} {ranking} · 인용 {sources} · 1건만 반환하면 {missing} 누락"
+
+
+def test_same_question_and_sources(reader):
+    turn = reader.post("/turns", json=ATTEMPT).json()
+    assert turn["embedding"] == [1, 1, 1, 0, 0]
+    assert [row["id"] for row in turn["candidates"]] == ["12-1", "12-2"]
+    assert [row["semantic"] for row in turn["candidates"]] == pytest.approx([0.81649658] * 2)
+    assert [cite["id"] for cite in turn["citations"]] == ["12-1", "12-2"]
+    for cite, clue in zip(turn["citations"], ["흡수", "합성"]):
+        assert cite["claim"] in turn["answer"]
+        assert clue in reader.get(cite["url"]).json()["text"]
+    assert turn["evaluation"] == {"retrieved": True, "grounded": True}
+    assert reader.get("/turns").json() == [turn]
+    assert reader.get("/passages/99-1").status_code == 404
+    single = reader.get("/experiments?limit=1").json()
+    assert single["candidates"] == turn["candidates"][:1]
+    assert single["citations"] == []
+    assert single["evaluation"] == {"retrieved": False, "grounded": None}
+    print(describe(turn, single, ["12-1", "12-2"]))
+
+
+def test_no_concept_returns_no_sources(reader):
+    vague = {**ATTEMPT, "question": "방금 그 과정을 교재와 함께 설명해 줘."}
+    turn = reader.post("/turns", json=vague).json()
+    assert turn["candidates"] == turn["citations"] == []
+    assert "자막" in turn["answer"]
+    print(turn["question"], "· 후보와 인용 없음")
+
+
+def test_transport_rank_and_missing_evidence(reader, method):
+    from lesson import REVIEW
+
+    question = REVIEW["question"]
+    turn = reader.post("/turns", json={**ATTEMPT, "question": question}).json()
+    rows = turn["candidates"]
+    assert [cite["id"] for cite in turn["citations"]] == ["12-2", "13-2"]
+    assert "체관" in turn["answer"]
+    assert turn["evaluation"] == {"retrieved": True, "grounded": True}
+    single = reader.get("/review?reveal=true").json()["B"]
+    assert single["candidates"] == rows[:1]
+    assert single["citations"] == []
+    assert single["evaluation"] == {"retrieved": False, "grounded": None}
+    assert "근거" in single["answer"]
+    summary = describe(turn, single, REVIEW["expected"])
+    print(summary)
+    if method == "V2":
+        assert [row["id"] for row in rows] == ["12-2", "13-2"]
+        assert [row["rrf"] for row in rows] == pytest.approx([0.032522475] * 2)
+        assert "13-2 누락" in summary
+    else:
+        assert [row["id"] for row in rows] == ["13-2", "12-2"]
+        assert [row["semantic"] for row in rows] == pytest.approx([1, 0.81649658])
+        assert "12-2 누락" in summary
