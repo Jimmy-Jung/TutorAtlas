@@ -33,6 +33,16 @@ macOS에서는 uv 설치 후 Finder에서 [Start.command](Start.command)를 두 
 
 uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준비합니다. 처음 내려받을 때는 인터넷 연결이 필요합니다. 별도의 프런트엔드 빌드나 Node.js 설치 없이 교재를 읽을 수 있습니다.
 
+## 어디서 시작할까?
+
+| 학습 경로 | 첫 활동 |
+| --- | --- |
+| [전체 이해](https://jimmy-jung.github.io/TutorAtlas/#map/103) | **요청 흐름**에서 학생 질문부터 자막 조회, 교재 검색, 결과 재전달과 최종 응답까지 따라갑니다. |
+| [체계적 학습](https://jimmy-jung.github.io/TutorAtlas/#book/5) | 소프트맥스에서 **기초 설명 · 지수와 로그**를 펼치고 **기초 지식맵에서 이어 보기**로 점수를 바꿔 봅니다. |
+| [실전 구현](https://jimmy-jung.github.io/TutorAtlas/#project/1) | V1에서 HTTP 요청과 응답을 열고 같은 질문을 다시 보내면 몇 건이 저장될지 예측합니다. |
+
+[기초 지식맵](https://jimmy-jung.github.io/TutorAtlas/#foundations)에서는 수학, Python, 서버 주제를 바로 열 수 있습니다. 교재의 **학습 도구 → 기초 지식**이나 실전 프로젝트에서 출발했다면 위쪽의 돌아가기 링크로 같은 탭에서 읽던 위치와 실험을 이어 가세요. 정답이나 이수 여부와 관계없이 어느 경로든 열립니다.
+
 ## 광합성 질문으로 근거 찾기
 
 교재를 열고 상단 **근거 찾기**를 선택하세요. [V0·V1의 답변 확인](http://127.0.0.1:8765/#evidence/0)에서 벡터 비교와 검색 실험을 거쳐 V2를 직접 구현하고, 처음 보는 질문에서 검색과 인용을 따로 평가합니다. 교재와 같은 버전의 저장소에서 실행하세요. 배포 전에도 로컬에서 진행할 수 있습니다.
@@ -59,7 +69,7 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 | --- | --- |
 | 한글 질문이 토큰과 벡터로 바뀌는 과정을 직접 따라가기 | [입문 수업 12개](https://jimmy-jung.github.io/TutorAtlas/#learn/0) |
 | 모델의 원리부터 서비스 운영까지 순서대로 읽기 | [교재 11부 42장 196절](https://jimmy-jung.github.io/TutorAtlas/#book/2) |
-| 질문이 앱, 검색 도구, 모델을 오가는 순서 보기 | [지식맵](https://jimmy-jung.github.io/TutorAtlas/#map) → **요청 흐름 보기** |
+| 질문이 앱, 검색 도구, 모델을 오가는 순서 보기 | [지식맵](https://jimmy-jung.github.io/TutorAtlas/#map) → **요청 흐름** |
 | 지시문 작성부터 응답 평가까지 단계별로 설계하기 | [실전 프로젝트 V0~V7](https://jimmy-jung.github.io/TutorAtlas/#project/0) |
 
 [사용 가이드](docs/guide.md)에서 목차 검색, 메모, 학습 기록과 개념별 실험 방법을 확인할 수 있습니다.
@@ -95,6 +105,8 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 정적 미리보기는 저장소 루트에서 `python3 build_book.py --output "$OUTPUT_DIR"`로 생성합니다. `OUTPUT_DIR`에는 원본과 분리한 전용 출력 폴더를 지정합니다. 로컬 서버는 시작할 때 같은 생성기를 실행합니다. 새 웹 자산은 생성기의 `PUBLIC_ASSETS`에 등록하세요. `python3 -m unittest discover -s tests`와 `BOOK_SITE="$OUTPUT_DIR" node --test tests/*.test.mjs`로 원본과 정적 교재를 검사합니다.
 
 V0~V2의 시작 코드와 테스트, 모범 구현은 [실전 프로젝트](practice/README.md)에서 수정하세요. [발췌 목록](practice_excerpts.py)에 등록한 파일과 각 단계 README의 시작 코드 테스트 명령을 생성기가 가져옵니다. Python 가상 환경에서 `python3 -m pip install -r practice/requirements.txt` 후 `python3 -m pytest -q practice`로 완성 코드를 검증합니다. Chrome으로 로컬 서버나 정적 미리보기를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/practice-excerpts.js`를 실행하면 실습 순서와 복사 결과도 확인할 수 있습니다.
+
+기초 원고와 연결은 [분야별 목록과 본문](content/foundations/), 실행 코드는 [기초 예제](practice/foundations/)에서 관리합니다. 생성기는 목록의 `source`와 `example`에 각각 `.md`와 `.py`를 붙여 읽습니다. `concepts`와 `projects`는 연결할 개념 ID와 실습 단계 번호, `prerequisites`는 먼저 살펴볼 기초 주제 ID입니다. Chrome에서 정적 미리보기를 연 Playwright CLI 세션으로 `playwright-cli run-code --filename=tests/learning-workspace.js`와 `playwright-cli run-code --filename=tests/foundation-workspace.js`를 실행해 관점 전환, 실습 연결, 읽던 위치와 조건 복원을 확인하세요.
 
 교재 오류를 제보할 때는 절 번호와 문제가 된 문장을, 동작 오류에는 실행 환경과 재현 순서를 함께 적어 주세요.
 
