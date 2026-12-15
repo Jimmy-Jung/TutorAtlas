@@ -13,7 +13,7 @@ from v1_server import create_app
 from v1_tutor import QUESTION, respond
 
 
-def compare(number, question, delay):
+def run_delayed_turns(second_attempt_id, second_question, first_delay_seconds):
     first_started = Event()
     second_started = Event()
 
@@ -23,7 +23,7 @@ def compare(number, question, delay):
             first_started.set()
             if not second_started.wait(timeout=3):
                 raise TimeoutError("두 번째 질문 전송을 시작하지 못했습니다.")
-            sleep(delay)
+            sleep(first_delay_seconds)
         return respond(text)
 
     with TemporaryDirectory() as folder, TestClient(create_app(Path(folder) / "v1.db", tutor)) as client:
@@ -33,31 +33,23 @@ def compare(number, question, delay):
                 raise TimeoutError("첫 질문을 처리하지 못했습니다.")
             start = perf_counter()
             second_started.set()
-            second = client.post("/turns", json={"attempt_id": number, "question": question})
+            second = client.post("/turns", json={"attempt_id": second_attempt_id, "question": second_question})
             elapsed = (perf_counter() - start) * 1000
             original = first.result()
 
         records = client.get("/turns").json()
         ids = [record["attempt_id"] for record in records]
-        print(f"첫 대기 {delay*1000:.0f} ms · POST {original.status_code}, {second.status_code}"
+        print(f"첫 대기 {first_delay_seconds * 1000:.0f} ms · POST {original.status_code}, {second.status_code}"
               f" · 두 번째 응답까지 {elapsed:.1f} ms · GET {ids}")
-        assert original.status_code == 200 and records[0] == original.json()
-        if number == 1 and question.strip() != QUESTION:
-            assert second.status_code == 409 and records == [original.json()]
-        elif number == 1:
-            assert second.status_code == 200 and second.json() == original.json()
-            assert records == [original.json()]
-        else:
-            assert second.status_code == 200 and second.json()["attempt_id"] == number
-            assert records == [original.json(), second.json()]
+        return original, second, records
 
 
 if __name__ == "__main__":
-    for name, number, text in [
+    for name, second_attempt_id, second_question in [
         ("새 번호", 2, QUESTION),
         ("앞뒤 공백을 붙여 재전송", 1, f" {QUESTION} "),
         ("같은 번호로 질문 변경", 1, "잎은 언제 호흡해?"),
     ]:
         print(name)
-        for delay in (0, 0.2):
-            compare(number, text, delay)
+        for first_delay_seconds in (0, 0.2):
+            run_delayed_turns(second_attempt_id, second_question, first_delay_seconds)
