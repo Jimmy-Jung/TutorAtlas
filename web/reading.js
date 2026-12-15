@@ -1,12 +1,24 @@
 // JunyoungJung · 2026-12-14
-// 개념 순번은 진도와 북마크에도 사용한다. 인접한 목차를 관련 지식으로 추정하지 않는다.
-export function attachReading(concepts, source) {
+// 사전의 마지막 열은 #read, #book, 학습 기록에서 공유하는 고정 ID다.
+// 기존 해설의 001은 ID 0이다. 행의 위치나 표시용 절 번호에서 ID를 계산하지 않는다.
+export function loadConcepts(handbook, source) {
+  const concepts=new Map()
+  let group=0
+  for(const line of handbook.split('\n')){
+    if(line.startsWith('## '))group=Number(line.slice(3,5))-1
+    if(!/^\| .+ \| P\d \|/.test(line))continue
+    const [name,p,def,ex,key]=line.split('|').slice(1).map(x=>x.trim())
+    const id=Number(key)
+    if(!/^\d+$/.test(key)||!Number.isSafeInteger(id))throw Error('사전 개념 ID 오류: '+name)
+    if(concepts.has(id))throw Error('사전 개념 ID 중복: '+id+' '+name)
+    concepts.set(id,{id,name,p,def,ex,m:group})
+  }
   const sections = source.split(/^## /m).slice(1)
   for (const section of sections) {
     const [head, ...blocks] = section.trim().split(/^### /m)
     const [label, name] = head.trim().split(' · ')
     const [number, title] = label.split('. ')
-    const c=concepts[Number(number)-1]
+    const c=concepts.get(Number(number)-1)
     if (!c || c.title || c.name!==name) throw new Error('개념 번호를 확인하세요. '+number)
     const parts = Object.fromEntries(blocks.map((part,index) => {
       const cut=part.indexOf('\n')
@@ -21,11 +33,17 @@ export function attachReading(concepts, source) {
     const peerIDs=Array.from((parts['관련 개념']??'').matchAll(/#read\/(\d+)\)/g), m=>Number(m[1]))
     const sources=Array.from((parts['심화 학습 자료']??'').matchAll(/^- \[(.+?)\]\((https:[^\s]+)\)$/gm),m=>[m[1],m[2]])
     if (!title || !why || !how || !application || !check[0] || !check[1] || route.length<2 || !sources.length ||
-        !peerIDs.length || peerIDs.some(id=>!concepts[id] || id===c.id)) throw new Error('해설 구성을 확인하세요. '+number)
+        !peerIDs.length) throw new Error('해설 구성을 확인하세요. '+number)
+    for(const id of peerIDs){
+      if(!concepts.has(id)||id===c.id)throw Error(name+' 관련 개념 링크 오류: #read/'+id)
+    }
     const search=[c.name,title,c.def,c.ex,why,how,application,question,...route].join(' ').toLowerCase()
     Object.assign(c,{title,why,how,application,check,route,peerIDs,sources,search})
   }
-  if(concepts.some(c=>!c.title))throw new Error('해설 누락')
+  const entries=[...concepts.values()]
+  const missing=entries.find(c=>!c.title)
+  if(missing)throw new Error('해설 누락: '+missing.id+' '+missing.name)
+  return entries
 }
 
 // 실습 목표가 해당 개념과 직접 맞을 때만 표시한다.

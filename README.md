@@ -89,12 +89,14 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 | 변경할 내용 | 관련 파일 |
 | --- | --- |
 | 개념 정의, 상세 해설, 이해 확인, 출처 | [Handbook.md](web/Handbook.md) · [DeepDive.md](web/DeepDive.md) · [references.md](web/references.md) |
-| 교재 순서와 절별 도입 질문 | [chapters.js](web/chapters.js) · [book.js](web/book.js) |
+| 교재 순서와 절별 도입 질문 | [chapters.js](web/chapters.js) · [outline.js](web/outline.js) |
 | 절별 흐름 예시와 부별 사례 판단 | [flow-examples.js](web/flow-examples.js) · [part-review.js](web/part-review.js) |
 | 수업, 그림과 실험 | [course.js](web/course.js) · [cases.js](web/cases.js) · [figures.js](web/figures.js) · [loop-demo.js](web/loop-demo.js) |
 | 로컬 서버와 CLI 연동 | [server.py](server.py) · [providers.py](providers.py) |
 
-개념 ID는 학습 기록과 링크에 쓰입니다. 기존 사전 항목의 순서를 유지하고, 교재 순서만 바꿀 때는 `chapters.js`를 수정하세요. 예를 들어 교재 1.1절은 사전의 세 번째 항목이므로 URL은 `#book/2`입니다.
+사전의 마지막 열에 적은 **개념 ID**는 교재와 사전 링크, 학습 기록이 함께 사용합니다. 사전의 행이나 `chapters.js`의 목차 순서를 바꿀 때도 기존 ID를 유지하세요. 예를 들어 토큰과 토크나이저는 어디로 옮겨도 `#book/2`와 `#read/2`로 열립니다. 새 개념에는 쓰지 않은 정수 ID를 부여하고 목차와 그림, 흐름 예시에도 같은 ID를 사용하세요. 해설 번호는 기존 형식에 맞게 ID에 1을 더합니다.
+
+`node --test tests/concepts.test.mjs`로 [기존 196개 개념](tests/legacy-concepts.tsv)의 대응과 중복·누락 검사를 실행합니다. 로컬에서 교재를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/reading-records.js`를 실행하면 별도 브라우저 환경에서 새 절을 넣고 순서를 바꾼 뒤 링크와 학습 기록을 확인합니다.
 
 상세 해설은 절마다 `왜 필요한가`, `시스템 안의 위치`, `동작 원리`, `학습 튜터 사례`, `이해 확인`, `관련 개념`, `심화 학습 자료`로 구성합니다. 소제목 앞에는 사전 번호와 절 안의 순번을 붙입니다. 예를 들어 토큰과 토크나이저의 첫 소제목은 `### 003.1 왜 필요한가`입니다. **시스템 안의 위치**에 적은 단계 순서에 맞춰 `flow-examples.js`에 아이콘과 짧은 예시를 둡니다. **이해 확인**의 첫 문단은 질문으로, 빈 줄 뒤의 문단은 펼쳐 보는 해설로 표시됩니다. 각 절의 영문 개념 이름은 사전과 같아야 합니다.
 

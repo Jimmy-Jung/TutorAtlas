@@ -1,32 +1,24 @@
 // JunyoungJung · 2026-12-14
 import {navigation,rememberTab} from './navigation.js'
 import {scrollReader} from './scroll-reader.js'
-import {makeBook,historyBook,bookLink,bookArticle,setupBook,closeShelf,rememberSection} from './book.js?v=3'
+import {makeBook,historyBook,bookLink,bookArticle,setupBook,closeShelf,rememberSection} from './book.js?v=4'
 import {lectureRun} from './loop-demo.js?v=2'
 import {course,prompts} from './course.js?v=2'
-import {showCourse,continueLink,resume} from './guide.js?v=2'
+import {showCourse,continueLink,resume} from './guide.js?v=4'
 import {studySession,captureReading,restoreReading} from './study.js?v=3'
 import {flowExamples} from './flow-examples.js'
 import {addPartReview} from './part-review.js'
 import {illustration,bindIllustration,figureIndex} from './figures.js?v=2'
 import {modules as M,versions as V,steps,diagrams,issues} from './data.js?v=2'
-import {attachReading,simulatorFor,sampleFor} from './reading.js?v=2'
+import {loadConcepts,simulatorFor,sampleFor} from './reading.js?v=4'
 import {examples} from './examples.js?v=2'
 import {icon as I} from './icons.js?v=3'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 // 원고 형식이 달라진 개정판은 이전 정적 캐시와 구별한다.
-const [md,refs,details]=await Promise.all(['Handbook.md?v=2','references.md','DeepDive.md?v=2'].map(s=>fetch(s).then(r=>r.text())))
-let group=0
-const C=[]
-for(const l of md.split('\n')){
- if(l.startsWith('## '))group=Number(l.slice(3,5))-1
- if(!/^\| .+ \| P\d \|/.test(l))continue
- const [name,p,def,ex]=l.split('|').slice(1,5).map(x=>x.trim())
- if(name==='Observability')group=10
- C.push({name,p,def,ex,m:group,id:C.length})
-}
-attachReading(C,details)
+const [md,refs,details]=await Promise.all(['Handbook.md?v=3','references.md','DeepDive.md?v=2'].map(s=>fetch(s).then(r=>r.text())))
+const C=loadConcepts(md,details)
 const book=makeBook(C)
+const conceptFor=id=>book.byId.get(id)?.concept
 for(const c of C){
  c.figure=figureIndex(c.id)
  c.search+=' '+c.figure.search
@@ -169,11 +161,11 @@ history.scrollRestoration='manual'
 let activeSession, currentKey, referenceFrom
 function glossaryPreview(id,contents){
  if(id===null)return modal(contents)
- const c=C[id]
+ const c=conceptFor(id)
  modal(`<h2>${esc(c.title)}</h2><p class="purple">${esc(c.name)}</p><p>${esc(c.def)}</p><div class="callout">${esc(c.why)}</div><div class="row wrap">${btn('close','읽던 곳으로','primary')}${link('read/'+id,'개념 자세히 보기 '+I('arrow',15),'btn')}</div>`)
 }
 function learn(){
- showCourse({main,index:arg,record:guideProgress,save:saveCourse,concepts:C,glossary:glossaryPreview,projectCode:lesson})
+ showCourse({main,index:arg,record:guideProgress,save:saveCourse,conceptFor,glossary:glossaryPreview,projectCode:lesson})
 }
 // 교재의 본문 위치는 탭을 닫았다 돌아와도 이어 읽을 수 있게 보관한다.
 let bookTimer,pager,workspace
@@ -253,6 +245,7 @@ function render(){
  }
  arg=arg!==undefined&&/^\d+$/.test(arg)?Number(arg):null
  if(page==='book'&&!book.byId.has(arg))arg=book.byId.has(historyBook.last)?historyBook.last:book.sections[0].id
+ if(page==='read'&&!book.byId.has(arg))arg=C[0].id
  if(page==='learn'&&!course[arg])arg=resume(guideProgress)
  currentKey=page==='map'&&view!=='map'?'map/'+view:page+(arg===null?'':'/'+arg)
  activeSession=studySession(currentKey)
@@ -262,7 +255,7 @@ function render(){
  else if(!['project','lab','sim'].includes(page))referenceFrom=null
  step=page==='map'&&view==='map'?activeSession.step??-1:-1
  zoom=page==='map'?activeSession.zoom??1:1
- document.title=page==='book'?book.byId.get(arg).label+' '+C[arg].title+' · Tutor Atlas':'Tutor Atlas · AI Tutor Engineering'
+ document.title=page==='book'?book.byId.get(arg).label+' '+conceptFor(arg).title+' · Tutor Atlas':'Tutor Atlas · AI Tutor Engineering'
  workspaceHeader();pages[page]()
  if(referenceFrom)main.insertAdjacentHTML('afterbegin',link(referenceFrom,I('back',16)+'읽던 '+(referenceFrom.startsWith('learn')?'수업':referenceFrom.startsWith('book')?'교재':'개념')+'으로','textlink return-study'))
  if(page==='book'){saveBookView();return}
@@ -390,11 +383,11 @@ function readingSummary(c,paragraphs){
  </div>`
 }
 function reader(sectionId=arg){
- const c=C[sectionId]||C[0],m=M[c.m],id=c.id
+ const c=conceptFor(sectionId),m=M[c.m],id=c.id
  const sequence=activeSession.sequence?.includes(id)?activeSession.sequence:C.map(c=>c.id)
  const position=sequence.indexOf(id)
  const adjacent=(offset,label)=>{
-  const target=C[sequence[position+offset]]
+  const target=conceptFor(sequence[position+offset])
   return target?link('read/'+target.id,`<span><small>${label}</small><b>${esc(target.title)}</b></span>`,'btn'):''
  }
  const unit=course.findIndex(unit=>unit.ids.includes(id))
@@ -408,7 +401,7 @@ function reader(sectionId=arg){
  const back=activeSession.from
  const returnLink=back?link(back,I('back',16)+(back.startsWith('book')?'교재로 돌아가기':back.startsWith('learn')?'수업으로 돌아가기':back==='map/folders'?'폴더 구조로 돌아가기':back.startsWith('map')?'지식맵으로 돌아가기':'이전 자료로 돌아가기'),'textlink'):''
  const star=btn('star:'+id,I('save',16)+(state.saved.includes(id)?'저장됨':'북마크'),state.saved.includes(id)?'btn active':'btn')
- const words=c.peerIDs.map(i=>btn('word:'+i,esc(C[i].title)+I('plus',13),'term-tip')).join('')
+ const words=c.peerIDs.map(i=>btn('word:'+i,esc(conceptFor(i).title)+I('plus',13),'term-tip')).join('')
  const note=`<textarea id="note" aria-label="개념 메모" placeholder="헷갈리는 점과 실험 결과를 적어 두세요. 이 브라우저에 자동 저장됩니다.">${esc(state.notes[id]||'')}</textarea>`
  if(page==='book'){
   const extras=link('project/'+study,'V'+study+' 프로젝트','btn')+
@@ -732,8 +725,8 @@ document.addEventListener('click',async e=>{
  case 'search':search();break
  case 'connections':connections();break
  case 'refresh':b.textContent='확인 중…';await connect();if(D.open)connections();break
- case 'help':modal(`<h2>Tutor Atlas 사용법</h2><p>교재 읽기에서는 196개 절을 순서대로 읽습니다. 목차에서 원하는 절을 고르거나 마지막으로 읽던 곳에서 계속하세요. 입문 수업은 12개 사례로 전체 흐름을 먼저 익힙니다. 원리와 실험 조건을 바꿔 보고 확인 문제를 맞히면 해당 수업이 완료됩니다.</p>${continueLink(guideProgress)}<p>지식맵의 폴더 구조에서 개념 사전 전체를 펼치거나 검색할 수 있습니다. 계층도에서 요청 순서를 살펴보고 관심 영역을 누르세요. ⌘ K로 기술 용어와 증상을 찾을 수 있습니다.</p><div class="callout">P0 · 시작 전 필수<br>P1 · 구현하며 학습<br>P2 · 목적 파악<br>P3 · 필요할 때 심화</div><p>시뮬레이터는 예시 값으로 작동합니다. ${localCLI?'Playground의 실행 버튼을 누르면 선택한 CLI에 입력을 보냅니다.':'온라인 Playground에서는 프롬프트를 작성하고 복사할 수 있습니다. 모델 실행은 로컬 앱에서 지원합니다.'} 진도와 메모는 이 브라우저에 저장됩니다.</p><p>JunyoungJung · 2026-12-14</p>${link('project/0','V0부터 시작하기','primary')}`);break
- case 'safety':modal(`<h2>Security · 보안</h2><p>학생의 요청이 들어와 기록으로 남을 때까지 각 단계의 권한과 데이터 범위를 확인합니다.</p>${[19,120,121,139,192,193,194].map(id=>link('read/'+id,C[id].name+' · '+C[id].title+I('chev',14),'result')).join('')}`);break
+ case 'help':modal(`<h2>Tutor Atlas 사용법</h2><p>교재 읽기에서는 ${book.sections.length}개 절을 순서대로 읽습니다. 목차에서 원하는 절을 고르거나 마지막으로 읽던 곳에서 계속하세요. 입문 수업은 12개 사례로 전체 흐름을 먼저 익힙니다. 원리와 실험 조건을 바꿔 보고 확인 문제를 맞히면 해당 수업이 완료됩니다.</p>${continueLink(guideProgress)}<p>지식맵의 폴더 구조에서 개념 사전 전체를 펼치거나 검색할 수 있습니다. 계층도에서 요청 순서를 살펴보고 관심 영역을 누르세요. ⌘ K로 기술 용어와 증상을 찾을 수 있습니다.</p><div class="callout">P0 · 시작 전 필수<br>P1 · 구현하며 학습<br>P2 · 목적 파악<br>P3 · 필요할 때 심화</div><p>시뮬레이터는 예시 값으로 작동합니다. ${localCLI?'Playground의 실행 버튼을 누르면 선택한 CLI에 입력을 보냅니다.':'온라인 Playground에서는 프롬프트를 작성하고 복사할 수 있습니다. 모델 실행은 로컬 앱에서 지원합니다.'} 진도와 메모는 이 브라우저에 저장됩니다.</p><p>JunyoungJung · 2026-12-14</p>${link('project/0','V0부터 시작하기','primary')}`);break
+ case 'safety':modal(`<h2>Security · 보안</h2><p>학생의 요청이 들어와 기록으로 남을 때까지 각 단계의 권한과 데이터 범위를 확인합니다.</p>${[19,120,121,139,192,193,194].map(id=>link('read/'+id,conceptFor(id).name+' · '+conceptFor(id).title+I('chev',14),'result')).join('')}`);break
  case 'module':openModule(i);break
  case 'folders':case 'graph':{
    const next=cmd==='graph'?'map':cmd
@@ -759,9 +752,9 @@ document.addEventListener('click',async e=>{
    b.innerHTML=I('save',16)+(state.saved.includes(i)?'저장됨':'북마크')
   }
   break
- case 'level':state.progress[C[arg]?.id??0]=v;persist();$$('[data-action^="level:"]').forEach(el=>el.classList.toggle('active',el===b));break
+ case 'level':state.progress[arg]=v;persist();$$('[data-action^="level:"]').forEach(el=>el.classList.toggle('active',el===b));break
  case 'example':if(busy)return toast('실행이 끝난 뒤 예제를 바꿀 수 있습니다.');example(i);break
- case 'ask':if(busy)return toast('실행이 끝난 뒤 질문을 바꿀 수 있습니다.');draft.instructions='iOS 개발자에게 한국어로 설명하는 AI Engineering 학습 멘토입니다.';draft.question=`${C[i].name} 개념을 Swift 개발 경험에 연결해 설명하고 강의와 교재를 활용하는 AI 학습 튜터에 적용할 작은 실험을 제안해 줘.\n\n학습 자료\n${C[i].def}\n${C[i].why}\n${C[i].how}\n${C[i].application}\n${C[i].ex}`;draft.version=null;run=null;location.hash='lab';break
+ case 'ask':if(busy)return toast('실행이 끝난 뒤 질문을 바꿀 수 있습니다.');draft.instructions='iOS 개발자에게 한국어로 설명하는 AI Engineering 학습 멘토입니다.';draft.question=`${conceptFor(i).name} 개념을 Swift 개발 경험에 연결해 설명하고 강의와 교재를 활용하는 AI 학습 튜터에 적용할 작은 실험을 제안해 줘.\n\n학습 자료\n${conceptFor(i).def}\n${conceptFor(i).why}\n${conceptFor(i).how}\n${conceptFor(i).application}\n${conceptFor(i).ex}`;draft.version=null;run=null;location.hash='lab';break
  case 'copy-prompt':
   try{
    await navigator.clipboard.writeText([draft.instructions,draft.question].filter(Boolean).join('\n\n'))

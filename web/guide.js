@@ -39,7 +39,7 @@ function diagram(index,step,example) {
  return example.includes(' → ')?`<div class="chain">${example.split(' → ').map(v=>`<b>${v}</b>`).join(icon('arrow',17))}</div>`:`<strong>${example}</strong>`
 }
 
-export function showCourse({main,index,record,save,concepts,glossary,projectCode}) {
+export function showCourse({main,index,record,save,conceptFor,glossary,projectCode}) {
  if(!course[index]) index=resume(record)
  const c=course[index]
  const local=record[index]??={step:0,variant:0}
@@ -47,7 +47,7 @@ export function showCourse({main,index,record,save,concepts,glossary,projectCode
  save()
  const [question,correct,...answers]=c.quiz
  const next=index+1
- const words=c.ids.map(id=>`<button type="button" class="term-tip" data-word="${id}">${concepts[id].title} ${icon('plus',13)}</button>`).join('')
+ const words=c.ids.map(id=>`<button type="button" class="term-tip" data-word="${id}">${conceptFor(id).title} ${icon('plus',13)}</button>`).join('')
  const stepButtons=c.steps.map(([name],n)=>`<button data-step="${n}"><span>${n+1}</span>${name}</button>`).join('')
  main.innerHTML=`<div class="guide">
  <article>
@@ -75,7 +75,7 @@ export function showCourse({main,index,record,save,concepts,glossary,projectCode
    <div class="row wrap top"><a href="#project/${c.v}" class="btn">V${c.v} 프로젝트 ${icon('arrow',15)}</a>
    ${c.sim!=null?`<a href="#sim/${c.sim}" class="btn">${icon('lab',15)} 시뮬레이터</a>`:''}
    ${index===3?'<button class="btn" data-action="example:0">Playground에서 A와 B 비교</button>':''}</div>
-   ${index>=3?projectCode(c.v):c.ids.map(i=>`<a class="source" href="#read/${i}">${concepts[i].name} 자세히 읽기 ${icon('arrow',15)}</a>`).join('')}
+   ${index>=3?projectCode(c.v):c.ids.map(i=>`<a class="source" href="#read/${i}">${conceptFor(i).name} 자세히 읽기 ${icon('arrow',15)}</a>`).join('')}
   </details>
   <footer class="guide-footer">${index?`<a href="#learn/${index-1}" class="textlink">${icon('back',16)} 이전 수업</a>`:'<span></span>'}
    <a class="primary" id="guide-next"></a></footer>
