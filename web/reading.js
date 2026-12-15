@@ -54,6 +54,19 @@ const practice=[
   [5,6,7], [2,8,86,87,89,91], [72,73,74,75,76,178], [100,101,102,103,104,106,111,123], [148,152,155,156,161]
 ]
 export const simulatorFor=id=>practice.findIndex(set=>set.includes(id))
-export const sampleFor=id=>[
-  [83,85],[12,13,14,16],[74,75,78],[101,103,104,106,111,123],[125,128,129,130,140,141],[148,149,156,161,167],[169,171,173,177,185,189,196],[33,34,37,41,48,57,60,188]
-].findIndex(set=>set.includes(id))
+
+// 같은 단계의 기본 과제와 추가 과제는 한 절에 하나만 연결한다.
+const samples=[
+  {stage:0,ids:[83,85]},
+  {stage:1,ids:[12,13,14,16]},
+  {stage:2,ids:[74,75,78]},
+  {stage:3,ids:[101,103,104,106,111,123]},
+  {stage:4,ids:[125,128,129,130,140,141]},
+  {stage:5,ids:[148,149,156,161,167]},
+  {stage:6,ids:[169,171,173,177,196]},
+  {stage:6,ids:[185,189],variant:'observation'},
+  {stage:7,ids:[33,34,37,41,188]},
+  {stage:7,ids:[48,57,60],variant:'tuning'}
+]
+export const sampleLinkFor=id=>samples.find(sample=>sample.ids.includes(id))
+export const sampleFor=id=>sampleLinkFor(id)?.stage??-1

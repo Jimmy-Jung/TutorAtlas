@@ -19,7 +19,7 @@ import {addLab,hasChapterLab,workshopFor} from './workshop.js?v=7'
 import {addPartReview} from './part-review.js?v=7'
 import {illustration,bindIllustration,figureIndex} from './figures.js?v=7'
 import {modules as M,versions as V,steps,diagrams,issues} from './data.js?v=8'
-import {loadConcepts,simulatorFor,sampleFor} from './reading.js?v=8'
+import {loadConcepts,simulatorFor,sampleFor,sampleLinkFor} from './reading.js?v=8'
 import {examples,observation,tuning} from './examples.js?v=8'
 import {icon as I} from './icons.js?v=7'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
@@ -421,11 +421,12 @@ function reader(sectionId=arg){
  }
  const unit=course.findIndex(unit=>unit.ids.includes(id))
  const iss=issues.findIndex(a=>a[3].split('|').some(v=>c.name.includes(v)))
- const sim=simulatorFor(id),sample=sampleFor(id)
+ const sim=simulatorFor(id)
+ const {stage:sample=-1,variant}=sampleLinkFor(id)??{}
  const lessonLinks=curriculum[id]
  const study=lessonLinks?.project??(sample>=0?sample:m[4])
  const sourceLinks=c.sources.map(([name,url])=>`<a class="source" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${I('link',16)}${esc(name)}${I('external',15)}</a>`).join('')
- const example=[185,189].includes(id)?observation:[48,57,60].includes(id)?tuning:examples[sample]
+ const example=variant?{observation,tuning}[variant]:examples[sample]
  const snippets=sample>=0?`<details class="inline-sample" data-panel="sample"><summary>${I('terminal',16)} ${example[2]} · ${example[0]}</summary>${exampleBody(sample,undefined,example)}</details>`:''
  const paragraphs=text=>esc(text).split(/\n\n+/).map(t=>`<p>${t}</p>`).join('')
  const foundation=lessonLinks?.foundation

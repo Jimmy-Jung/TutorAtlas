@@ -124,6 +124,21 @@ with tempfile.TemporaryDirectory() as folder, TestClient(create_app(Path(folder)
  }
 })
 
+test('실습이 연결된 절은 같은 단계의 기본 과제와 추가 과제를 구분한다',async()=>{
+ const {sampleLinkFor}=await import(new URL('reading.js',site))
+ for(const [ids,stage,variant] of [
+  [[177,196],6,undefined],[[185,189],6,'observation'],
+  [[33,34,37,41,188],7,undefined],[[48,57,60],7,'tuning']
+ ]){
+  for(const id of ids){
+   const link=sampleLinkFor(id)
+   assert.equal(link.stage,stage)
+   assert.equal(link.variant,variant)
+  }
+ }
+ assert.equal(sampleLinkFor(70),undefined)
+})
+
 test('V6 관측 실습과 185·189절의 가상 지연과 마지막 호출 비용을 대조한다',async()=>{
  const {sampleFor}=await import(new URL('reading.js',site))
  const {renderLab}=await import(new URL('part-11.js',site))
