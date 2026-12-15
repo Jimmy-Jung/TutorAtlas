@@ -1,0 +1,18 @@
+/* JunyoungJung · 2026-12-15 */
+.python-lesson { min-width: 0; }
+.python-lesson p { color: var(--body); margin: 12px 0; }
+.python-lesson h3 { margin: 24px 0 12px; }
+.python-lesson pre {
+ background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+ padding: 14px; border-radius: 10px; margin: 12px 0; overflow: auto;
+ font: 14px/1.65 ui-monospace, monospace; letter-spacing: normal;
+}
+.python-lesson label { display: grid; gap: 8px; margin-bottom: 12px; }
+.python-lesson select { width: 100%; }
+.python-lesson [role=status] { margin-top: 16px; }
+.python-lesson [role=status] pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+ .python-lesson pre, .python-lesson pre code {
+  white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px;
+ }
+}
