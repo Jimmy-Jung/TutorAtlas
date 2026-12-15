@@ -27,6 +27,13 @@ async page => {
    const description=await reader.getByRole('region',{name:'구현 흐름'}).innerText()
    check(description.startsWith(role),id+' · '+role)
   }
+  for(const [id,extension] of [[21,'PostgreSQL과 Redis는 확장'],[22,'ORM은 확장']]){
+   await selected.selectOption(String(id))
+   const description=await reader.getByRole('region',{name:'구현 흐름'}).innerText()
+   for(const word of ['V1 · 직접 구현','SQLite','트랜잭션',extension]){
+    check(description.includes(word),id+' · '+word)
+   }
+  }
   await selected.selectOption('1')
   await link('V0 실전 프로젝트').click()
   await reader.getByRole('heading',{name:'LLM Playground'}).waitFor()

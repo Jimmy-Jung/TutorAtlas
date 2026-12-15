@@ -11,11 +11,13 @@ function implementation(c,project,esc){
  if(m===0)owner=id===2?'모델 입력 처리':id===6?'출력 선택 설정':'모델 내부'
  else if(m===2||id===188)owner='서빙 엔진과 실행 환경'
  else if(m===3)owner=[55,56,57].includes(id)?'학습 준비':'모델 학습과 최적화'
+ else if(id===21)owner='PostgreSQL과 Redis는 확장 단계에서 사용'
+ else if(id===22)owner='트랜잭션은 직접 구현하고 ORM은 확장 단계에서 사용'
  else if([14,16,20,65,67,70,73,74,75,81,82,83].includes(id))owner='직접 구현'
  else if([24,25,26,27,184,185,186,187,191,195].includes(id))owner='서버 운영과 배포'
  const scope=[
   '학생 질문을 고정하고 지시문을 바꿔 두 응답을 비교합니다. V0의 가상 모델은 정해진 응답을 돌려주므로 실제 모델 내부 연산을 실행하지 않습니다.',
-  '요청을 검증하고 같은 시도 번호의 재전송을 구분해 질문과 응답을 SQLite에 저장합니다.',
+  '요청을 검증하고 SQLite에서 직접 트랜잭션을 시작합니다. 같은 시도 번호로 저장된 응답이 있는지 확인한 뒤 새 질문과 응답만 저장합니다.',
   '교재를 문단으로 나누고 간단한 임베딩과 어휘·의미 순위를 계산합니다. 두 목록을 합쳐 근거를 고르고 인용을 검사합니다.'
  ][project]??versions[project][4].split('|').join(' · ')
  return `<b>${owner} · ${esc(c.title)}</b><p>${esc(c.def)}</p>
