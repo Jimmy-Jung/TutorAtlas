@@ -26,6 +26,28 @@ class PublishedBook(unittest.TestCase):
             cwd=self.root, capture_output=True, text=True,
         )
 
+    def test_publish_the_book_without_legacy_manuscripts(self):
+        for name in ("DeepDive.md", "chapters.js", "Handbook.md", "references.md"):
+            (self.root / "web" / name).unlink(missing_ok=True)
+        result = self.publish()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        details = (self.site / "DeepDive.md").read_text()
+        for row in (ROOT / "tests/legacy-concepts.tsv").read_text().splitlines()[1:]:
+            key, name, title = row.split("\t")
+            with self.subTest(id=key):
+                self.assertEqual(details.count(f"## {int(key)+1:03}. {title} · {name}\n"), 1)
+        self.assertIn("모델도 네 조각으로 읽을까?", (self.site / "chapters.js").read_text())
+        self.assertIn("| Tokenizer / Token |", (self.site / "Handbook.md").read_text())
+        self.assertIn("Attention Is All You Need", (self.site / "references.md").read_text())
+
+    def test_duplicate_subheading_cannot_silently_replace_the_original(self):
+        section = self.root / "content/textbook/96.md"
+        section.write_text(section.read_text() + "\n## 동작 원리\n\n덮어쓴 설명\n")
+        result = self.publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("개념 ID 96", result.stderr)
+        self.assertIn("동작 원리", result.stderr)
+
     def test_publish_representative_and_existing_sections(self):
         result = self.publish()
         self.assertEqual(result.returncode, 0, result.stderr)

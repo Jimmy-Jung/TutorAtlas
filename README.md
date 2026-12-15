@@ -8,7 +8,7 @@
 
 한글 질문이 토큰으로 바뀌는 순간부터 도구 호출, 응답 생성, 학습 효과 평가까지 따라갑니다. 교재와 시뮬레이터는 **AI 계정 없이** 사용할 수 있습니다. 실제 모델의 응답을 비교할 때만 Codex CLI나 Claude Code가 필요합니다.
 
-**[📖 바로 학습하기](https://jimmy-jung.github.io/TutorAtlas/)** · [로컬 실행 방법](#실행-방법) · [첫 실험](#첫-실험) · [사용 가이드](docs/guide.md) · [개념 사전](web/Handbook.md) · [상세 해설](web/DeepDive.md)
+**[📖 바로 학습하기](https://jimmy-jung.github.io/TutorAtlas/)** · [로컬 실행 방법](#실행-방법) · [첫 실험](#첫-실험) · [사용 가이드](docs/guide.md) · [개념 사전](content/textbook/Handbook.md) · [상세 해설](https://jimmy-jung.github.io/TutorAtlas/#book)
 
 ![교재 1.1절에서 ‘광합성은’을 토큰으로 나누고 번호로 바꾸는 과정](docs/book.png)
 
@@ -84,7 +84,7 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 `main` 브랜치에 푸시하면 [GitHub Actions](.github/workflows/pages.yml)가 교재 원본을 검증하고 [생성기](build_book.py)로 만든 정적 사이트를 GitHub Pages에 배포합니다. Python 서버와 CLI는 로컬에서만 실행됩니다.
 
-[벡터 비교 기준](content/textbook/70.md)은 [목차 연결 정보](content/textbook/index.json)에서 ID 70과 장, 선수 지식, 프로젝트, 기초 설명, 공통 질문을 연결합니다. [벡터 기초](content/foundations/vectors.md)는 교재와 개념 사전 양쪽에 표시됩니다. [이해 확인](content/exercises/70.md)과 [심화 출처](content/references/70.md)도 같은 ID로 찾습니다. 이 절은 `content/`만 수정하고 로컬 서버를 다시 시작하세요. 다른 절은 아래 기존 형식으로 관리합니다.
+교재 196절의 원본은 [content/](content/)에 있습니다. 예를 들어 [벡터 비교 기준](content/textbook/70.md)은 [목차 연결 정보](content/textbook/index.json)에서 ID 70과 장, 선수 지식, 프로젝트, 기초 설명, 공통 질문을 연결합니다. [벡터 기초](content/foundations/vectors.md)는 교재와 개념 사전 양쪽에 표시됩니다. [이해 확인](content/exercises/70.md)과 [심화 출처](content/references/70.md)도 같은 ID로 찾습니다. 내용을 수정한 뒤 로컬 서버를 다시 시작하면 교재와 사전에 함께 반영됩니다. `web/DeepDive.md`는 이관 전 대조용 원고입니다. 생성기와 서버는 이 파일을 읽지 않습니다.
 
 정적 미리보기는 저장소 루트에서 `python3 build_book.py --output "$OUTPUT_DIR"`로 생성합니다. `OUTPUT_DIR`에는 원본과 분리한 전용 출력 폴더를 지정합니다. 로컬 서버는 시작할 때 같은 생성기를 실행합니다. 새 웹 자산은 생성기의 `PUBLIC_ASSETS`에 등록하세요. `python3 -m unittest discover -s tests -p test_build_book.py`와 `BOOK_SITE="$OUTPUT_DIR" node --test tests/concepts.test.mjs`로 원본과 정적 교재를 검사합니다.
 
@@ -92,17 +92,18 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 | 변경할 내용 | 관련 파일 |
 | --- | --- |
-| 개념 정의, 상세 해설, 이해 확인, 출처 | [Handbook.md](web/Handbook.md) · [DeepDive.md](web/DeepDive.md) · [references.md](web/references.md) |
-| 교재 순서와 절별 도입 질문 | [chapters.js](web/chapters.js) · [outline.js](web/outline.js) |
+| 사전 정의와 적용 예시, 상세 해설 | [개념 사전](content/textbook/Handbook.md) · [절별 원고](content/textbook/) |
+| 이해 확인, 절별 출처와 부별 자료 | [문제와 해설](content/exercises/) · [절별 출처](content/references/) · [부별 자료](content/references/modules.md) |
+| 교재 순서와 절별 도입 질문 | [목차와 절 정보](content/textbook/index.json) · [목차 표시](web/outline.js) |
 | 절별 흐름 예시와 부별 사례 판단 | [flow-examples.js](web/flow-examples.js) · [part-review.js](web/part-review.js) |
 | 수업, 그림과 실험 | [course.js](web/course.js) · [cases.js](web/cases.js) · [figures.js](web/figures.js) · [loop-demo.js](web/loop-demo.js) |
 | 로컬 서버와 CLI 연동 | [server.py](server.py) · [providers.py](providers.py) |
 
-사전의 마지막 열에 적은 **개념 ID**는 교재와 사전 링크, 학습 기록이 함께 사용합니다. 사전의 행이나 `chapters.js`의 목차 순서를 바꿀 때도 기존 ID를 유지하세요. 예를 들어 토큰과 토크나이저는 어디로 옮겨도 `#book/2`와 `#read/2`로 열립니다. 새 개념에는 쓰지 않은 정수 ID를 부여하고 목차와 그림, 흐름 예시에도 같은 ID를 사용하세요. 해설 번호는 기존 형식에 맞게 ID에 1을 더합니다.
+사전의 마지막 열에 적은 **개념 ID**는 교재와 사전 링크, 학습 기록이 함께 사용합니다. 사전의 행이나 `index.json`의 목차 순서를 바꿀 때도 기존 ID를 유지하세요. 예를 들어 토큰과 토크나이저는 어디로 옮겨도 `#book/2`와 `#read/2`로 열립니다. 새 개념에는 쓰지 않은 정수 ID를 부여하고 목차와 그림, 흐름 예시에도 같은 ID를 사용하세요. `parts`에서 부와 장의 순서를 정하고 `sections`에서 같은 장에 속한 절의 순서를 정합니다. 각 절의 `intro`와 `question`에는 앞에서 이어지는 설명과 시작 질문을 적습니다.
 
 `node --test tests/concepts.test.mjs`로 [기존 196개 개념](tests/legacy-concepts.tsv)의 대응과 중복·누락 검사를 실행합니다. 로컬에서 교재를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/reading-records.js`를 실행하면 별도 브라우저 환경에서 새 절을 넣고 순서를 바꾼 뒤 링크와 학습 기록을 확인합니다.
 
-상세 해설은 절마다 `왜 필요한가`, `시스템 안의 위치`, `동작 원리`, `학습 튜터 사례`, `이해 확인`, `관련 개념`, `심화 학습 자료`로 구성합니다. 소제목 앞에는 사전 번호와 절 안의 순번을 붙입니다. 예를 들어 토큰과 토크나이저의 첫 소제목은 `### 003.1 왜 필요한가`입니다. **시스템 안의 위치**에 적은 단계 순서에 맞춰 `flow-examples.js`에 아이콘과 짧은 예시를 둡니다. **이해 확인**의 첫 문단은 질문으로, 빈 줄 뒤의 문단은 펼쳐 보는 해설로 표시됩니다. 각 절의 영문 개념 이름은 사전과 같아야 합니다.
+상세 해설은 절마다 `왜 필요한가`, `시스템 안의 위치`, `동작 원리`, `학습 튜터 사례`, `이해 확인`, `관련 개념`, `심화 학습 자료`로 구성합니다. [본문](content/textbook/2.md)에 `## 왜 필요한가`처럼 번호 없이 적으면 생성기가 고정 ID와 소제목 순서를 이용해 번호를 붙입니다. [이해 확인](content/exercises/2.md)과 [심화 학습 자료](content/references/2.md)는 같은 ID의 파일에서 가져옵니다. **시스템 안의 위치**에 적은 단계 순서에 맞춰 `flow-examples.js`에 아이콘과 짧은 예시를 둡니다. **이해 확인**의 첫 문단은 질문으로, 빈 줄 뒤의 문단은 펼쳐 보는 해설로 표시됩니다. 각 절의 영문 개념 이름은 사전과 같아야 합니다.
 
 ## 라이선스
 

@@ -7,9 +7,9 @@ from pathlib import Path
 
 # web/에는 배포하지 않는 디자인 시안도 있다. 교재에서 쓰는 자산만 공개한다.
 PUBLIC_ASSETS = """
-index.html mark.svg Handbook.md references.md
+index.html mark.svg
 book.css guide.css loop-demo.css outline.css style.css visual.css workspace.css
-app.js book.js cases.js chapters.js course.js data.js examples.js figures.js flow-examples.js
+app.js book.js cases.js course.js data.js examples.js figures.js flow-examples.js
 guide.js icons.js loop-demo.js navigation.js outline.js part-review.js reading.js scroll-reader.js study.js
 """.split()
 
@@ -18,12 +18,20 @@ def markdown(path):
     return re.sub(r"^<!--.*?-->", "", path.read_text(encoding="utf-8")).strip()
 
 
-def section_text(content, entry, chapters):
+def section_text(content, entry, names):
     key = entry["id"]
     number = f"{key + 1:03}"
     source = markdown(content / f"textbook/{key}.md")
     heading, *blocks = re.split(r"^## ", source, flags=re.M)
-    parts = dict(block.strip().split("\n", 1) for block in blocks)
+    if not heading.startswith("# ") or heading.strip().split(" · ")[-1] != names[key]:
+        raise ValueError(f"사전 이름 확인 · {names[key]}")
+    titles = ["왜 필요한가", "시스템 안의 위치", "동작 원리", "학습 튜터 사례", "이해 확인", "관련 개념", "심화 학습 자료"]
+    parts = {}
+    for block in blocks:
+        title, body = block.strip().split("\n", 1)
+        if title in parts or title not in titles or title in ("이해 확인", "심화 학습 자료"):
+            raise ValueError(f"소제목 중복 또는 오류 · {title}")
+        parts[title] = body.strip()
     parts["이해 확인"] = markdown(content / f"exercises/{key}.md")
     parts["심화 학습 자료"] = markdown(content / f"references/{key}.md")
     if not re.search(r"\n\n\S", parts["이해 확인"]):
@@ -32,14 +40,15 @@ def section_text(content, entry, chapters):
         if not re.fullmatch(r"- \[[^]]+\]\(https://[^/\s)]+[^\s]*\)", ref):
             raise ValueError(f"심화 학습 자료 링크 확인 · {ref}")
     for link in parts["관련 개념"].strip().split(" · "):
-        match = re.fullmatch(r"\[[^]]+\]\(https://jimmy-jung\.github\.io/TutorAtlas/#read/(\d+)\)", link)
-        if not match or int(match[1]) not in chapters or int(match[1]) == key:
+        match = re.fullmatch(r"\[([^]]+)\]\(https://jimmy-jung\.github\.io/TutorAtlas/#read/(\d+)\)", link)
+        if not match or names.get(int(match[2])) != match[1] or int(match[2]) == key:
             raise ValueError(f"관련 개념 링크 확인 · {link}")
-    scenario = json.loads((content / "scenarios/photosynthesis.json").read_text())
-    question = scenario[entry["scenario"]]
-    if not question.strip() or "{{question}}" not in parts["학습 튜터 사례"]:
-        raise ValueError("학습 튜터 사례의 공통 질문 확인")
-    titles = ["왜 필요한가", "시스템 안의 위치", "동작 원리", "학습 튜터 사례", "이해 확인", "관련 개념", "심화 학습 자료"]
+    question = ""
+    if "scenario" in entry or "{{question}}" in parts["학습 튜터 사례"]:
+        scenario = json.loads((content / "scenarios/photosynthesis.json").read_text())
+        question = scenario[entry["scenario"]]
+        if not question.strip() or "{{question}}" not in parts["학습 튜터 사례"]:
+            raise ValueError("학습 튜터 사례의 공통 질문 확인")
     result = [f"## {number}. {heading.removeprefix('# ').strip()}"]
     for i, title in enumerate(titles, 1):
         body = parts[title].strip().replace("{{question}}", question)
@@ -49,56 +58,86 @@ def section_text(content, entry, chapters):
     return "\n\n".join(result) + "\n\n"
 
 
-def chapter_for_concepts(web):
-    chapter = None
-    chapters = {}
-    for line in (web / "chapters.js").read_text().splitlines():
-        if line.startswith("## "):
-            chapter = line[3:]
-        elif match := re.match(r"^(\d+) ", line):
-            key = int(match[1])
-            if key in chapters:
-                raise ValueError(f"목차 개념 ID {key} 중복")
-            chapters[key] = chapter
-    return chapters
+def concept_names(handbook):
+    names = {}
+    for line in handbook.splitlines():
+        if not re.match(r"^\| .+ \| P\d \|", line):
+            continue
+        name, _, definition, example, key = map(str.strip, line.strip("|").split("|"))
+        if not key.isdecimal() or not name or not definition or not example:
+            raise ValueError(f"사전 행 확인 · {line}")
+        if int(key) in names:
+            raise ValueError(f"사전 개념 ID {key} 중복")
+        names[int(key)] = name
+    return names
 
 
-def check_links(entry, chapters):
-    key = entry["id"]
-    if not entry["chapter"] or chapters.get(key) != entry["chapter"]:
-        raise ValueError(f"목차에서 장 확인 · {entry['chapter']}")
-    if type(entry["project"]) is not int or entry["project"] not in range(8):
-        raise ValueError(f"실전 프로젝트 V{entry['project']} 확인")
+def lesson_links(content, entry, names):
+    project = entry["project"]
+    if type(project) is not int or project not in range(8):
+        raise ValueError(f"실전 프로젝트 V{project} 확인")
     for target in entry["prerequisites"]:
-        if target not in chapters or target == key:
+        if type(target) is not int or target not in names or target == entry["id"]:
             raise ValueError(f"선수 지식 {target} 확인")
+    lesson = {"prerequisites": entry["prerequisites"], "project": project}
+    if "foundation" in entry:
+        foundation = markdown(content / f"foundations/{entry['foundation']}.md")
+        title, body = foundation.removeprefix("# ").split("\n\n", 1)
+        lesson["foundation"] = {"title": title, "body": body}
+    return lesson
 
 
 def generate(root):
     content = root / "content"
-    sections = json.loads((content / "textbook/index.json").read_text())["sections"]
-    details = (root / "web/DeepDive.md").read_text()
-    chapters = chapter_for_concepts(root / "web")
-    links = {}
-    for entry in sections:
+    index = json.loads((content / "textbook/index.json").read_text())
+    handbook = (content / "textbook/Handbook.md").read_text()
+    names = concept_names(handbook)
+    chapters = {}
+    for part in index["parts"]:
+        for chapter in part["chapters"]:
+            if not chapter or chapter in chapters:
+                raise ValueError(f"장 이름 누락 또는 중복 · {chapter}")
+            chapters[chapter] = []
+    details, links = {}, {}
+    for entry in index["sections"]:
         key = entry["id"]
         try:
-            check_links(entry, chapters)
-            if key in links:
-                raise ValueError("대표 절 중복")
-            text = section_text(content, entry, chapters)
-            foundation = markdown(content / f"foundations/{entry['foundation']}.md")
-            title, body = foundation.removeprefix("# ").split("\n\n", 1)
-            links[key] = {"foundation": {"title": title, "body": body},
-                          "prerequisites": entry["prerequisites"], "project": entry["project"]}
-            pattern = rf"^## {key + 1:03}\. .*?(?=^## |\Z)"
-            details, count = re.subn(pattern, lambda _: text, details, flags=re.M | re.S)
-            if count != 1:
-                raise ValueError("기존 해설 누락 또는 중복")
+            if type(key) is not int or key not in names:
+                raise ValueError("사전에 없는 개념")
+            if key in details:
+                raise ValueError("목차 중복")
+            intro, question = entry["intro"], entry["question"]
+            if not intro.strip() or not question.strip() or "|" in intro or "\n" in intro + question:
+                raise ValueError("목차 도입과 질문 확인")
+            chapters[entry["chapter"]].append(f"{key} {intro}|{question}")
+            details[key] = section_text(content, entry, names)
+            links[key] = lesson_links(content, entry, names)
         except (OSError, ValueError, KeyError) as error:
             raise ValueError(f"개념 ID {key} · {error}") from error
-    data = json.dumps(links, ensure_ascii=False)
-    return {"DeepDive.md": details, "curriculum.js": f"// JunyoungJung · 2026-12-15\nexport const curriculum = {data}\n"}
+    missing = names.keys() - details.keys()
+    if missing:
+        raise ValueError(f"목차 누락 · 개념 ID {sorted(missing)}")
+
+    outline = []
+    for part in index["parts"]:
+        outline.append(f"# {part['title']}")
+        for chapter in part["chapters"]:
+            if not chapters[chapter]:
+                raise ValueError(f"비어 있는 장 · {chapter}")
+            outline.append(f"## {chapter}")
+            outline.extend(chapters[chapter])
+    # 기존 독자 앱의 목차 형식을 유지하고 원고의 기호를 JS 코드와 구분한다.
+    manuscript = "\n".join(outline).replace("\\", "\\\\").replace("`", "\\`").replace("${", "\\${")
+    intro = markdown(content / "textbook/DeepDive.md")
+    sections = "".join(details[key] for key in sorted(details))
+    header = "// JunyoungJung · 2026-12-15\n"
+    return {
+        "DeepDive.md": f"{intro}\n\n{sections.rstrip()}\n",
+        "Handbook.md": handbook,
+        "references.md": (content / "references/modules.md").read_text(),
+        "chapters.js": f"{header}export const manuscript = `\n{manuscript}\n`\n",
+        "curriculum.js": f"{header}export const curriculum = {json.dumps(links, ensure_ascii=False)}\n",
+    }
 
 
 def main():

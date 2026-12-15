@@ -1,12 +1,20 @@
 // JunyoungJung · 2026-12-15
 // node --test tests/concepts.test.mjs
-import {test} from 'node:test'
+import {after,test} from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
+import {execFileSync} from 'node:child_process'
+import {tmpdir} from 'node:os'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
 
-const site=process.env.BOOK_SITE?pathToFileURL(resolve(process.env.BOOK_SITE)+'/'):new URL('../web/',import.meta.url)
+let output=process.env.BOOK_SITE
+if(!output){
+ output=mkdtempSync(resolve(tmpdir(),'atlas-'))
+ after(()=>rmSync(output,{recursive:true,force:true}))
+ execFileSync('python3',['build_book.py','--output',output],{cwd:new URL('../',import.meta.url)})
+}
+const site=pathToFileURL(resolve(output)+'/')
 const {makeBook}=await import(new URL('outline.js',site))
 const {loadConcepts}=await import(new URL('reading.js',site))
 
@@ -46,4 +54,23 @@ test('목차에 없는 개념과 중복 ID, 사전에 없는 목차 참조를 �
 test('해설이 빠지면 사전의 개념 ID와 이름을 알린다',()=>{
  const incomplete=details.replace(/^## 004\.[\s\S]*?(?=^## 005\.)/m,'')
  assert.throws(()=>loadConcepts(handbook,incomplete),/해설 누락.*3.*Embedding/)
+})
+
+test('교재의 각 절에서 그림, 처리 흐름과 실험을 같은 개념으로 찾는다',async()=>{
+ const {figureIndex,illustration}=await import(new URL('figures.js',site))
+ const {bookDiagram,hasLab,simulator}=await import(new URL('loop-demo.js',site))
+ const {flowExamples}=await import(new URL('flow-examples.js',site))
+ const {curriculum}=await import(new URL('curriculum.js',site))
+ const book=makeBook(loadConcepts(handbook,details))
+ for(const {id,concept} of book.sections){
+  const label='#book/'+id
+  assert.equal(flowExamples[id]?.length,concept.route.length,label)
+  assert.ok(figureIndex(id).title,label)
+  assert.match(illustration(id,0),/<figcaption>.+<\/figcaption>/s,label)
+  if(hasLab(id)){
+   assert.match(bookDiagram(id),/<h3>.+<\/h3>/s,label)
+   assert.match(simulator(id,[]),/실험/,label)
+  }
+  assert.ok(curriculum[id].project>=0&&curriculum[id].project<=7,label)
+ }
 })
