@@ -137,5 +137,5 @@ export function addPartReview(article,item,session){
   choices[0].focus({preventScroll:true})
  }
  show(session.reviewChoice)
- article.querySelector('.extra').before(root)
+ article.querySelector('[data-panel=references]').before(root)
 }

@@ -64,3 +64,24 @@ test('교재의 각 절에서 그림, 처리 흐름과 실험을 같은 개념�
   assert.ok(curriculum[id].project>=0&&curriculum[id].project<=7,label)
  }
 })
+
+test('개념 해설과 결과 예측을 서로 다른 문항으로 읽는다',()=>{
+ const pair=details.replace(/^### 071\.5 이해 확인[\s\S]*?(?=^### 071\.6)/m,
+  '### 071.5 이해 확인\n\n개념 질문\n\n개념 풀이\n\n#### 결과 예측\n\n예측 질문\n\n예측 풀이\n\n')
+ const concept=loadConcepts(handbook,pair).find(c=>c.id===70)
+ assert.deepEqual(concept.check,['개념 질문','개념 풀이'])
+ assert.deepEqual(concept.prediction,['예측 질문','예측 풀이'])
+})
+
+test('등록된 실험을 해당 부의 교재와 사전에서 열 수 있다',async()=>{
+ const {modules,workshops}=await import(new URL('workshop-data.js',site))
+ const book=makeBook(loadConcepts(handbook,details))
+ for(const [key,part] of Object.entries(workshops.labs)){
+  const id=Number(key)
+  assert.equal(book.byId.get(id).part.number,part,'#book/'+id)
+  assert.equal(typeof modules[part].bindLab,'function','조작 연결 '+id)
+  const lab=modules[part].renderLab(id,{})
+  assert.match(lab,/<h3\b/, '실험 제목 '+id)
+  assert.match(lab,/<(select|input|button)\b/,'실험 조건 '+id)
+ }
+})

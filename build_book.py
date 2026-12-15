@@ -10,7 +10,7 @@ from practice_excerpts import practice_excerpts, read_example
 
 # web/에는 배포하지 않는 디자인 시안도 있다. 교재에서 쓰는 자산만 공개한다.
 PUBLIC_ASSETS = """
-index.html mark.svg html.js knowledge-map.js learning.css foundations.js
+index.html mark.svg html.js workshop.js workshop.css knowledge-map.js learning.css foundations.js
 book.css guide.css loop-demo.css outline.css style.css visual.css workspace.css vector-lab.css
 app.js book.js cases.js course.js data.js examples.js figures.js flow-examples.js
 guide.js icons.js loop-demo.js navigation.js outline.js part-review.js reading.js scroll-reader.js study.js vector-lab.js
@@ -22,7 +22,18 @@ def markdown(path):
     return re.sub(r"^<!--.*?-->", "", path.read_text(encoding="utf-8")).strip()
 
 
-def section_text(content, entry, names):
+def exercise_text(path, require_prediction):
+    blocks = re.split(r"^## 결과 예측$", markdown(path), flags=re.M)
+    if len(blocks) > 2 or require_prediction and len(blocks) != 2:
+        raise ValueError("결과 예측 누락 또는 중복")
+    for label, block in zip(("이해 확인", "결과 예측"), blocks):
+        if re.search(r"^#+ ", block, flags=re.M) or not re.search(r"\n\n\S", block.strip()):
+            raise ValueError(f"{label} 질문과 해설 확인")
+    # DeepDive에서 ##는 절, ###는 번호를 붙이는 고정 소제목이다.
+    return "\n\n#### 결과 예측\n\n".join(block.strip() for block in blocks)
+
+
+def section_text(content, entry, names, require_prediction):
     key = entry["id"]
     number = f"{key + 1:03}"
     source = markdown(content / f"textbook/{key}.md")
@@ -36,10 +47,8 @@ def section_text(content, entry, names):
         if title in parts or title not in titles or title in ("이해 확인", "심화 학습 자료"):
             raise ValueError(f"소제목 중복 또는 오류 · {title}")
         parts[title] = body.strip()
-    parts["이해 확인"] = markdown(content / f"exercises/{key}.md")
+    parts["이해 확인"] = exercise_text(content / f"exercises/{key}.md", require_prediction)
     parts["심화 학습 자료"] = markdown(content / f"references/{key}.md")
-    if not re.search(r"\n\n\S", parts["이해 확인"]):
-        raise ValueError("이해 확인 질문과 해설 확인")
     for ref in parts["심화 학습 자료"].splitlines():
         if not re.fullmatch(r"- \[[^]]+\]\(https://[^/\s)]+[^\s]*\)", ref):
             raise ValueError(f"심화 학습 자료 링크 확인 · {ref}")
@@ -153,12 +162,78 @@ def foundation_files(root, names, header):
     return files
 
 
+def workshop_files(root, index, header):
+    directory, web = root / "content/workshops", root / "web"
+    files, imports, styles, modules = {}, [], [], []
+    chapters, finals, labs, covered = {}, {}, {}, set()
+    manifests = {path.stem for path in directory.glob("*.json")}
+    expected = {f"part-{i}" for i in range(1, len(index["parts"]) + 1)}
+    assets = {path.stem for path in web.glob("part-*.*") if re.match(r"part-\d", path.name)}
+    if unknown := (manifests - expected) | (assets - manifests):
+        raise ValueError(f"부 번호와 과제 파일 확인 · {sorted(unknown)}")
+
+    def validate_task(task, label):
+        for key in ("case", "diagnose", "reason", "apply", "solution", "transfer"):
+            if not isinstance(task, dict) or not isinstance(task.get(key), str) or not task[key].strip():
+                raise ValueError(f"{label} · {key} 누락")
+
+    chapter_number = 0
+    for number, part in enumerate(index["parts"], 1):
+        numbers = range(chapter_number + 1, chapter_number + len(part["chapters"]) + 1)
+        chapter_number += len(part["chapters"])
+        stem = f"part-{number}"
+        if stem not in manifests:
+            continue
+        try:
+            data = json.loads((directory / f"{stem}.json").read_text())
+        except ValueError as error:
+            raise ValueError(f"{stem} · {error}") from error
+        if not isinstance(data, dict) or type(data.get("part")) is not int or data["part"] != number:
+            raise ValueError(f"{stem} · 부 번호 확인")
+        tasks = data.get("chapters")
+        if not isinstance(tasks, list) or len(tasks) != len(numbers):
+            raise ValueError(f"{stem} · 장별 과제 누락 또는 중복")
+        for task in tasks:
+            validate_task(task, stem)
+            key = task.get("chapter")
+            if type(key) is not int or key not in numbers or key in chapters:
+                raise ValueError(f"{stem} · 장 번호 확인 · {key}")
+            chapters[key] = task
+        validate_task(data.get("final"), stem + " 종합 과제")
+        finals[number] = data["final"]
+        covered.update(part["chapters"])
+        ids = {s["id"] for s in index["sections"] if s["chapter"] in part["chapters"]}
+        targets = data.get("labs")
+        if not isinstance(targets, list) or not targets:
+            raise ValueError(f"{stem} · 실험 누락")
+        for key in targets:
+            if type(key) is not int or key not in ids or key in labs:
+                raise ValueError(f"{stem} · 실험 개념 ID 확인 · {key}")
+            labs[key] = number
+        module, style = f"{stem}.js", f"{stem}.css"
+        files[module] = (web / module).read_text()
+        if not files[module].strip():
+            raise ValueError(f"{module} · 실험 누락")
+        imports.append(f"import * as part{number} from './{module}'\n")
+        modules.append(f"{number}:part{number}")
+        if (web / style).is_file():
+            files[style] = (web / style).read_text()
+            styles.append(f"@import './{style}';\n")
+    content = json.dumps(dict(chapters=chapters, finals=finals, labs=labs), ensure_ascii=False)
+    files["workshop-data.js"] = (header + "".join(imports) + f"export const workshops = {content}\n"
+                                 + "export const modules = {" + ", ".join(modules) + "}\n")
+    files["workshop-styles.css"] = "".join(styles)
+    return files, covered
+
+
 def generate(root):
     content = root / "content"
     index = json.loads((content / "textbook/index.json").read_text())
     handbook = (content / "textbook/Handbook.md").read_text()
     names = concept_names(handbook)
     chapters = {}
+    header = "// JunyoungJung · 2026-12-15\n"
+    workshops, workshop_chapters = workshop_files(root, index, header)
     for part in index["parts"]:
         for chapter in part["chapters"]:
             if not chapter or chapter in chapters:
@@ -176,7 +251,7 @@ def generate(root):
             if not intro.strip() or not question.strip() or "|" in intro or "\n" in intro + question:
                 raise ValueError("목차 도입과 질문 확인")
             chapters[entry["chapter"]].append(f"{key} {intro}|{question}")
-            details[key] = section_text(content, entry, names)
+            details[key] = section_text(content, entry, names, entry["chapter"] in workshop_chapters)
             links[key] = lesson_links(content, entry, names)
         except (OSError, ValueError, KeyError) as error:
             raise ValueError(f"개념 ID {key} · {error}") from error
@@ -197,13 +272,13 @@ def generate(root):
     manuscript = "\n".join(outline).replace("\\", "\\\\").replace("`", "\\`").replace("${", "\\${")
     intro = markdown(content / "textbook/DeepDive.md")
     sections = "".join(details[key] for key in sorted(details))
-    header = "// JunyoungJung · 2026-12-15\n"
     # 실험에 공개할 가상 교재의 문단만 포함한다.
     dataset = json.loads((root / "practice/datasets/photosynthesis.json").read_text())
     dataset["pages"] = [page for page in dataset["pages"] if page.get("readable") is True]
     dataset["question"] = json.loads((content / "scenarios/photosynthesis.json").read_text())["question"]
     return {
         **foundation_files(root, names, header),
+        **workshops,
         "retrieval-data.js": f"{header}export const lesson = {json.dumps(dataset, ensure_ascii=False)}\n",
         "DeepDive.md": f"{intro}\n\n{sections.rstrip()}\n",
         "Handbook.md": handbook,

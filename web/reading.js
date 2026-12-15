@@ -27,18 +27,21 @@ export function loadConcepts(handbook, source) {
       return [part.slice(prefix.length,cut), part.slice(cut+1).trim()]
     }))
     const why=parts['왜 필요한가'], how=parts['동작 원리'], application=parts['학습 튜터 사례']
-    const [question,...answer]=(parts['이해 확인']??'').split(/\n\n+/)
-    const check=[question, answer.join('\n\n')]
+    const [check,prediction]=(parts['이해 확인']??'').split(/^#### 결과 예측$/m).map(block=>{
+      const [question,...answer]=block.trim().split(/\n\n+/)
+      if(!question||!answer.length)throw Error('이해 확인 질문과 해설을 확인하세요. '+number)
+      return [question,answer.join('\n\n')]
+    })
     const route=(parts['시스템 안의 위치']??'').split(' → ')
     const peerIDs=Array.from((parts['관련 개념']??'').matchAll(/#read\/(\d+)\)/g), m=>Number(m[1]))
     const sources=Array.from((parts['심화 학습 자료']??'').matchAll(/^- \[(.+?)\]\((https:[^\s]+)\)$/gm),m=>[m[1],m[2]])
-    if (!title || !why || !how || !application || !check[0] || !check[1] || route.length<2 || !sources.length ||
+    if (!title || !why || !how || !application || route.length<2 || !sources.length ||
         !peerIDs.length) throw new Error('해설 구성을 확인하세요. '+number)
     for(const id of peerIDs){
       if(!concepts.has(id)||id===c.id)throw Error(name+' 관련 개념 링크 오류: #read/'+id)
     }
-    const search=[c.name,title,c.def,c.ex,why,how,application,question,...route].join(' ').toLowerCase()
-    Object.assign(c,{title,why,how,application,check,route,peerIDs,sources,search})
+    const search=[c.name,title,c.def,c.ex,why,how,application,check[0],prediction?.[0],...route].join(' ').toLowerCase()
+    Object.assign(c,{title,why,how,application,check,prediction,route,peerIDs,sources,search})
   }
   const entries=[...concepts.values()]
   const missing=entries.find(c=>!c.title)

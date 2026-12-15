@@ -21,8 +21,10 @@ export function restoreReading(main,session) {
  let opened=session.panels
  if(main.matches('[data-book-id]')&&Array.isArray(opened)){
   // M2에서는 70번 절의 벡터만 기초 설명으로 저장했다.
-  const legacy=panels.filter(el=>!el.matches('.foundation')||
-   (main.dataset.bookId==='70'&&el.dataset.panel==='foundation-vectors'))
+  const legacy=panels.filter(el=>{
+   if(el.closest('.workshop,.chapter-lab')||el.dataset.panel==='prediction')return false
+   return !el.matches('.foundation')||(main.dataset.bookId==='70'&&el.dataset.panel==='foundation-vectors')
+  })
   // 그 이전 교재는 해설 앞에 위치 보기, 뒤에 순서 연습을 따로 저장했다.
   if(opened.length===legacy.length+2)opened=[opened[1],...opened.slice(3)]
   opened=Object.fromEntries(legacy.map((el,i)=>[el.dataset.panel,opened[i]]))

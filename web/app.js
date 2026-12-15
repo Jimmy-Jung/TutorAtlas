@@ -8,21 +8,22 @@ import {vectorExperiment,bindVectorExperiment} from './vector-lab.js'
 import {curriculum} from './curriculum.js'
 import {navigation,rememberTab} from './navigation.js'
 import {scrollReader} from './scroll-reader.js'
-import {makeBook,historyBook,bookLink,bookArticle,setupBook,closeShelf,rememberSection} from './book.js?v=4'
+import {makeBook,historyBook,bookLink,bookArticle,setupBook,closeShelf,rememberSection} from './book.js?v=5'
 import {lectureRun} from './loop-demo.js?v=2'
 import {course,prompts} from './course.js?v=2'
 import {showCourse,continueLink,resume} from './guide.js?v=4'
-import {studySession,captureReading,restoreReading} from './study.js?v=3'
+import {studySession,captureReading,restoreReading} from './study.js?v=4'
 import {flowExamples} from './flow-examples.js'
+import {addLab,hasChapterLab,workshopFor} from './workshop.js'
 import {addPartReview} from './part-review.js'
 import {illustration,bindIllustration,figureIndex} from './figures.js?v=2'
 import {modules as M,versions as V,steps,diagrams,issues} from './data.js?v=3'
-import {loadConcepts,simulatorFor,sampleFor} from './reading.js?v=4'
+import {loadConcepts,simulatorFor,sampleFor} from './reading.js?v=5'
 import {examples} from './examples.js?v=3'
 import {icon as I} from './icons.js?v=3'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 // 원고 형식이 달라진 개정판은 이전 정적 캐시와 구별한다.
-const [md,refs,details]=await Promise.all(['Handbook.md?v=3','references.md','DeepDive.md?v=2'].map(s=>fetch(s).then(r=>r.text())))
+const [md,refs,details]=await Promise.all(['Handbook.md?v=3','references.md','DeepDive.md?v=3'].map(s=>fetch(s).then(r=>r.text())))
 const C=loadConcepts(md,details)
 const book=makeBook(C)
 const conceptFor=id=>book.byId.get(id)?.concept
@@ -395,12 +396,17 @@ function readingSummary(c,paragraphs){
   const [icon,example]=examples[i]
   return `<li>${I(icon,22)}<div><b>${esc(label)}</b><small>${esc(example)}</small></div>${i===c.route.length-1?'':I('arrow',19)}</li>`
  })
+ const exercise=(key,label,[question,answer])=>`<details data-panel="${key}">
+  <summary><div><b>${label}</b>${esc(question)}</div><span>해설 ${I('chev',16)}</span></summary>
+  ${paragraphs(answer)}</details>`
  return `<div class="thought">
   <ol class="reading-flow" aria-label="처리 흐름">${steps.join('')}</ol>
-  <details data-panel="answer"><summary>${esc(c.check[0])}<span>해설 ${I('chev',16)}</span></summary>${paragraphs(c.check[1])}</details>
+  ${exercise('answer','개념 확인',c.check)}
+  ${c.prediction?exercise('prediction','결과 예측',c.prediction):''}
  </div>`
 }
 function bindReadingExperiment(id,root,session){
+ addLab(root,id)
  if(id===70)bindVectorExperiment(root,session)
  if(id===75)bindRetrievalExperiment(root,session,esc)
 }
@@ -431,6 +437,7 @@ function reader(sectionId=arg){
   :paragraphs(c.how)+basics+(id===75?retrievalExperiment(esc):'')
  const searchLab=[67,73,74].includes(id)?link('book/75','광합성 근거 찾기 · 검색 실험','btn'):''
  const summary=readingSummary(c,paragraphs)
+ const workshop=workshopFor(book.byId.get(id))
  const back=activeSession.from
  const returnLink=back?link(back,I('back',16)+(back.startsWith('book')?'교재로 돌아가기':back.startsWith('learn')?'수업으로 돌아가기':back==='map/folders'?'폴더 구조로 돌아가기':back.startsWith('map')?'지식맵으로 돌아가기':'이전 자료로 돌아가기'),'textlink'):''
  const star=btn('star:'+id,I('save',16)+(state.saved.includes(id)?'저장됨':'북마크'),state.saved.includes(id)?'btn active':'btn')
@@ -442,7 +449,7 @@ function reader(sectionId=arg){
    (unit>=0?link('learn/'+unit,'입문 수업 · '+course[unit].name,'btn'):'')+
    btn('ask:'+id,'이 개념으로 질문하기','btn')
   const template=document.createElement('template')
-  template.innerHTML=bookArticle(book,id,{words,extras,summary,snippets,sources:sourceLinks,
+  template.innerHTML=bookArticle(book,id,{words,extras,summary,snippets,workshop,sources:sourceLinks,
    why:paragraphs(c.why),how,application:paragraphs(c.application)+searchLab})
   const article=template.content.firstElementChild
   const session=studySession('book/'+id)
@@ -451,7 +458,7 @@ function reader(sectionId=arg){
   restoreReading(article,session)
   return article
  }else{
- main.innerHTML=`<article class="reading">
+ main.innerHTML=`<article class="reading" data-read-id="${id}">
  <div class="row spread wrap">${returnLink||(view==='folders'&&treeState.selected===id?link('map/folders',I('back',16)+'폴더 구조로 돌아가기','textlink'):link('concept',I('back',16)+'개념 사전','textlink'))}
   <div class="row wrap">${back==='book/'+id?'':link('book/'+id,I('book',15)+'교재에서 읽기','textlink')}${link('map/'+id,'지식맵에서 보기','textlink')}${star}</div>
  </div>
@@ -463,7 +470,7 @@ function reader(sectionId=arg){
  <section class="principle"><h2>동작 원리</h2>${how}</section>
  ${illustration(id,0)}
  <section class="worked"><h2>${I('cap',21)} 학습 튜터에 적용하기</h2>${paragraphs(c.application)}${searchLab}<div class="apply"><b>적용할 때</b> ${esc(c.ex)}</div></section>
- ${summary}${snippets}
+ ${summary}${snippets}${workshop}
  <div class="row wrap top">${btn('ask:'+id,I('spark')+'이 개념으로 질문하기','primary')}${sim>=0?link('sim/'+sim,I('lab',16)+simNames[sim]+' 실험','btn'):''}${link('project/'+study,'V'+study+' 프로젝트 '+I('arrow',14),'btn')}</div>
  <section class="learning"><h2>학습 기록</h2><div class="row wrap">${levels.map(l=>btn('level:'+l,l,l=== (state.progress[id]||levels[0])?'active btn':'btn')).join('')}</div>${note}</section>
  ${unit>=0?link('learn/'+unit,I('cap',17)+'수업에서 단계별로 보기 · '+course[unit].name,'textlink'):''}
@@ -582,6 +589,11 @@ function simulation(){
  loop=activeSession.loop??0;currentSim=sims[arg]?arg:0
  const [label,inputs,run,m]=sims[currentSim]
  main.innerHTML=section('시뮬레이터','가상의 입력값으로 원리를 실험합니다. 외부 모델을 호출하지 않습니다.')+`<div class="row wrap">${simNames.map((n,i)=>link('sim/'+i,n,i===currentSim?'btn active':'btn')).join('')}</div><div class="panel roomy top"><h2>${simNames[currentSim]}</h2><p>${label}</p><div class="split"><div>${inputs.map(([l,min,max,v],i)=>`<label class="range"><span class="row spread">${l}<b></b></span><input type="range" value="${activeSession.values?.[i]??v}" min="${min}" max="${max}" step="${max>100?50:1}"></label>`).join('')}${glossary(m)}</div><div id="output"></div></div></div>`
+ if(currentSim===3){
+  const failures=link('book/103','자막 누락과 중간 취소 실험','btn')
+  const retry=hasChapterLab(113)?link('book/113','재시도와 기한 실험','btn'):''
+  main.querySelector('.panel.roomy').insertAdjacentHTML('beforeend',`<div class="row wrap top">${failures}${retry}</div>`)
+ }
  if(currentSim===2){
   main.querySelector('.panel.roomy').insertAdjacentHTML('beforebegin',retrievalExperiment(esc))
   bindRetrievalExperiment(main,activeSession,esc)

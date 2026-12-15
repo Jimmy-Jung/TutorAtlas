@@ -55,6 +55,61 @@ class PublishedBook(unittest.TestCase):
         self.assertIn("| Tokenizer / Token |", (self.site / "Handbook.md").read_text())
         self.assertIn("Attention Is All You Need", (self.site / "references.md").read_text())
 
+    def test_prediction_keeps_the_original_section_and_answer(self):
+        exercise = self.root / "content/exercises/70.md"
+        exercise.write_text("개념 질문\n\n개념 풀이\n\n## 결과 예측\n\n예측 질문\n\n예측 풀이")
+        result = self.publish()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        text = (self.site / "DeepDive.md").read_text()
+        section = text.split("## 071. ")[1].split("\n## ")[0]
+        self.assertIn("개념 풀이", section)
+        self.assertIn("예측 풀이", section)
+        self.assertIn("071.6 관련 개념", section)
+
+    def test_incomplete_or_repeated_prediction_is_rejected(self):
+        exercise = self.root / "content/exercises/70.md"
+        for body in ["질문", "질문\n\n풀이\n\n## 결과 예측\n\n다른 질문\n\n풀이"]:
+            exercise.write_text("개념 질문\n\n풀이\n\n## 결과 예측\n\n" + body)
+            result = self.publish()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("개념 ID 70", result.stderr)
+
+    def test_workshop_requires_every_chapter_and_a_lab_in_the_same_part(self):
+        folder = self.root / "content/workshops"
+        folder.mkdir(exist_ok=True)
+        manifest = folder / "part-1.json"
+        task = dict(case="관찰", diagnose="원인", reason="근거", apply="응용", solution="풀이", transfer="과목")
+        chapters = [dict(task, chapter=i) for i in range(1, 5)]
+        part = dict(part=1, chapters=chapters, final=task, labs=[3])
+        manifest.write_text(json.dumps(part))
+        module = self.root / "web/part-1.js"
+        module.write_text("export function renderLab(){}\nexport function bindLab(){}")
+        style = self.root / "web/part-1.css"
+        style.write_text(".chapter-lab {color: inherit}")
+        index = json.loads((self.root / "content/textbook/index.json").read_text())
+        for entry in index["sections"]:
+            if entry["chapter"] not in index["parts"][0]["chapters"]:
+                continue
+            exercise = self.root / f"content/exercises/{entry['id']}.md"
+            exercise.write_text("질문\n\n풀이\n\n## 결과 예측\n\n예측 질문\n\n예측 풀이")
+        result = self.publish()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.site / module.name).read_bytes(), module.read_bytes())
+        self.assertIn(style.name, (self.site / "workshop-styles.css").read_text())
+        self.assertIn("관찰", (self.site / "workshop-data.js").read_text())
+        for change in [dict(part=2), dict(chapters=chapters[:-1]), dict(labs=[]), dict(labs=[3, 3]),
+                       dict(labs=[70]), dict(final=dict(task, reason=" "))]:
+            with self.subTest(change=change):
+                manifest.write_text(json.dumps(dict(part, **change)))
+                result = self.publish()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("part-1", result.stderr)
+        manifest.write_text(json.dumps(part))
+        module.unlink()
+        result = self.publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("part-1.js", result.stderr)
+
     def test_duplicate_subheading_cannot_silently_replace_the_original(self):
         section = self.root / "content/textbook/96.md"
         section.write_text(section.read_text() + "\n## 동작 원리\n\n덮어쓴 설명\n")

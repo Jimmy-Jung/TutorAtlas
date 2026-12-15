@@ -3,7 +3,7 @@ export {makeBook} from './outline.js'
 import {bookDiagram,hasLab,labTitle,simulator,updateExperiment} from './loop-demo.js?v=2'
 import {illustration,bindIllustration} from './figures.js?v=2'
 import {forConcept,foundationLinks} from './foundations.js'
-import {studySession} from './study.js?v=3'
+import {studySession} from './study.js?v=4'
 import {icon as I} from './icons.js'
 
 const storageKey='atlasBook1'
@@ -298,7 +298,7 @@ export function bookArticle(book,id,body){
   <div class="word-list"><b>${I('book',16)} 용어 풀이</b>${body.words}</div>
   <h2>학습 튜터에 적용하기</h2>${body.application}
   <p class="book-apply"><b>직접 해 보기</b>　${c.ex}</p>
-  ${body.summary}${body.snippets}
+  ${body.summary}${body.snippets}${body.workshop}
   <details class="extra" data-panel="references"><summary>참고 자료와 실습</summary>
     ${body.sources}
     <div class="row wrap top"><a class="btn" href="#read/${id}">개념 사전에서 보기 ${I('arrow',15)}</a>${body.extras}</div>

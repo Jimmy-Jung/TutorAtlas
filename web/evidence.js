@@ -3,7 +3,7 @@ import {projectFoundations} from './foundations.js'
 import {practice} from './practice-excerpts.js'
 import {lesson} from './retrieval-data.js'
 import {retrievalExperiment,bindRetrievalExperiment} from './retrieval-lab.js'
-import {studySession} from './study.js?v=3'
+import {studySession} from './study.js?v=4'
 import {curriculum} from './curriculum.js'
 import {vectorExperiment,bindVectorExperiment} from './vector-lab.js'
 
