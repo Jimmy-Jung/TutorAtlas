@@ -1,6 +1,6 @@
 // JunyoungJung · 2026-12-14
 import {course} from './course.js?v=8'
-import {setupShelf} from './shelf.js'
+import {setupShelf,showPosition,showProgress} from './shelf.js'
 import {icon} from './icons.js?v=7'
 
 const number = n => String(n + 1).padStart(2, '0')
@@ -22,9 +22,11 @@ export function resume(record) {
  return next<0 ? Math.max(0,course.findIndex((_,n)=>!passed(record,n))) : next
 }
 
+const courseCount=done=>`${course.length}개 수업 중 ${done}개 완료`
+
 export function continueLink(record) {
  const i=resume(record), done=count(record)
- return `<a class="guide-resume" href="#learn/${i}">${icon('cap',23)}<span><b>${done===course.length?'전체 복습':record.last==null?'첫 수업 시작하기':'이어서 학습하기'}</b>　${number(i)}. ${course[i].name}</span><small>${done} / ${course.length} 수업 완료</small>${icon('arrow')}</a>`
+ return `<a class="guide-resume" href="#learn/${i}">${icon('cap',23)}<span><b>${done===course.length?'전체 복습':record.last==null?'첫 수업 시작하기':'이어서 학습하기'}</b>　${number(i)}. ${course[i].name}</span><small>${courseCount(done)}</small>${icon('arrow')}</a>`
 }
 
 function courseOutline(record,index) {
@@ -34,10 +36,10 @@ function courseOutline(record,index) {
   footer:`<b id="course-count"></b>
    <progress aria-label="완료한 수업" max="${course.length}"></progress>`
  })
+ showPosition(number(index),course[index].name)
  return ()=>{
   const done=count(record)
-  document.querySelector('#course-count').textContent=done+' / '+course.length+' 완료'
-  document.querySelector('#shelf progress').value=done
+  showProgress('#course-count',done,courseCount(done))
   nav.innerHTML=`<div class="toc-part toc-sections">${course.map((c,i)=>`<a href="#learn/${i}" ${i===index?'aria-current="step"':''}>
    <small>${passed(record,i)?icon('check',14)+'<span class="sr-only">완료</span>':number(i)}</small>
    <span>${c.name}</span><small>V${c.v}</small></a>`).join('')}</div>`

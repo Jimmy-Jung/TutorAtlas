@@ -6,7 +6,7 @@ import {forConcept,showFoundations} from './foundations.js?v=7'
 import {conceptMap} from './knowledge-map.js?v=8'
 import {hasChapterLab} from './workshop.js?v=7'
 import {studySession} from './study.js?v=7'
-import {setupShelf,closeShelf} from './shelf.js'
+import {setupShelf,closeShelf,openOverlay,cycleTab,resizePanel,trackPanel,showPosition,showProgress} from './shelf.js'
 import {icon as I} from './icons.js?v=7'
 
 function basicsMenu(id,title,esc){
@@ -49,13 +49,7 @@ function openBasics(link,book,esc){
  dialog.onkeydown=e=>{
   // Esc는 브라우저가 모달에만 적용하게 하고, Tab은 주소창으로 빠져나가지 않게 한다.
   e.stopPropagation()
-  if(e.key!=='Tab')return
-  const last=[...dialog.querySelectorAll('a[href],button,select,input,textarea,summary')]
-   .filter(el=>el.tabIndex>=0&&!el.disabled&&el.getClientRects().length).at(-1)
-  if(e.target!==(e.shiftKey?close:last))return
-  e.preventDefault()
-  const next=e.shiftKey?last:close
-  next.focus()
+  cycleTab(e,dialog)
  }
  dialog.onclose=()=>dialog.remove()
  document.body.append(dialog)
@@ -84,9 +78,11 @@ export function rememberSection(id,session){
  store()
 }
 
+const readCount=book=>`${book.sections.length}절 중 ${read.size}절 읽음`
+
 export function bookLink(book){
  const item=book.byId.get(historyBook.last)??book.sections[0]
- return `<a class="guide-resume" href="#book/${item.id}">${I('book',22)}<span><b>교재 ${historyBook.last==null?'읽기':'이어서 읽기'}</b>　${item.label} ${item.concept.title}</span><small>${read.size} / ${book.sections.length}절 읽음</small>${I('arrow')}</a>`
+ return `<a class="guide-resume" href="#book/${item.id}">${I('book',22)}<span><b>교재 ${historyBook.last==null?'읽기':'이어서 읽기'}</b>　${item.label} ${item.concept.title}</span><small>${readCount(book)}</small>${I('arrow')}</a>`
 }
 
 const $=selector=>document.querySelector(selector)
@@ -149,10 +145,11 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  const bar=$('#bar'),tools=$('#book-tools'),body=document.body
  const icon=(id,key,name)=>`<button id="${id}" class="icon" aria-label="${name}" title="${name}">${I(key,19)}</button>`
  $('#page-controls').innerHTML=`
-  <span class="page-count"></span>
   <button class="icon" data-action="search" aria-label="통합 검색">${I('search',19)}</button>
   <button class="icon" id="type-size" aria-label="큰 글자">가<span>+</span></button>
   ${icon('book-star','save','북마크')}${icon('focus-book','fit','집중 읽기')}${icon('open-tools','blocks','학습 도구 열기')}`
+ const open=$('#open-tools')
+ trackPanel(tools,open)
  const nav=setupShelf({
   label:'교재',reveal:revealCurrent,
   search:icon('toc-search','search','목차 검색'),
@@ -172,7 +169,8 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  resize.observe(nav)
  const narrow=matchMedia('(max-width:1119px)')
  const mobile=matchMedia('(max-width:900px)')
- narrow.addEventListener('change',closeShelf)
+ const resizeTools=()=>resizePanel(tools,open,narrow.matches)
+ narrow.addEventListener('change',resizeTools)
  function layoutChanged(){
   if(!mobile.matches)requestAnimationFrame(()=>{if(input.isConnected&&!input.value.trim())revealCurrent()})
  }
@@ -220,15 +218,21 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  }
  focusLabel()
  focus.onclick=()=>preserve(()=>{body.classList.toggle('focused');focusLabel();revealCurrent()})
- function openTools(){
+ let toolsTrigger=open
+ function openTools(trigger=open){
+  toolsTrigger=trigger
   preserve(()=>{
    body.classList.remove('focused')
-   if(narrow.matches)body.classList.add('tools-open')
-   else body.classList.add('tools-pinned')
+   if(narrow.matches)openOverlay(tools,open,trigger)
+   else{
+    body.classList.add('tools-pinned')
+    open.setAttribute('aria-expanded','true')
+   }
    focusLabel()
   })
+  $('#close-tools').focus({preventScroll:true})
  }
- $('#open-tools').onclick=openTools
+ open.onclick=()=>openTools()
  function drawTools(){
   const {concept:c,id}=item
   const session=studySession('book/'+id)
@@ -275,8 +279,11 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
   }
   if(e.target.closest('#close-tools')){
    if(body.classList.contains('tools-open'))closeShelf()
-   else preserve(()=>body.classList.remove('tools-pinned'))
-   $('#open-tools').focus({preventScroll:true})
+   else{
+    preserve(()=>body.classList.remove('tools-pinned'))
+    open.setAttribute('aria-expanded','false')
+    ;(toolsTrigger.isConnected?toolsTrigger:open).focus({preventScroll:true})
+   }
   }
   const setting=e.target.closest('[data-setting]')
   if(setting){
@@ -289,8 +296,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
   if(choice){tab=choice.dataset.tab;drawTools();tools.querySelector('.book-tabs [aria-pressed=true]').focus({preventScroll:true})}
  }
  function progress(){
-  $('#book-count').textContent=read.size+' / '+book.sections.length+'절 읽음'
-  $('#book-progress').value=read.size
+  showProgress('#book-count',read.size,readCount(book))
  }
  function click(e){
   const toggle=e.target.closest('.read-toggle')
@@ -306,10 +312,11 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
    progress()
    store()
   }
-  if(e.target.closest('.book-practice')){
+  const practiceButton=e.target.closest('.book-practice')
+  if(practiceButton){
    activate(e.target.closest('article'))
    tab='sim'
-   openTools()
+   openTools(practiceButton)
    drawTools()
    tools.querySelector('[data-tab=sim]').focus({preventScroll:true})
   }
@@ -318,7 +325,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  function show(s){
   const changed=item.chapter!==s.chapter
   item=s
-  $('.page-count').textContent=(item.position+1)+' / '+book.sections.length
+  showPosition(item.label,item.concept.title)
   const star=$('#book-star')
   star.dataset.action='star:'+item.id
   star.setAttribute('aria-pressed',state.saved.includes(item.id))
@@ -346,7 +353,7 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  return {show,editMemo,get tool(){return tab},stop(){
   $('.book-basics')?.close()
   resize.disconnect()
-  narrow.removeEventListener('change',closeShelf)
+  narrow.removeEventListener('change',resizeTools)
   mobile.removeEventListener('change',layoutChanged)
   document.removeEventListener('click',click)
   tools.onclick=null
