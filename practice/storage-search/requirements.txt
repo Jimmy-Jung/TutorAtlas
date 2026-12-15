@@ -1,0 +1,4 @@
+# JunyoungJung · 2026-12-15
+-r ../requirements.txt
+psycopg[binary]==3.3.2
+qdrant-client==1.16.2
