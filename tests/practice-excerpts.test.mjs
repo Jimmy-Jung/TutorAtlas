@@ -4,14 +4,15 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {site} from './book-site.mjs'
 
-const {examples}=await import(new URL('examples.js',site))
+const {examples,observation}=await import(new URL('examples.js',site))
 const stages=[
  ['v0-playground','tests/test_playground.py','solution.py'],
  ['v1-server','tests/test_server.py','v1_server.py'],
  ['v2-retrieval','tests/test_retrieval.py','v2_retrieval.py'],
  ['v3-agent','tests/test_agent.py','v3_agent.py'],
  ['v4-streaming','tests/test_stream.py','v4_stream.py'],
- ['v5-adaptive','tests/test_adaptive.py','v5_adaptive.py']
+ ['v5-adaptive','tests/test_adaptive.py','v5_adaptive.py'],
+ ['v6-evaluation','tests/test_evaluation.py','v6_evaluation.py']
 ]
 for(const [stage,[folder,testFile,solution]] of stages.entries()){
  for(const [role,name] of Object.entries({starter:'starter.py',test:testFile,solution})){
@@ -106,4 +107,28 @@ with tempfile.TemporaryDirectory() as folder, TestClient(create_app(Path(folder)
   assert.ok(lab.includes('관측 직후 숙달')&&lab.includes((learning.observed*100).toFixed(2)+'%'))
   assert.ok(lab.includes('전이 후 숙달')&&lab.includes((learning.mastery*100).toFixed(2)+'%'))
  }
+})
+
+test('V6 관측 실습과 185·189절의 가상 지연과 마지막 호출 비용을 대조한다',async()=>{
+ const {sampleFor}=await import(new URL('reading.js',site))
+ const {renderLab}=await import(new URL('part-11.js',site))
+ for(const id of [185,189])assert.equal(sampleFor(id),6)
+ const lesson=observation[3]
+ assert.equal(lesson.folder,'v6-evaluation/observation')
+ for(const [role,name] of Object.entries({starter:'starter.py',test:'tests/test_observation.py',solution:'v6_observation.py'})){
+  assert.equal(lesson[role].code,readFileSync(new URL(`../practice/${lesson.folder}/${name}`,import.meta.url),'utf8'))
+ }
+ const {execFileSync}=await import('node:child_process')
+ const script=`
+import json
+from v6_observation import plan, observe
+_, trace = observe("방금 그 과정을 교재와 함께 설명해 줘.")
+print(json.dumps([[plan(search_ms=ms) for ms in (300,100)], trace["spans"][-1]["cost_won"]]))
+`
+ const [plans,cost]=JSON.parse(execFileSync('python3',['-B','-c',script],{cwd:new URL('../practice/v6-evaluation/observation/',import.meta.url)}))
+ for(const [index,plan] of plans.entries()){
+  const lab=renderLab(185,{search:['300','100'][index]})
+  assert.ok(lab.includes(`겹친 시간 ${plan.overlap_ms}ms`)&&lab.includes(`완료 ${plan.elapsed_ms}ms`))
+ }
+ assert.ok(renderLab(189,{}).includes('합계 '+cost+'원'))
 })

@@ -9,6 +9,7 @@ STAGES = {
     3: ("v3-agent", "tests/test_agent.py", "v3_agent.py"),
     4: ("v4-streaming", "tests/test_stream.py", "v4_stream.py"),
     5: ("v5-adaptive", "tests/test_adaptive.py", "v5_adaptive.py"),
+    6: ("v6-evaluation", "tests/test_evaluation.py", "v6_evaluation.py"),
 }
 
 
@@ -38,19 +39,24 @@ def starter_command(root, stage, folder, target="tests"):
     return commands.pop()
 
 
+def exercise(root, stage, folder, test, solution):
+    files = {"starter": "starter.py", "test": test, "solution": solution}
+    example = {"folder": folder, "command": starter_command(root, stage, folder)}
+    if stage == 0:
+        model = root / "practice" / folder / "model.json"
+        example["model"] = json.loads(model.read_text(encoding="utf-8"))
+    if stage == 2:
+        example["reviewCommand"] = starter_command(root, stage, folder, "tests review")
+    if stage == 4:
+        files["screen"] = "screen.js"
+    for role, name in files.items():
+        code = read_example(root, f"V{stage}", f"{folder}/{name}")
+        example[role] = {"name": name, "code": code}
+    return example
+
+
 def practice_excerpts(root):
-    data = {}
-    for stage, (folder, test, solution) in STAGES.items():
-        files = {"starter": "starter.py", "test": test, "solution": solution}
-        data[stage] = {"folder": folder, "command": starter_command(root, stage, folder)}
-        if stage == 0:
-            model = root / "practice" / folder / "model.json"
-            data[stage]["model"] = json.loads(model.read_text(encoding="utf-8"))
-        if stage == 2:
-            data[stage]["reviewCommand"] = starter_command(root, stage, folder, "tests review")
-        if stage == 4:
-            files["screen"] = "screen.js"
-        for role, name in files.items():
-            code = read_example(root, f"V{stage}", f"{folder}/{name}")
-            data[stage][role] = {"name": name, "code": code}
+    data = {stage: exercise(root, stage, *files) for stage, files in STAGES.items()}
+    data[6]["observation"] = exercise(root, 6, "v6-evaluation/observation",
+                                      "tests/test_observation.py", "v6_observation.py")
     return "// JunyoungJung · 2026-12-15\nexport const practice = " + json.dumps(data, ensure_ascii=False) + "\n"

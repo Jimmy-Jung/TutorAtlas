@@ -10,10 +10,13 @@ async page => {
  const check=(ok,message)=>{if(!ok)throw Error(message)}
  try{
   await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(root).origin})
-  for(const [stage,id,comment] of [[0,83,'질문과 가상 모델을 고정'],[1,12,'재시작하면 이 목록'],[2,74,'지금은 한 쪽 전체'],[3,101,'자막이 비어 있어도'],[4,125,'답변 전체를 보내면'],[5,148,'같은 오답을 두 번']]){
+  for(const [stage,id,comment] of [[0,83,'질문과 가상 모델을 고정'],[1,12,'재시작하면 이 목록'],[2,74,'지금은 한 쪽 전체'],[3,101,'자막이 비어 있어도'],[4,125,'답변 전체를 보내면'],[5,148,'같은 오답을 두 번'],
+   [6,177,'답변이 있으면 통과'],[6,196,'답변이 있으면 통과'],[6,185,'학생에게 보낼 답과 관측'],[6,189,'학생에게 보낼 답과 관측']]){
    for(const route of ['project/'+stage,'book/'+id,'read/'+id]){
+    if(route.startsWith('project')&&[196,189].includes(id))continue
     await reader.goto(root+'#'+route)
-    const article=route.startsWith('book')?reader.locator('[data-book-id="'+id+'"]'):reader.locator('main')
+    const article=route.startsWith('book')?reader.locator('[data-book-id="'+id+'"]'):
+     route==='project/6'?reader.locator('main section.panel').filter({hasText:id===185?'v6_observation.py':'v6_evaluation.py'}):reader.locator('main')
     if(!route.startsWith('project'))await article.locator('.inline-sample > summary').click()
     const panel=label=>article.locator('.practice-file > summary').filter({hasText:label})
     await panel('시작 코드').waitFor()
@@ -42,6 +45,6 @@ async page => {
    await reader.waitForFunction(value=>navigator.clipboard.readText().then(text=>text===value),code)
   }
   check(!errors.length,errors.join(', '))
-  return 'V0·V1·V2·V3·V4·V5 실습 순서와 예제 복사, 벡터 코드 복사 확인'
+  return 'V0·V1·V2·V3·V4·V5·V6 평가와 관측 실습 순서와 예제 복사, 벡터 코드 복사 확인'
  }finally{await context.close()}
 }

@@ -66,11 +66,29 @@ test('정답 노출 절에서 여는 V6 예제가 미실행을 퇴행과 구분�
  const {examples}=await import(new URL('examples.js',site))
  const {execFileSync}=await import('node:child_process')
  assert.equal(sampleFor(196),6)
- const code=examples[6][3]
- const output=execFileSync('python3',['-B','-c',code],{encoding:'utf8'})
+ const {folder,solution}=examples[6][3]
+ const output=execFileSync('python3',['-B','practice/'+folder+'/'+solution.name],{encoding:'utf8'})
  assert.match(output,/퇴행 C1/)
  assert.match(output,/신규 노출 C1/)
  assert.match(output,/비교 5 통과 2 → 3/)
  assert.match(output,/실행 누락 C3/)
  assert.doesNotMatch(output,/퇴행[^\n]*C3/)
+})
+
+test('177절의 네 조건과 로컬 평가에서 문항별 판정과 누락이 일치한다',async()=>{
+ const {renderLab}=await import(new URL('part-10.js',site))
+ const {execFileSync}=await import('node:child_process')
+ const variants=['direct','indirect','skip','repair']
+ const script='import json, sys; from v6_evaluation import repeat; print(json.dumps(repeat(sys.argv[1:])))'
+ const reports=JSON.parse(execFileSync('python3',['-B','-c',script,...variants],{cwd:new URL('../practice/v6-evaluation/',import.meta.url)}))
+ for(const [index,report] of reports.entries()){
+  const lab=renderLab(177,{variant:variants[index]})
+  assert.ok(lab.includes(`비교 ${report.compared}건 · 통과 ${report.before_pass} → ${report.after_pass}`))
+  assert.ok(lab.includes('실행 누락 '+report.missing.join(', ')))
+  for(const [id,{before,after,change}] of Object.entries(report.rows)){
+   if(change==='새 문항')continue
+   const label=change==='실행 누락'?'누락':change
+   assert.ok(lab.includes(`>${id}</th><td>${before?.verdict??'—'}</td><td>${after?.verdict??'—'}</td><td>${label}</td>`),id)
+  }
+ }
 })
