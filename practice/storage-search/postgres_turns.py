@@ -24,19 +24,38 @@ def cluster():
     if os.getenv("PGHOSTADDR") or os.getenv("PGSERVICE"):
         raise RuntimeError("PGHOSTADDR와 PGSERVICE를 제외한 셸에서 실행하세요.")
     data = Path(mkdtemp(prefix="ta-")).resolve()
+    socket = data
     print(f"실습 전용 PostgreSQL · {data}")
     ctl = ["pg_ctl", "-D", data, "-w"]
     try:
+        # 데이터 경로가 길 때만 소켓을 별도의 전용 폴더에 둔다.
+        root = os.getenv("TUTORATLAS_PG_SOCKET_ROOT")
+        if root:
+            socket = Path(mkdtemp(prefix="ta-", dir=root)).resolve()
+        # libpq는 쉼표로 분리된 host를 복수 접속 대상으로 해석한다.
+        if "," in str(socket) or len(os.fsencode(socket / ".s.PGSQL.55434")) > 103:
+            raise RuntimeError(
+                "Unix 소켓 경로가 103바이트를 넘거나 쉼표가 있습니다. "
+                "TUTORATLAS_PG_SOCKET_ROOT에 쉼표 없는 짧은 폴더를 지정하세요."
+            )
         subprocess.run([
             "initdb", "-D", data, "-U", "student", "--no-locale", "-E", "UTF8",
             "--auth-local=trust", "--auth-host=reject", "-c", "listen_addresses=",
-            "-c", f"unix_socket_directories={data}", "-c", "port=55434",
+            "-c", f"unix_socket_directories={socket}", "-c", "port=55434",
         ], check=True, stdout=subprocess.DEVNULL)
-        subprocess.run([*ctl, "-l", data / "server.log", "start"], check=True)
-        yield dict(host=str(data), port=55434, user="student", dbname="postgres")
+        log = data / "server.log"
+        try:
+            subprocess.run([*ctl, "-l", log, "start"], check=True)
+        except subprocess.CalledProcessError as error:
+            if log.is_file():
+                error.add_note(log.read_text(errors="replace")[-2000:])
+            raise
+        yield dict(host=str(socket), port=55434, user="student", dbname="postgres")
     finally:
         if (data / "postmaster.pid").exists():
             subprocess.run([*ctl, "-m", "fast", "stop"], check=True)
+        if socket != data:
+            rmtree(socket)
         rmtree(data)
 
 

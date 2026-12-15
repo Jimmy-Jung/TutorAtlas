@@ -46,6 +46,12 @@ python -m pytest -vs comparison.py -k 'same_question or transport_rank or no_con
 
 각 테스트는 FastAPI의 TestClient로 실제 앱에 요청을 보냅니다. PostgreSQL을 사용할 때는 테스트마다 새 임시 폴더에 빈 클러스터를 만들고 그 폴더 안의 Unix 소켓만 엽니다. TCP는 꺼 두고 소켓 이름의 포트 번호는 55434를 씁니다. `PGHOSTADDR` 또는 `PGSERVICE`가 설정된 셸에서는 실행을 거부하므로 해당 명령 앞에 `env -u PGHOSTADDR -u PGSERVICE`를 붙이세요. Qdrant는 Python 프로세스 안에서 메모리 컬렉션을 사용합니다.
 
+임시 폴더 이름이 길면 소켓 파일명까지 합친 경로가 실습의 103바이트 제한을 넘을 수 있습니다. 이때는 쓰기 가능한 짧은 폴더를 지정하세요. 아래 명령은 현재 폴더 아래에 테스트별로 전용 소켓 폴더를 만들고 끝나면 지웁니다. 현재 경로도 길거나 쉼표가 있으면 `"$PWD"`를 더 짧고 쉼표 없는 폴더의 절대 경로로 바꾸세요. 데이터는 기존 임시 폴더에 그대로 두며 TCP 연결은 열지 않습니다. 서버 시작에 실패하면 출력된 서버 로그 마지막 부분에서 원인을 확인하세요.
+
+```sh
+TUTORATLAS_PG_SOCKET_ROOT="$PWD" python -m pytest -vs comparison.py
+```
+
 ## 3. 직접 구현하고 검증하기
 
 [테스트](comparison.py)에서 먼저 입력과 판정을 읽습니다. 아래 두 가지를 차례로 바꾸고 한 번에 한 조건만 비교하세요.
