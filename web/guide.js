@@ -1,9 +1,19 @@
 // JunyoungJung · 2026-12-14
 import {course} from './course.js?v=8'
+import {setupShelf} from './shelf.js'
 import {icon} from './icons.js?v=7'
 
 const number = n => String(n + 1).padStart(2, '0')
-const passed = (record,i) => record[i]?.answer === course[i].quiz[1]
+const passed = (record,i) => record[i]?.completed ?? (record[i]?.answer === course[i].quiz[1])
+const lessonRecord = (record,i) => record[i]??={step:0,variant:0}
+
+export function recordAnswer(record,index,answer) {
+ const local=lessonRecord(record,index)
+ // 이전 기록에는 answer만 있으므로 새 답으로 덮기 전에 완료 여부를 확인한다.
+ local.completed=passed(record,index) || answer===course[index].quiz[1]
+ local.answer=answer
+}
+
 const count = record => course.filter((_,i)=>passed(record,i)).length
 export function resume(record) {
  const i = record.last ?? 0
@@ -17,13 +27,22 @@ export function continueLink(record) {
  return `<a class="guide-resume" href="#learn/${i}">${icon('cap',23)}<span><b>${done===course.length?'전체 복습':record.last==null?'첫 수업 시작하기':'이어서 학습하기'}</b>　${number(i)}. ${course[i].name}</span><small>${done} / ${course.length} 수업 완료</small>${icon('arrow')}</a>`
 }
 
-function outline(record, index) {
- return `<nav class="syllabus" aria-label="수업 목차">
- <div class="row spread"><strong>수업 목차</strong><span class="purple">${count(record)} / ${course.length} 완료</span></div>
- <progress aria-label="완료한 수업" value="${count(record)}" max="${course.length}"></progress>
- ${course.map((c,i)=>`<a href="#learn/${i}" ${i===index?'aria-current="step"':''}>
- <span class="${passed(record,i)?'done':''}">${passed(record,i)?icon('check',14)+'<span class="sr-only">완료</span>':number(i)}</span>${c.name}<small>V${c.v}</small></a>`).join('')}
- </nav>`
+function courseOutline(record,index) {
+ const reveal=()=>nav.querySelector('[aria-current]').scrollIntoView({block:'nearest'})
+ const nav=setupShelf({
+  label:'수업',reveal,
+  footer:`<b id="course-count"></b>
+   <progress aria-label="완료한 수업" max="${course.length}"></progress>`
+ })
+ return ()=>{
+  const done=count(record)
+  document.querySelector('#course-count').textContent=done+' / '+course.length+' 완료'
+  document.querySelector('#shelf progress').value=done
+  nav.innerHTML=`<div class="toc-part toc-sections">${course.map((c,i)=>`<a href="#learn/${i}" ${i===index?'aria-current="step"':''}>
+   <small>${passed(record,i)?icon('check',14)+'<span class="sr-only">완료</span>':number(i)}</small>
+   <span>${c.name}</span><small>V${c.v}</small></a>`).join('')}</div>`
+  reveal()
+ }
 }
 
 function tiles(values) {
@@ -42,8 +61,8 @@ function diagram(index,step,example) {
 export function showCourse({main,index,record,save,conceptFor,glossary,projectCode}) {
  if(!course[index]) index=resume(record)
  const c=course[index]
- const local=record[index]??={step:0,variant:0}
- record.last=index
+ const local=lessonRecord(record,index)
+ if(record.last==null || !passed(record,index)) record.last=index
  save()
  const [question,correct,...answers]=c.quiz
  const next=index+1
@@ -51,8 +70,7 @@ export function showCourse({main,index,record,save,conceptFor,glossary,projectCo
  const stepButtons=c.steps.map(([name],n)=>`<button data-step="${n}"><span>${n+1}</span>${name}</button>`).join('')
  main.innerHTML=`<div class="guide">
  <article>
-  <div class="row spread"><div class="eyebrow"><i></i>AI 튜터 만들기　/　${number(index)}　·　${c.name}</div>
-   <button class="textlink compact-outline">${icon('menu',16)} 목차</button></div>
+  <div class="eyebrow"><i></i>AI 튜터 만들기　/　${number(index)}　·　${c.name}</div>
   <h1>${c.title}</h1><p class="lead">${c.goal}</p>
   <div class="student"><span>학생</span><div><strong>${c.scene}</strong><p>${c.context}</p></div></div>
   <div class="word-list"><b>${icon('book',16)} 용어 보기</b>${words}</div>
@@ -79,8 +97,8 @@ export function showCourse({main,index,record,save,conceptFor,glossary,projectCo
   </details>
   <footer class="guide-footer">${index?`<a href="#learn/${index-1}" class="textlink">${icon('back',16)} 이전 수업</a>`:'<span></span>'}
    <a class="primary" id="guide-next"></a></footer>
- </article>
- <div class="guide-index"></div></div>`
+ </article></div>`
+ const updateOutline=courseOutline(record,index)
  const find=s=>main.querySelector(s)
  const controls=(attr,value)=>main.querySelectorAll('[data-'+attr+']').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset[attr])===value))
  function walk(){
@@ -116,7 +134,7 @@ export function showCourse({main,index,record,save,conceptFor,glossary,projectCo
   const answer=local.answer, ok=answer===correct
   controls('answer',answer)
   find('#feedback').innerHTML=answer==null?'<small>답을 고르면 해설을 볼 수 있습니다.</small>':`<p class="${ok?'right':'again'}"><b>${ok?'정답입니다. 수업을 완료했습니다.':'다시 생각해 보세요.'}</b> ${answers[2+answer]}</p>`
-  find('.guide-index').innerHTML=outline(record,index)
+  updateOutline()
   const target=find('#guide-next')
   const pending=course.findIndex((_,i)=>!passed(record,i))
   const destination=course[next]?next:pending
@@ -126,13 +144,13 @@ export function showCourse({main,index,record,save,conceptFor,glossary,projectCo
  }
  function change(key,value){
   if(key==='variant') delete local.values
-  local[key]=value
+  if(key==='answer') recordAnswer(record,index,value)
+  else local[key]=value
   save()
   if(key==='step') walk()
   else if(key==='variant') compare()
   else assess()
  }
- find('.compact-outline').onclick=()=>glossary(null,outline(record,index))
  main.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>glossary(+b.dataset.word))
  for(const key of ['step','variant','answer']){
   main.querySelectorAll('[data-'+key+']').forEach(b=>b.onclick=()=>change(key,+b.dataset[key]))

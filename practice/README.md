@@ -30,3 +30,16 @@
 [V6 선택 실습](eval-tools/README.md)에서 같은 수업을 Pydantic Evals로 다시 채점하고 OpenTelemetry로 요청별 구간을 재현합니다. 정답을 말하지 않고 드러낸 경우와 측정하지 못한 비용을 확인합니다.
 
 가상 모델은 [광합성 수업의 공통 사례](../content/scenarios/photosynthesis.json)를 사용합니다. 로그인이나 API 키가 필요하지 않습니다. 각 단계에서 직접 실행하고 테스트한 뒤 해설과 모범 구현을 열어 비교해 보세요.
+
+## 핵심 과정 전체를 다시 검사하려면
+
+배포용 시작 코드를 수정하기 전, 저장소 최상위에서 가상 환경을 활성화한 뒤 실행하세요. 첫 설치 후에는 가상 모델과 SQLite만 사용합니다.
+
+```sh
+python3 -m pip install -r practice/requirements.txt
+python3 practice/check_core.py
+```
+
+[연속 실행 검사](check_core.py)는 임시 폴더에서 V0부터 한 과제씩 추가합니다. 먼저 시작 코드의 실패를 재현하고, 같은 파일에 모범 구현을 넣어 모든 검사가 통과하면 그 결과를 다음 과제에서 사용합니다. 원본 파일과 개인 대화는 바꾸지 않습니다. 이미 직접 고친 `starter.py`를 채점할 때는 해당 단계의 안내에 있는 `V숫자_PROGRAM` 명령을 사용하세요.
+
+[세 사례의 재연결과 평가 검사](test_core.py)까지 실행하려면 `python3 -m pytest -q practice/test_core.py`를 사용하세요. 이 명령에는 연속 실행 검사도 포함됩니다. [검증 기록](../docs/review/core-practice.md)에서 단계별 결과와 별도로 실행하는 선택 실습을 볼 수 있습니다.

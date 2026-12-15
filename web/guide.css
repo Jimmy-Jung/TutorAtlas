@@ -1,5 +1,6 @@
 /* JunyoungJung · 2026-12-14 */
-.guide{display:grid;grid-template-columns:minmax(0,760px) minmax(230px,275px);justify-content:center;align-items:start;gap:clamp(28px,4vw,72px);word-break:keep-all;overflow-wrap:anywhere}
+body[data-page=learn] #main{margin-left:var(--tree);max-width:none}
+.guide{max-width:760px;margin:auto;word-break:keep-all;overflow-wrap:anywhere}
 .guide article{width:100%;min-width:0}
 .guide .eyebrow{font-size:13px;letter-spacing:.01em;margin:0}
 .guide h1{margin:16px 0 10px;font-size:clamp(28px,2.6vw,38px);line-height:1.36}
@@ -51,18 +52,7 @@
 .guide-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px}
 .guide-footer a{padding-block:10px;line-height:1.5}
 .guide-footer .textlink{flex-shrink:0}
-.guide-index{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto}
-.syllabus{font-size:14px}
-.syllabus .row{padding:6px 10px 0;font-size:15px}
-.syllabus .purple{font-size:13px;font-weight:600}
-.syllabus progress{margin:14px 0 20px}
-.syllabus a{display:flex;gap:10px;padding:10px;border-radius:10px;line-height:1.48;color:var(--body);font-weight:510}
-.syllabus a small{margin-left:auto;font-size:12px}
-.syllabus a>span{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
-.syllabus a>span.done{background:var(--line);color:var(--teal)}
-.syllabus [aria-current]{background:var(--surface);color:var(--accent);font-weight:700}
 .sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.compact-outline{display:none}dialog .syllabus{margin-top:15px}
 .guide-resume{display:flex;padding:15px 18px;background:var(--surface);color:var(--blue-ink);border-radius:12px;gap:12px;margin:0 0 21px;line-height:1.6;word-break:keep-all}
 .guide-resume small{margin-left:auto;color:var(--muted);white-space:nowrap}
 .reading .reason{margin-top:20px}
@@ -81,9 +71,6 @@
 .reading .article-nav span{min-width:100px}
 .v0-choices{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .v0-choices [aria-pressed=true]{background:var(--surface);color:var(--accent);border-color:#a7c9ff}
-@media(max-width:1130px) and (min-width:971px),(max-width:850px){
- .guide{display:block}.guide article{max-width:760px}.guide-index{display:none}.compact-outline{display:flex;flex-shrink:0}
-}
 @media(max-width:600px){
  .guide h1{font-size:26px}.guide h2{font-size:19px}.guide .eyebrow{font-size:12px}.guide p{font-size:15px}
  .student{padding:16px;display:block}.student>span{display:block;margin-bottom:6px}.student strong{font-size:18px}

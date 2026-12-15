@@ -16,10 +16,9 @@ body{--rail:70px;--bar-height:62px;--bottom-tabs:0px}
 #workspace-pages a[aria-current]::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
 #page-controls{margin-left:auto;display:flex;gap:10px;align-items:center;flex-shrink:0}
 .mobile-help,.focused #workspace-rail,.focused #workspace-pages{display:none}
-body:not(.book-mode) #main{max-width:1240px}
+body:not(.has-shelf) #main{max-width:1240px}
 body:is([data-page=lab],[data-page=sim],[data-page=runs],[data-page=mine]) #main{max-width:1100px}
 body:not(.book-mode) #main :where([tabindex],a,button,input,select,textarea,summary,#canvas,#try){scroll-margin-top:calc(var(--bar-height) + 12px);scroll-margin-bottom:calc(var(--bottom-tabs) + 12px)}
-.guide-index{top:calc(var(--bar-height) + 20px);max-height:calc(100dvh - var(--bar-height) - var(--bottom-tabs) - 40px)}
 .directory-top{top:var(--bar-height)}
 #toast{bottom:calc(24px + var(--bottom-tabs))}
 @media(max-width:1119px){
@@ -37,15 +36,15 @@ body:not(.book-mode) #main :where([tabindex],a,button,input,select,textarea,summ
  .mobile-help{display:inline-flex}
  #workspace-pages{gap:14px}
  #workspace-pages a{font-size:14px}
- .book-mode #workspace-pages{margin-right:auto}
- .book-mode #page-controls{flex:1}
- .book-mode #page-controls [data-action=search]{margin-left:auto}
+ .has-shelf #workspace-pages{margin-right:auto}
+ .has-shelf #page-controls{flex:1}
+ .has-shelf #page-controls [data-action=search]{margin-left:auto}
 }
 @media(max-width:660px){
  body{--bar-height:94px}
  #bar{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:50px 43px;gap:0 8px;padding:0 14px}
- body:not(.book-mode) .mobile-mark{display:block}
- .book-mode #page-controls{grid-column:1/-1;width:100%}
+ body:not(.has-shelf) .mobile-mark{display:block}
+ .has-shelf #page-controls{grid-column:1/-1;width:100%}
  #workspace-pages{grid-column:1/-1;grid-row:2;width:100%;gap:17px}
  #workspace-pages a{font-size:13px;padding-inline:1px}
  body:is([data-page=map],[data-page=concept],[data-page=read],[data-page=issue],[data-page=arch],[data-page=refs]) #workspace-pages{gap:10px;justify-content:space-between}
@@ -79,7 +78,7 @@ body:not(.book-mode) #main :where([tabindex],a,button,input,select,textarea,summ
 #workspace-pages a[aria-current]::after{height:2px}
 #workspace-rail a[aria-current],#workspace-pages a[aria-current],#workspace-pages a:hover,#workspace-rail a:hover,#toc-toggle{color:var(--accent)}
 #workspace-rail a[aria-current]{background:#edf5ff}
-@media(max-width:900px){.book-mode #page-controls{min-width:0}}
+@media(max-width:900px){.has-shelf #page-controls{min-width:0}}
 
 body[data-page=evidence] #main{max-width:890px;overflow-wrap:anywhere}
 .evidence-steps{margin:4px 0 24px;gap:4px;border-bottom:1px solid var(--line);padding-bottom:12px}

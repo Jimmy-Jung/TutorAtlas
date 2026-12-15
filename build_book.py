@@ -13,7 +13,7 @@ PUBLIC_ASSETS = """
 index.html mark.svg html.js code-lab.js workshop.js workshop.css knowledge-map.js learning.css foundations.js
 book.css guide.css loop-demo.css outline.css style.css visual.css workspace.css vector-lab.css
 app.js first-tutor.js book.js cases.js course.js data.js examples.js figures.js flow-examples.js
-guide.js icons.js loop-demo.js navigation.js outline.js part-review.js reading.js scroll-reader.js study.js vector-lab.js
+guide.js icons.js loop-demo.js navigation.js outline.js part-review.js reading.js scroll-reader.js shelf.js study.js vector-lab.js
 practice-excerpts.js evidence.js retrieval-data.js retrieval-lab.js retrieval-lab.css
 """.split()
 
