@@ -1,7 +1,7 @@
 // JunyoungJung · 2026-12-15
-import {topics} from './foundation-data.js'
+import {topics} from './foundation-data.js?v=7'
 import {lessons} from './foundation-renderers.js'
-import {studySession} from './study.js?v=4'
+import {studySession} from './study.js?v=7'
 
 const domains={math:'수학',python:'Python',server:'서버'}
 const byId=new Map(topics.map(t=>[t.id,t]))

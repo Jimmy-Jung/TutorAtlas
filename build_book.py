@@ -211,11 +211,11 @@ def workshop_files(root, index, header):
         files[module] = (web / module).read_text()
         if not files[module].strip():
             raise ValueError(f"{module} · 실험 누락")
-        imports.append(f"import * as part{number} from './{module}'\n")
+        imports.append(f"import * as part{number} from './{module}?v=7'\n")
         modules.append(f"{number}:part{number}")
         if (web / style).is_file():
             files[style] = (web / style).read_text()
-            styles.append(f"@import './{style}';\n")
+            styles.append(f"@import './{style}?v=7';\n")
     content = json.dumps(dict(chapters=chapters, finals=finals, labs=labs), ensure_ascii=False)
     files["workshop-data.js"] = (header + "".join(imports) + f"export const workshops = {content}\n"
                                  + "export const modules = {" + ", ".join(modules) + "}\n")

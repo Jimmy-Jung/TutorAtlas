@@ -1,10 +1,10 @@
 // JunyoungJung · 2026-12-15
-import {projectFoundations} from './foundations.js'
+import {projectFoundations} from './foundations.js?v=7'
 import {practice} from './practice-excerpts.js'
 import {lesson} from './retrieval-data.js'
 import {retrievalExperiment,bindRetrievalExperiment} from './retrieval-lab.js'
-import {studySession} from './study.js?v=4'
-import {curriculum} from './curriculum.js'
+import {studySession} from './study.js?v=7'
+import {curriculum} from './curriculum.js?v=7'
 import {vectorExperiment,bindVectorExperiment} from './vector-lab.js'
 
 const steps=['실패 재현','벡터 비교','검색 실험','V2 구현','평가와 응용']

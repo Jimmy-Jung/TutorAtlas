@@ -1,5 +1,5 @@
 // JunyoungJung · 2026-12-15
-import {manuscript} from './chapters.js?v=2'
+import {manuscript} from './chapters.js?v=7'
 
 // 절 번호는 목차에서 계산한다. 영구 기록과 내부 링크는 개념 사전 ID를 쓴다.
 export function makeBook(concepts,source=manuscript){

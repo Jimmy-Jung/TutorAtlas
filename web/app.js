@@ -1,29 +1,29 @@
 // JunyoungJung · 2026-12-14
 import {esc} from './html.js'
-import {showFoundations,forConcept,projectFoundations} from './foundations.js'
-import {conceptMap} from './knowledge-map.js'
-import {showEvidence} from './evidence.js'
+import {showFoundations,forConcept,projectFoundations} from './foundations.js?v=7'
+import {conceptMap} from './knowledge-map.js?v=7'
+import {showEvidence} from './evidence.js?v=7'
 import {retrievalExperiment,bindRetrievalExperiment} from './retrieval-lab.js'
 import {vectorExperiment,bindVectorExperiment} from './vector-lab.js'
-import {curriculum} from './curriculum.js'
-import {navigation,rememberTab} from './navigation.js'
+import {curriculum} from './curriculum.js?v=7'
+import {navigation,rememberTab} from './navigation.js?v=7'
 import {scrollReader} from './scroll-reader.js'
-import {makeBook,historyBook,bookLink,bookArticle,setupBook,closeShelf,rememberSection} from './book.js?v=5'
+import {makeBook,historyBook,bookLink,bookArticle,setupBook,closeShelf,rememberSection} from './book.js?v=7'
 import {lectureRun} from './loop-demo.js?v=2'
 import {course,prompts} from './course.js?v=2'
-import {showCourse,continueLink,resume} from './guide.js?v=4'
-import {studySession,captureReading,restoreReading} from './study.js?v=4'
-import {flowExamples} from './flow-examples.js'
-import {addLab,hasChapterLab,workshopFor} from './workshop.js'
-import {addPartReview} from './part-review.js'
-import {illustration,bindIllustration,figureIndex} from './figures.js?v=2'
+import {showCourse,continueLink,resume} from './guide.js?v=7'
+import {studySession,captureReading,restoreReading} from './study.js?v=7'
+import {flowExamples} from './flow-examples.js?v=7'
+import {addLab,hasChapterLab,workshopFor} from './workshop.js?v=7'
+import {addPartReview} from './part-review.js?v=7'
+import {illustration,bindIllustration,figureIndex} from './figures.js?v=7'
 import {modules as M,versions as V,steps,diagrams,issues} from './data.js?v=3'
-import {loadConcepts,simulatorFor,sampleFor} from './reading.js?v=5'
-import {examples} from './examples.js?v=3'
-import {icon as I} from './icons.js?v=3'
+import {loadConcepts,simulatorFor,sampleFor} from './reading.js?v=7'
+import {examples} from './examples.js?v=7'
+import {icon as I} from './icons.js?v=7'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 // 원고 형식이 달라진 개정판은 이전 정적 캐시와 구별한다.
-const [md,refs,details]=await Promise.all(['Handbook.md?v=3','references.md','DeepDive.md?v=3'].map(s=>fetch(s).then(r=>r.text())))
+const [md,refs,details]=await Promise.all(['Handbook.md?v=7','references.md?v=7','DeepDive.md?v=7'].map(s=>fetch(s).then(r=>r.text())))
 const C=loadConcepts(md,details)
 const book=makeBook(C)
 const conceptFor=id=>book.byId.get(id)?.concept

@@ -1,5 +1,5 @@
 // JunyoungJung · 2026-12-14
-import {icon as I} from './icons.js'
+import {icon as I} from './icons.js?v=7'
 
 export const tabs=[
  {title:'학습',icon:'book',pages:[['book','교재 읽기'],['evidence','근거 찾기'],['learn','입문 수업'],['project','실전 프로젝트']]},

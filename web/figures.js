@@ -1,5 +1,5 @@
 // JunyoungJung · 2026-12-14
-import {cases} from './cases.js?v=2'
+import {cases} from './cases.js?v=7'
 
 // 도식에는 편집한 로컬 교재 데이터와 선택지에서 계산한 숫자만 사용한다.
 const pair=s=>[s.slice(0,s.indexOf('=')),s.slice(s.indexOf('=')+1)]

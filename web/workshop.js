@@ -1,7 +1,7 @@
 // JunyoungJung · 2026-12-15
 import {esc} from './html.js'
-import {modules,workshops} from './workshop-data.js'
-import {studySession} from './study.js?v=4'
+import {modules,workshops} from './workshop-data.js?v=7'
+import {studySession} from './study.js?v=7'
 
 function task(scope,title,activity){
  const panel=(name,label,answer)=>`<details data-panel="${scope}-${name}">

@@ -1,11 +1,11 @@
 // JunyoungJung · 2026-12-14
-export {makeBook} from './outline.js'
+export {makeBook} from './outline.js?v=7'
 import {bookDiagram,hasLab,labTitle,simulator,updateExperiment} from './loop-demo.js?v=2'
-import {illustration,bindIllustration} from './figures.js?v=2'
-import {forConcept,foundationLinks} from './foundations.js'
-import {hasChapterLab} from './workshop.js'
-import {studySession} from './study.js?v=4'
-import {icon as I} from './icons.js'
+import {illustration,bindIllustration} from './figures.js?v=7'
+import {forConcept,foundationLinks} from './foundations.js?v=7'
+import {hasChapterLab} from './workshop.js?v=7'
+import {studySession} from './study.js?v=7'
+import {icon as I} from './icons.js?v=7'
 
 const storageKey='atlasBook1'
 

@@ -1,6 +1,6 @@
 // JunyoungJung · 2026-12-15
-import {curriculum} from './curriculum.js'
-import {topics} from './foundation-data.js'
+import {curriculum} from './curriculum.js?v=7'
+import {topics} from './foundation-data.js?v=7'
 import {modules,versions} from './data.js?v=3'
 
 const views=['전체 구조','요청 흐름','선수 지식','구현 흐름']
