@@ -66,8 +66,8 @@ async page=>{
   await link('다음 · V2 구현').click()
   await main.getByText('테스트 코드 · tests/test_retrieval.py',{exact:true}).waitFor()
   await link('다음 · 평가와 응용').click()
-  const open=async(name,route)=>{
-   const target=link(name)
+  const open=async(name,route,scope=reader)=>{
+   const target=scope.getByRole('link',{name,exact:true})
    check(await target.getAttribute('href')==='http://127.0.0.1:8002'+route,name+' 연결')
    const [tab]=await Promise.all([reader.waitForEvent('popup'),target.click()])
    const response=JSON.parse(await tab.locator('body').innerText())
@@ -81,10 +81,22 @@ async page=>{
   }
   const sample=await open('새 질문과 응답 A·B','/review')
   check(!sample.A.evaluation&&!sample.B.evaluation,'새 질문에서 판정 미리 보임')
+  const review=main.getByRole('group',{name:'새 질문의 원문과 판정'})
+  for(const [id,text] of [['12-2','포도당을 합성한다'],['13-2','체관을 따라']]){
+   const passage=await open('원문 '+id,'/passages/'+id,review)
+   check(passage.id===id&&passage.text.includes(text),'새 질문 원문 '+id)
+  }
   const revealed=await open('판정 공개','/review?reveal=true')
   check(sample.question===revealed.question&&revealed.A.evaluation.grounded===false&&revealed.B.evaluation.retrieved===false,'새 질문 판정')
   await link('처음 읽던 교재로').click()
   await reader.waitForURL(original)
+  const second=original.split('#')[0]+'#book/75'
+  await reader.goto(second)
+  await lab.waitFor()
+  await path.click()
+  check(await link('처음 읽던 교재로').getAttribute('href')==='#book/75','두 번째 출발 절')
+  await link('처음 읽던 교재로').click()
+  await reader.waitForURL(second)
   await reader.setViewportSize({width:390,height:844})
   await path.click()
   for(const [stage,title] of [

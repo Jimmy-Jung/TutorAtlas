@@ -83,14 +83,14 @@ python3 -m uvicorn v2_retrieval:create_app --factory --port 8002`)}`
  <h2>새 질문에서 먼저 고칠 곳 찾기</h2>
  ${local('review','새 질문과 응답 A·B')}
  <p>A와 B에서 각 주장에 필요한 문단을 찾았나요? 인용한 문단이 해당 문장을 뒷받침하나요? 두 응답에서 먼저 고칠 단계와 판단 근거를 적은 뒤 판정을 공개하세요.</p>
- <div class="row wrap">${local('passages/13-1','원문 13-1')}${local('passages/13-2','원문 13-2')}${local('review?reveal=true','판정 공개')}</div>
+ <div class="row wrap" role="group" aria-label="새 질문의 원문과 판정">${local('passages/12-2','원문 12-2')}${local('passages/13-2','원문 13-2')}${local('review?reveal=true','판정 공개')}</div>
  <p>예측과 결과를 대조한 뒤 터미널 1에서 Ctrl+C로 서버를 종료하세요. 직접 수정한 시작 코드로 새 질문을 포함한 전체 검사를 실행해 보세요.</p>
  ${shell('터미널 1 · V2 전체 검사',practice[2].command)}
  <p>사용자 검수에 참여 중이라면 docs/m2-review-record.md 사본에 막힌 지점과 의견도 남겨 주세요.</p>`
  const current=steps[index]?index:0
  const move=(i,label,style)=>steps[i]?`<a class="${style}" href="#evidence/${i}">${label} · ${steps[i]}</a>`:''
  main.innerHTML=`<div class="eyebrow">광합성 수업 · 근거 찾기</div>
- ${evidenceStart?`<a class="textlink" href="#${evidenceStart}">처음 읽던 교재로</a>`:''}
+ ${evidenceStart?`<a class="textlink" data-evidence-return href="#${evidenceStart}">처음 읽던 교재로</a>`:''}
  <nav class="row wrap evidence-steps" aria-label="근거 찾기 단계">
  ${steps.map((title,i)=>`<a href="#evidence/${i}" ${i===current?'aria-current="step"':''}>${i+1}. ${title}</a>`).join('')}
  </nav>

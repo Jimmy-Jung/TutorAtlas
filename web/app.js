@@ -714,6 +714,7 @@ function connections(){
 document.addEventListener('change',e=>{if(e.target.name==='provider')showResults()})
 document.addEventListener('click',async e=>{
  const a=e.target.closest('a')
+ if(a?.hasAttribute('data-evidence-return')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)evidenceStart=undefined
  if(a?.closest('#workspace-rail')){
   if(a.hasAttribute('aria-current')&&!e.metaKey&&!e.ctrlKey)e.preventDefault()
   return
