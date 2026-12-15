@@ -134,3 +134,9 @@ test('목차의 마지막 절이 바뀌면 장 과제와 부 종합 과제·사�
  assert.match(workshopFor(partEnd),/2장 마무리[\s\S]*1부 종합 과제/)
  assert.match(reviewFor(partEnd).question,/부호가 다르게/)
 })
+
+test('에이전트 반복 실행의 처리 흐름에서 자막과 교재 결과를 모델에 돌려준 뒤 설명을 마친다',async()=>{
+ const {flowExamples}=await import(new URL('flow-examples.js',site))
+ const steps=flowExamples[103].map(([,example])=>example).join(' → ')
+ assert.match(steps,/자막.*#7.*모델.*재전달.*교재.*#8.*반복.*설명.*종료/)
+})
