@@ -1,0 +1,11 @@
+<!-- JunyoungJung · 2026-12-15 -->
+
+# 광합성 수업 튜터 만들기
+
+[실전 프로젝트의 단계별 목표](../docs/adr/0002-tutor-practice.md)를 살펴보거나, 바로 첫 질문을 보내 보세요. 각 단계의 안내는 저장소 최상위 폴더에서 시작합니다.
+
+| 단계 | 직접 해 볼 일 | 먼저 열 파일 |
+| --- | --- | --- |
+| [V0 첫 번째 튜터](v0-playground/README.md) | 학생 질문을 고정하고 지시문에 따라 답변이 어떻게 달라지는지 확인합니다. | [시작 코드](v0-playground/starter.py) · [테스트](v0-playground/tests/test_playground.py) |
+
+가상 모델은 [광합성 수업의 공통 사례](../content/scenarios/photosynthesis.json)를 사용합니다. 로그인이나 API 키가 필요하지 않습니다. 각 단계에서 직접 실행하고 테스트한 뒤 해설과 모범 구현을 열어 비교해 보세요.
