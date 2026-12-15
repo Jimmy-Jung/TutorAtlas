@@ -10,7 +10,7 @@ async page => {
  const check=(ok,message)=>{if(!ok)throw Error(message)}
  try{
   await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(root).origin})
-  for(const [stage,id,comment] of [[0,83,'질문과 가상 모델을 고정'],[1,12,'재시작하면 이 목록'],[2,74,'지금은 한 쪽 전체'],[3,101,'자막이 비어 있어도'],[4,125,'답변 전체를 보내면']]){
+  for(const [stage,id,comment] of [[0,83,'질문과 가상 모델을 고정'],[1,12,'재시작하면 이 목록'],[2,74,'지금은 한 쪽 전체'],[3,101,'자막이 비어 있어도'],[4,125,'답변 전체를 보내면'],[5,148,'같은 오답을 두 번']]){
    for(const route of ['project/'+stage,'book/'+id,'read/'+id]){
     await reader.goto(root+'#'+route)
     const article=route.startsWith('book')?reader.locator('[data-book-id="'+id+'"]'):reader.locator('main')
@@ -42,6 +42,6 @@ async page => {
    await reader.waitForFunction(value=>navigator.clipboard.readText().then(text=>text===value),code)
   }
   check(!errors.length,errors.join(', '))
-  return 'V0·V1·V2·V3·V4 실습 순서와 예제 복사, 벡터 코드 복사 확인'
+  return 'V0·V1·V2·V3·V4·V5 실습 순서와 예제 복사, 벡터 코드 복사 확인'
  }finally{await context.close()}
 }

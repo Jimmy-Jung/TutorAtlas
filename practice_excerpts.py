@@ -8,6 +8,7 @@ STAGES = {
     2: ("v2-retrieval", "tests/test_retrieval.py", "v2_retrieval.py"),
     3: ("v3-agent", "tests/test_agent.py", "v3_agent.py"),
     4: ("v4-streaming", "tests/test_stream.py", "v4_stream.py"),
+    5: ("v5-adaptive", "tests/test_adaptive.py", "v5_adaptive.py"),
 }
 
 

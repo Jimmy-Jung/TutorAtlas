@@ -11,6 +11,7 @@
 | [V2 교재를 읽는 튜터](v2-retrieval/README.md) | 문단을 검색하고 각 주장의 출처를 확인합니다. 근거 누락과 잘못된 인용을 구분합니다. | [시작 코드](v2-retrieval/starter.py) · [테스트](v2-retrieval/tests/test_retrieval.py) |
 | [V3 도구를 사용하는 튜터](v3-agent/README.md) | 자막으로 검색어를 찾습니다. 도구 결과가 도착한 시점과 모델에 전달된 시점을 비교합니다. | [시작 코드](v3-agent/starter.py) · [테스트](v3-agent/tests/test_agent.py) |
 | [V4 실시간 튜터 앱](v4-streaming/README.md) | 웹 화면에 답변을 이어 붙이고 연결 단절과 표시 중지를 구분합니다. | [시작 코드](v4-streaming/starter.py) · [테스트](v4-streaming/tests/test_stream.py) |
+| [V5 개인화 튜터](v5-adaptive/README.md) | 이전 시도에 맞춰 질문을 바꾸고, 퀴즈 단서를 검사하며 새 문항의 독립 성공을 확인합니다. | [시작 코드](v5-adaptive/starter.py) · [테스트](v5-adaptive/tests/test_adaptive.py) |
 | [V6 실행 관측과 비용](v6-evaluation/observation/README.md) | 모델과 도구의 지연, 한도 소진과 취소에 따른 비용을 비교합니다. | [시작 코드](v6-evaluation/observation/starter.py) · [테스트](v6-evaluation/observation/tests/test_observation.py) |
 
 [V0·V1 선택 실습](model-api/README.md)에서 질문과 지시문을 고정하고 가상 모델과 실제 모델의 답변을 비교할 수 있습니다. 실제 API 전송은 로컬에서 직접 선택하며 비용이 들 수 있습니다.

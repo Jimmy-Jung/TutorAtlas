@@ -76,7 +76,7 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 기존 196절의 링크를 유지하고 10부 38장에 [정답 노출 판정](https://jimmy-jung.github.io/TutorAtlas/#book/196)을 추가했습니다. 각 절에서 개념을 설명하고 결과를 예측한 뒤 해설을 펼쳐 보세요. 장과 부의 마지막 절에는 원인 분석, 응용 과제와 다른 과목에 적용하는 예가 있습니다. [부별 검토표](docs/review/README.md)에서 절별 출처와 본문 실험 28개의 위치를 찾을 수 있습니다.
 
-웹에서는 V0~V7의 설계와 예제를 살펴볼 수 있습니다. [로컬 실습](practice/README.md)의 시작 코드와 모범 구현은 V0~V4까지 제공합니다. V5~V6을 하나의 튜터로 이어 구현하고 검증하는 과정은 M5, V7 최적화 비교와 모바일 연동은 M6 범위입니다.
+웹에서는 V0~V7의 설계와 예제를 살펴볼 수 있습니다. [로컬 실습](practice/README.md)의 시작 코드와 모범 구현은 V0~V5까지 제공합니다. V6에서 튜터를 검증하는 과정은 M5, V7 최적화 비교와 모바일 연동은 M6 범위입니다.
 
 [사용 가이드](docs/guide.md)에서 목차 검색, 메모, 학습 기록과 개념별 실험 방법을 확인할 수 있습니다.
 
@@ -112,7 +112,7 @@ uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준
 
 정적 미리보기는 저장소 루트에서 `python3 build_book.py --output "$OUTPUT_DIR"`로 생성합니다. `OUTPUT_DIR`에는 원본과 분리한 전용 출력 폴더를 지정합니다. 로컬 서버는 시작할 때 같은 생성기를 실행합니다. 새 공통 웹 자산은 생성기의 `PUBLIC_ASSETS`에 등록하세요. 부별 실험 모듈과 스타일은 과제 목록에 따라 자동으로 포함됩니다. `python3 -m unittest discover -s tests`와 `BOOK_SITE="$OUTPUT_DIR" node --test tests/*.test.mjs`로 원본과 정적 교재를 검사합니다.
 
-V0~V4의 시작 코드와 테스트, 모범 구현은 [실전 프로젝트](practice/README.md)에서 수정하세요. [발췌 목록](practice_excerpts.py)에 등록한 파일과 각 단계 README의 시작 코드 테스트 명령을 생성기가 가져옵니다. Python 가상 환경에서 `python3 -m pip install -r practice/requirements.txt` 후 `python3 -m pytest -q practice`로 완성 코드를 검증합니다. Chrome으로 로컬 서버나 정적 미리보기를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/practice-excerpts.js`를 실행하면 실습 순서와 복사 결과도 확인할 수 있습니다.
+V0~V5의 시작 코드와 테스트, 모범 구현은 [실전 프로젝트](practice/README.md)에서 수정하세요. [발췌 목록](practice_excerpts.py)에 등록한 파일과 각 단계 README의 시작 코드 테스트 명령을 생성기가 가져옵니다. Python 가상 환경에서 `python3 -m pip install -r practice/requirements.txt` 후 `python3 -m pytest -q practice`로 완성 코드를 검증합니다. Chrome으로 로컬 서버나 정적 미리보기를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/practice-excerpts.js`를 실행하면 실습 순서와 복사 결과도 확인할 수 있습니다.
 
 기초 원고와 연결은 [분야별 목록과 본문](content/foundations/), 실행 코드는 [기초 예제](practice/foundations/)에서 관리합니다. 생성기는 목록의 `source`와 `example`에 각각 `.md`와 `.py`를 붙여 읽습니다. `concepts`와 `projects`는 연결할 개념 ID와 실습 단계 번호, `prerequisites`는 먼저 살펴볼 기초 주제 ID입니다.
 

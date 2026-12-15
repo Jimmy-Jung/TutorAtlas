@@ -10,7 +10,8 @@ const stages=[
  ['v1-server','tests/test_server.py','v1_server.py'],
  ['v2-retrieval','tests/test_retrieval.py','v2_retrieval.py'],
  ['v3-agent','tests/test_agent.py','v3_agent.py'],
- ['v4-streaming','tests/test_stream.py','v4_stream.py']
+ ['v4-streaming','tests/test_stream.py','v4_stream.py'],
+ ['v5-adaptive','tests/test_adaptive.py','v5_adaptive.py']
 ]
 for(const [stage,[folder,testFile,solution]] of stages.entries()){
  for(const [role,name] of Object.entries({starter:'starter.py',test:testFile,solution})){
@@ -80,4 +81,29 @@ print(json.dumps(turns))
 test('V4 · 턴과 순번을 검사하는 화면도 로컬 실습 원본에서 가져온다',()=>{
  const source=readFileSync(new URL('../practice/v4-streaming/screen.js',import.meta.url),'utf8')
  assert.equal(examples[4][3].screen.code,source)
+})
+
+test('V5 · 같은 답안을 제출한 서버 기록을 156절의 숙달 추정과 대조한다',async()=>{
+ const {sampleFor}=await import(new URL('reading.js',site))
+ assert.equal(sampleFor(156),5)
+ const {renderLab}=await import(new URL('part-9.js',site))
+ const {execFileSync}=await import('node:child_process')
+ const script=`
+import json, tempfile
+from pathlib import Path
+from fastapi.testclient import TestClient
+from v5_adaptive import create_app
+with tempfile.TemporaryDirectory() as folder, TestClient(create_app(Path(folder) / 'test.db')) as client:
+    for n, who in enumerate(['alone', 'hint', 'wrong'], 1):
+        body = dict(attempt_id=n, learner=who, question='무기 양분' if who == 'wrong' else '포도당', used_hint=who == 'hint')
+        client.post('/turns', json=body).raise_for_status()
+    print(json.dumps(client.get('/turns').json()))
+`
+ const rows=JSON.parse(execFileSync('python3',['-B','-c',script],{cwd:new URL('../practice/v5-adaptive/',import.meta.url)}))
+ assert.equal(rows.length,3)
+ for(const {learner,learning} of rows){
+  const lab=renderLab(156,{answer:learner})
+  assert.ok(lab.includes('관측 직후 숙달')&&lab.includes((learning.observed*100).toFixed(2)+'%'))
+  assert.ok(lab.includes('전이 후 숙달')&&lab.includes((learning.mastery*100).toFixed(2)+'%'))
+ }
 })
