@@ -1,7 +1,8 @@
 // JunyoungJung · 2026-12-15
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {renderLab} from '../web/part-1.js'
+import {site} from './book-site.mjs'
+const {renderLab}=await import(new URL('part-1.js',site))
 
 test('질의 방향을 바꾸면 내적과 비중을 거쳐 두 값의 가중합이 달라진다',()=>{
  const initial=renderLab(1,{})

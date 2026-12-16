@@ -26,6 +26,22 @@ class PublishedBook(unittest.TestCase):
             cwd=self.root, capture_output=True, text=True,
         )
 
+    def test_invalid_outline_identifies_the_source(self):
+        (self.root / "content/textbook/index.json").write_text("{}")
+        result = self.publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("index.json", result.stderr)
+
+    def test_shared_reader_and_tutor_files_are_published_together(self):
+        result = self.publish()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name in ("style.css", "scroll-reader.js", "practice-excerpts.js", "app.js"):
+            self.assertTrue((self.site / name).is_file(), name)
+        self.assertFalse((self.site / "book-data.js").exists())
+        self.assertIn('alt="Tutor Atlas"', (self.site / "index.html").read_text())
+        sections = json.loads((self.root / "content/textbook/index.json").read_text())["sections"]
+        self.assertEqual(len(sections), (self.site / "DeepDive.md").read_text().count("\n## "))
+
     def test_source_directories_are_protected_even_through_symlinks(self):
         manuscript = self.root / "content/textbook/DeepDive.md"
         original = manuscript.read_bytes()

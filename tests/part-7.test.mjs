@@ -1,7 +1,8 @@
 // JunyoungJung · 2026-12-15
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {renderLab} from '../web/part-7.js'
+import {site} from './book-site.mjs'
+const {renderLab}=await import(new URL('part-7.js',site))
 
 test('일시 오류 뒤 #7만 재시도해도 세 번째 모델 호출에서 42쪽을 설명한다',()=>{
  const result=renderLab(113,{event:'retry'})

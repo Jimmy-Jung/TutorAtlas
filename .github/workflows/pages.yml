@@ -35,6 +35,10 @@ jobs:
         run: |
           python3 -m pip install -r practice/requirements.txt
           python3 -m pytest -q practice
+      - name: Atlas 패키지 설치와 교재 검증
+        run: |
+          python3 -m pip install .
+          atlas check .
       - name: 교재 생성과 원본 검증
         run: |
           python3 -m unittest discover -s tests

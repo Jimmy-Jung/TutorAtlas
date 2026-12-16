@@ -1,7 +1,8 @@
 // JunyoungJung · 2026-12-15
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {renderLab} from '../web/part-5.js'
+import {site} from './book-site.mjs'
+const {renderLab}=await import(new URL('part-5.js',site))
 
 test('V2와 같이 검색에 성공해도 두 인용을 바꾸면 주장과 원문이 어긋난다',()=>{
  const normal=renderLab(82,{})

@@ -19,3 +19,6 @@ __pycache__/
 /TutorAtlas-UI*.png
 /web/editions.*
 /web/editions-*
+
+# Atlas 기본 배포본
+/site/

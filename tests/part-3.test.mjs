@@ -1,7 +1,8 @@
 // JunyoungJung · 2026-12-15
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {renderLab} from '../web/part-3.js'
+import {site} from './book-site.mjs'
+const {renderLab}=await import(new URL('part-3.js',site))
 
 test('문맥과 동시 요청을 늘리면 요청별 KV가 쌓이고 가중치 한 벌은 유지된다',()=>{
  assert.match(renderLab(34,{}),/128 MiB × 1건 = 128 MiB/)

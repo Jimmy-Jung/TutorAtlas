@@ -1,0 +1,28 @@
+# JunyoungJung · 2026-12-16
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tutor-atlas"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "atlas-book-engine @ git+https://github.com/Jimmy-Jung/Atlas.git@e4a909cb9ca98fd9f8b62327b4262f258108fd5b",
+]
+
+[dependency-groups]
+server = ["fastapi==0.168.0", "uvicorn==0.56.0"]
+
+[tool.uv]
+default-groups = ["server"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[project.entry-points."atlas.publishers"]
+tutor-atlas = "tutor_atlas.book:build_site"
+
+[tool.atlas]
+publisher = "tutor-atlas"
+sources = ["web", "practice", "tutor_atlas"]

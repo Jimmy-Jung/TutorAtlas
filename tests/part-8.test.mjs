@@ -1,7 +1,8 @@
 // JunyoungJung · 2026-12-15
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {renderLab} from '../web/part-8.js'
+import {site} from './book-site.mjs'
+const {renderLab}=await import(new URL('part-8.js',site))
 
 function result(id, state) {
  const page = renderLab(id, state)

@@ -1,7 +1,8 @@
 // JunyoungJung · 2026-12-15
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {renderLab} from '../web/part-9.js'
+import {site} from './book-site.mjs'
+const {renderLab}=await import(new URL('part-9.js',site))
 
 test('독립 정답 뒤에는 숙달 추정과 다음 독립 정답 확률이 다르다', () => {
   const lab = renderLab(156, {})

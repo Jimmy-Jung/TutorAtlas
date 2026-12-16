@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["fastapi==0.168.0", "uvicorn==0.56.0"]
-# ///
 """JunyoungJung · 2026-12-14 — 개인 학습용 루프백 웹 서버."""
 import asyncio
 import json
@@ -12,11 +8,10 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse, Response
 from pydantic import BaseModel, Field
 import providers
-from build_book import generate
+from tutor_atlas.book import build_site
 
 ORIGIN = "http://127.0.0.1:8765"
-ROOT = Path(__file__).parent / "web"
-BOOK = generate(ROOT.parent)
+BOOK = build_site(Path(__file__).resolve().parent)
 TOKEN = secrets.token_hex(32)
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 active = set()
@@ -83,10 +78,7 @@ def asset(name: str="index.html"):
     types = {".html":"text/html",".css":"text/css",".js":"text/javascript",".md":"text/plain",".svg":"image/svg+xml"}
     if name in BOOK:
         return Response(BOOK[name], media_type=types[ext])
-    file = ROOT / name
-    if ext not in types or file.resolve().parent != ROOT.resolve() or not file.is_file():
-        return Response(status_code=404)
-    return Response(file.read_bytes(),media_type=types[ext])
+    return Response(status_code=404)
 
 
 if __name__ == "__main__":

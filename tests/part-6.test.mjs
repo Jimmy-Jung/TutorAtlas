@@ -1,7 +1,8 @@
 // JunyoungJung · 2026-12-15
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {renderLab} from '../web/part-6.js'
+import {site} from './book-site.mjs'
+const {renderLab}=await import(new URL('part-6.js',site))
 
 test('V3의 출력 예약을 줄이면 반복 대화가 들어가고 확인 질문이 빠진다',()=>{
  const full=renderLab(87,{})

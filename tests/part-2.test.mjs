@@ -1,7 +1,8 @@
 // JunyoungJung · 2026-12-15
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {renderLab} from '../web/part-2.js'
+import {site} from './book-site.mjs'
+const {renderLab}=await import(new URL('part-2.js',site))
 
 test('독립적인 두 질문은 첫 대기가 길어져도 짧은 질문의 종료 시각을 유지한다',()=>{
  const screen=renderLab(13,{delay:400})

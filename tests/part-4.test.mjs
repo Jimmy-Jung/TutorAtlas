@@ -1,7 +1,8 @@
 // JunyoungJung · 2026-12-15
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {renderLab} from '../web/part-4.js'
+import {site} from './book-site.mjs'
+const {renderLab}=await import(new URL('part-4.js',site))
 
 test('두 번째 갱신에는 첫 갱신이 끝난 지점에서 다시 구한 기울기를 쓴다',()=>{
  const view=renderLab(59,{})

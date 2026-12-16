@@ -29,7 +29,7 @@ test('38장의 힌트 판정을 사전·그림·회귀 평가와 V6에서 찾는
 })
 
 test('같은 설명을 첫 단서로 쓰면 직접 노출이고, 보기 제거는 자료에 따라 재검토한다',async()=>{
- const {renderLab}=await import('../web/part-10.js')
+ const {renderLab}=await import(new URL('part-10.js',site))
  const result=state=>renderLab(196,state).match(/role="status">([\s\S]*?)<\/div>/)[1]
  assert.match(result({}),/직접 노출/)
  assert.match(result({stage:'after'}),/공개 허용/)
@@ -39,7 +39,7 @@ test('같은 설명을 첫 단서로 쓰면 직접 노출이고, 보기 제거�
 })
 
 test('V6의 가상 평가에서 전체 통과가 늘어도 새 노출과 각 버전의 실행 누락을 찾는다',async()=>{
- const {renderLab}=await import('../web/part-10.js')
+ const {renderLab}=await import(new URL('part-10.js',site))
  const full=renderLab(177,{})
  assert.match(full,/비교 5건 · 통과 2 → 3/)
  assert.match(full,/개선 2건 · 퇴행 1건/)
@@ -54,7 +54,7 @@ test('V6의 가상 평가에서 전체 통과가 늘어도 새 노출과 각 버
 })
 
 test('첫 근거가 1위여도 두 번째 근거가 밀리면 NDCG가 떨어진다',async()=>{
- const {renderLab}=await import('../web/part-10.js')
+ const {renderLab}=await import(new URL('part-10.js',site))
  assert.match(renderLab(179,{}),/역순위 1\.000 · NDCG 1\.000/)
  assert.match(renderLab(179,{order:'gap'}),/역순위 1\.000 · NDCG 0\.920/)
  assert.match(renderLab(179,{order:'gap',depth:'2'}),/재현율 1÷2 · 정밀도 1÷2/)

@@ -12,6 +12,12 @@
 
 ![교재 1.1절에서 ‘광합성은’을 토큰으로 나누고 번호로 바꾸는 과정](docs/book.png)
 
+## 같은 화면으로 다른 주제의 문서 만들기
+
+[Atlas 시작 안내](https://github.com/Jimmy-Jung/Atlas/blob/main/docs/atlas/README.md)를 따라 `atlas init`으로 새 교재를 만드세요. 제목과 기능은 `atlas.yaml`에서, 목차와 본문은 `content/`에서 관리합니다. 기존 TutorAtlas 원고는 그대로 둡니다.
+
+[사진 교재](https://github.com/Jimmy-Jung/Atlas/tree/main/examples/photography) · [API 설계 노트](https://github.com/Jimmy-Jung/Atlas/tree/main/examples/handbook) · [원고와 블록 규격](https://github.com/Jimmy-Jung/Atlas/blob/main/docs/atlas/format.md) · [Codex·Claude 작성 스킬](https://github.com/Jimmy-Jung/Atlas/blob/main/skills/atlas-author/SKILL.md)
+
 ## 실행 방법
 
 **[온라인에서 열기](https://jimmy-jung.github.io/TutorAtlas/)** · 설치 없이 교재, 입문 수업, 지식맵과 시뮬레이터를 이용하세요. 온라인 Playground에서는 예제 지시문을 비교하고 작성한 프롬프트를 복사할 수 있습니다. 진도와 메모는 현재 브라우저에 저장되며 로컬 앱과 동기화되지 않습니다.
@@ -31,7 +37,7 @@
 
 macOS에서는 uv 설치 후 Finder에서 [Start.command](Start.command)를 두 번 클릭해도 됩니다. 같은 주소에서 Tutor Atlas가 실행 중이면 기존 화면을 엽니다.
 
-uv가 [server.py](server.py)에 선언된 Python 3.11 이상과 패키지를 준비합니다. 처음 내려받을 때는 인터넷 연결이 필요합니다. 별도의 프런트엔드 빌드나 Node.js 설치 없이 교재를 읽을 수 있습니다.
+uv가 [pyproject.toml](pyproject.toml)에 선언된 Python 3.11 이상과 패키지를 준비합니다. 처음 내려받을 때는 인터넷 연결과 Git이 필요합니다. 별도의 프런트엔드 빌드나 Node.js 설치 없이 교재를 읽을 수 있습니다.
 
 ## 어디서 시작할까?
 
@@ -112,9 +118,11 @@ V4 서버에 모바일 화면을 연결하려면 [Swift 심화 실습](practice/
 
 교재 197절의 원본은 [content/](content/)에 있습니다. 예를 들어 [벡터 비교 기준](content/textbook/70.md)은 [목차 연결 정보](content/textbook/index.json)에서 ID 70과 장, 선수 지식, 프로젝트, 기초 설명, 공통 질문을 연결합니다. [벡터 기초](content/foundations/vectors.md)는 교재와 개념 사전 양쪽에 표시됩니다. [이해 확인](content/exercises/70.md)과 [심화 출처](content/references/70.md)도 같은 ID로 찾습니다. 내용을 수정한 뒤 로컬 서버를 다시 시작하면 교재와 사전에 함께 반영됩니다. `web/DeepDive.md`는 이관 전 대조용 원고입니다. 생성기와 서버는 이 파일을 읽지 않습니다.
 
-정적 미리보기는 저장소 루트에서 `python3 build_book.py --output "$OUTPUT_DIR"`로 생성합니다. `OUTPUT_DIR`에는 원본과 분리한 전용 출력 폴더를 지정합니다. 로컬 서버는 시작할 때 같은 생성기를 실행합니다. 새 공통 웹 자산은 생성기의 `PUBLIC_ASSETS`에 등록하세요. 부별 실험 모듈과 스타일은 과제 목록에 따라 자동으로 포함됩니다. `python3 -m unittest discover -s tests`와 `BOOK_SITE="$OUTPUT_DIR" node --test tests/*.test.mjs`로 원본과 정적 교재를 검사합니다.
+공통 화면, 스타일과 읽기 도구는 [Atlas 패키지](https://github.com/Jimmy-Jung/Atlas)에서 가져옵니다. [pyproject.toml](pyproject.toml)에 사용할 Git 커밋을 고정했으므로 Atlas를 따로 복제할 필요가 없습니다. 버전을 바꿀 때는 커밋 값을 갱신하고 `uv lock`과 `uv run atlas check .`을 실행하세요. `uv run atlas dev .`로 정적 화면을 미리 볼 수 있습니다. AI 호출에는 `uv run server.py`를 사용하세요.
 
-V0~V7의 시작 코드와 테스트, 모범 구현은 [실전 프로젝트](practice/README.md)에서 수정하세요. [발췌 목록](practice_excerpts.py)에 등록한 파일과 각 단계 README의 시작 코드 테스트 명령을 생성기가 가져옵니다. Python 가상 환경에서 `python3 -m pip install -r practice/requirements.txt` 후 `python3 -m pytest -q practice`로 완성 코드를 검증합니다. Chrome으로 로컬 서버나 정적 미리보기를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/practice-excerpts.js`를 실행하면 실습 순서와 복사 결과도 확인할 수 있습니다.
+정적 미리보기는 저장소 루트에서 `uv run build_book.py --output "$OUTPUT_DIR"`로 생성합니다. `OUTPUT_DIR`에는 원본과 분리한 전용 출력 폴더를 지정합니다. 로컬 서버는 시작할 때 같은 생성기를 실행합니다. TutorAtlas 전용 웹 자산은 [교재 생성기](tutor_atlas/book.py)의 `PUBLIC_ASSETS`에 등록하세요. 부별 실험 모듈과 스타일은 과제 목록에 따라 자동으로 포함됩니다. `uv run python -m unittest discover -s tests`와 `BOOK_SITE="$OUTPUT_DIR" uv run --no-default-groups --with-requirements practice/requirements.txt node --test tests/*.test.mjs`로 원본과 정적 교재를 검사합니다.
+
+V0~V7의 시작 코드와 테스트, 모범 구현은 [실전 프로젝트](practice/README.md)에서 수정하세요. [발췌 목록](tutor_atlas/practice_excerpts.py)에 등록한 파일과 각 단계 README의 시작 코드 테스트 명령을 생성기가 가져옵니다. Python 가상 환경에서 `python3 -m pip install -r practice/requirements.txt` 후 `python3 -m pytest -q practice`로 완성 코드를 검증합니다. Chrome으로 로컬 서버나 정적 미리보기를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/practice-excerpts.js`를 실행하면 실습 순서와 복사 결과도 확인할 수 있습니다.
 
 기초 원고와 연결은 [분야별 목록과 본문](content/foundations/), 실행 코드는 [기초 예제](practice/foundations/)에서 관리합니다. 생성기는 목록의 `source`와 `example`에 각각 `.md`와 `.py`를 붙여 읽습니다. `concepts`와 `projects`는 연결할 개념 ID와 실습 단계 번호, `prerequisites`는 먼저 살펴볼 기초 주제 ID입니다.
 
@@ -144,7 +152,7 @@ Chrome과 Playwright CLI가 설치되어 있다면 로컬 서버를 실행한 �
 
 사전의 마지막 열에 적은 **개념 ID**는 교재와 사전 링크, 학습 기록이 함께 사용합니다. 사전의 행이나 `index.json`의 목차 순서를 바꿀 때도 기존 ID를 유지하세요. 예를 들어 토큰과 토크나이저는 어디로 옮겨도 `#book/2`와 `#read/2`로 열립니다. 새 개념에는 쓰지 않은 정수 ID를 부여하고 목차와 그림, 흐름 예시에도 같은 ID를 사용하세요. `parts`에서 부와 장의 순서를 정하고 `sections`에서 같은 장에 속한 절의 순서를 정합니다. 각 절의 `intro`와 `question`에는 앞에서 이어지는 설명과 시작 질문을 적습니다.
 
-`node --test tests/concepts.test.mjs`로 [기존 196개 개념](tests/legacy-concepts.tsv)의 대응과 중복·누락 검사를 실행합니다. 로컬에서 교재를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/reading-records.js`를 실행하면 별도 브라우저 환경에서 새 절을 넣고 순서를 바꾼 뒤 링크와 학습 기록을 확인합니다.
+`uv run --no-default-groups --with-requirements practice/requirements.txt node --test tests/concepts.test.mjs`로 [기존 196개 개념](tests/legacy-concepts.tsv)의 대응과 중복·누락 검사를 실행합니다. 로컬에서 교재를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/reading-records.js`를 실행하면 별도 브라우저 환경에서 새 절을 넣고 순서를 바꾼 뒤 링크와 학습 기록을 확인합니다.
 
 상세 해설은 절마다 `왜 필요한가`, `시스템 안의 위치`, `동작 원리`, `학습 튜터 사례`, `이해 확인`, `관련 개념`, `심화 학습 자료`로 구성합니다. [본문](content/textbook/2.md)에 `## 왜 필요한가`처럼 번호 없이 적으면 생성기가 고정 ID와 소제목 순서를 이용해 번호를 붙입니다. [이해 확인](content/exercises/2.md)과 [심화 학습 자료](content/references/2.md)는 같은 ID의 파일에서 가져옵니다. **시스템 안의 위치**에 적은 단계 순서에 맞춰 `flow-examples.js`에 아이콘과 짧은 예시를 둡니다. **이해 확인**의 첫 문단은 질문으로, 빈 줄 뒤의 문단은 펼쳐 보는 해설로 표시됩니다. 각 절의 영문 개념 이름은 사전과 같아야 합니다.
 
@@ -168,7 +176,7 @@ Chrome과 Playwright CLI가 설치되어 있다면 로컬 서버를 실행한 �
 
 실험 화면은 `web/part-N.js`에서 `renderLab(id, state)`로 만들고 `bindLab(root, id, state)`로 조작을 연결합니다. `root`는 해당 절의 `.chapter-lab`입니다. 같은 탭의 교재와 사전에서 실험을 이어 갈 수 있도록 바꾼 조건을 해당 개념의 `state`에 기록하고 결과를 `role="status"` 영역에 표시하세요. 부별 스타일이 필요하면 `web/part-N.css`에서 `.chapter-lab` 안으로 적용 범위를 제한하세요.
 
-`python3 -m unittest discover -s tests -p test_build_book.py`로 예측 문항이나 부별 과제가 빠졌을 때 생성이 중단되는지 확인합니다. `node --test tests/concepts.test.mjs tests/part-*.test.mjs`는 개념과 검토표의 대응, 장·부 과제와 실험별 계산 결과를 검사합니다.
+`uv run python -m unittest discover -s tests -p test_build_book.py`로 예측 문항이나 부별 과제가 빠졌을 때 생성이 중단되는지 확인합니다. `uv run --no-default-groups --with-requirements practice/requirements.txt node --test tests/concepts.test.mjs tests/part-*.test.mjs`는 개념과 검토표의 대응, 장·부 과제와 실험별 계산 결과를 검사합니다.
 
 Chrome으로 로컬 서버나 정적 미리보기를 연 Playwright CLI 세션에서 `playwright-cli run-code --filename=tests/m4-book.js`를 실행하세요. 113번 절에서 키보드 이동과 좁은 화면의 패널 닫기를 검사한 뒤 기존 196개 ID와 새 절을 목차 순서로 열어 그림, 두 문항의 해설, 42장과 11부의 과제 위치, 조작 결과와 복원을 확인합니다.
 
