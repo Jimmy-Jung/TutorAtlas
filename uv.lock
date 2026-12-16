@@ -35,8 +35,8 @@ wheels = [
 
 [[package]]
 name = "atlas-book-engine"
-version = "0.2.0"
-source = { git = "https://github.com/Jimmy-Jung/Atlas.git?rev=e4a909cb9ca98fd9f8b62327b4262f258108fd5b#e4a909cb9ca98fd9f8b62327b4262f258108fd5b" }
+version = "0.3.0"
+source = { git = "https://github.com/Jimmy-Jung/Atlas.git?rev=1f3d404b26e3f1d298a7ab774c0d9b0e687b64cc#1f3d404b26e3f1d298a7ab774c0d9b0e687b64cc" }
 dependencies = [
     { name = "jsonschema" },
     { name = "markdown-it-py" },
@@ -558,7 +558,7 @@ server = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "atlas-book-engine", git = "https://github.com/Jimmy-Jung/Atlas.git?rev=e4a909cb9ca98fd9f8b62327b4262f258108fd5b" }]
+requires-dist = [{ name = "atlas-book-engine", git = "https://github.com/Jimmy-Jung/Atlas.git?rev=1f3d404b26e3f1d298a7ab774c0d9b0e687b64cc" }]
 
 [package.metadata.requires-dev]
 server = [

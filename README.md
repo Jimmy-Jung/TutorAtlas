@@ -118,7 +118,7 @@ V4 서버에 모바일 화면을 연결하려면 [Swift 심화 실습](practice/
 
 교재 197절의 원본은 [content/](content/)에 있습니다. 예를 들어 [벡터 비교 기준](content/textbook/70.md)은 [목차 연결 정보](content/textbook/index.json)에서 ID 70과 장, 선수 지식, 프로젝트, 기초 설명, 공통 질문을 연결합니다. [벡터 기초](content/foundations/vectors.md)는 교재와 개념 사전 양쪽에 표시됩니다. [이해 확인](content/exercises/70.md)과 [심화 출처](content/references/70.md)도 같은 ID로 찾습니다. 내용을 수정한 뒤 로컬 서버를 다시 시작하면 교재와 사전에 함께 반영됩니다. `web/DeepDive.md`는 이관 전 대조용 원고입니다. 생성기와 서버는 이 파일을 읽지 않습니다.
 
-공통 화면, 스타일과 읽기 도구는 [Atlas 패키지](https://github.com/Jimmy-Jung/Atlas)에서 가져옵니다. [pyproject.toml](pyproject.toml)에 사용할 Git 커밋을 고정했으므로 Atlas를 따로 복제할 필요가 없습니다. 버전을 바꿀 때는 커밋 값을 갱신하고 `uv lock`과 `uv run atlas check .`을 실행하세요. `uv run atlas dev .`로 정적 화면을 미리 볼 수 있습니다. AI 호출에는 `uv run server.py`를 사용하세요.
+공통 화면, 스타일과 읽기 도구는 [Atlas 0.3.0](https://github.com/Jimmy-Jung/Atlas/releases/tag/v0.3.0)에서 가져옵니다. [pyproject.toml](pyproject.toml)에 릴리스의 Git 커밋을 고정했으므로 Atlas를 따로 복제할 필요가 없습니다. 버전을 바꿀 때는 커밋 값을 갱신하고 `uv lock`과 `uv run atlas check .`을 실행하세요. `uv run atlas dev .`로 정적 화면을 미리 볼 수 있습니다. AI 호출에는 `uv run server.py`를 사용하세요.
 
 정적 미리보기는 저장소 루트에서 `uv run build_book.py --output "$OUTPUT_DIR"`로 생성합니다. `OUTPUT_DIR`에는 원본과 분리한 전용 출력 폴더를 지정합니다. 로컬 서버는 시작할 때 같은 생성기를 실행합니다. TutorAtlas 전용 웹 자산은 [교재 생성기](tutor_atlas/book.py)의 `PUBLIC_ASSETS`에 등록하세요. 부별 실험 모듈과 스타일은 과제 목록에 따라 자동으로 포함됩니다. `uv run python -m unittest discover -s tests`와 `BOOK_SITE="$OUTPUT_DIR" uv run --no-default-groups --with-requirements practice/requirements.txt node --test tests/*.test.mjs`로 원본과 정적 교재를 검사합니다.
 
