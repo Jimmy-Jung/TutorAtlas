@@ -8,7 +8,7 @@ name = "tutor-atlas"
 version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
-    "atlas-book-engine @ git+https://github.com/Jimmy-Jung/Atlas.git@1f3d404b26e3f1d298a7ab774c0d9b0e687b64cc",
+    "atlas-book-engine==0.4.0",
 ]
 
 [dependency-groups]
@@ -17,8 +17,8 @@ server = ["fastapi==0.168.0", "uvicorn==0.56.0"]
 [tool.uv]
 default-groups = ["server"]
 
-[tool.hatch.metadata]
-allow-direct-references = true
+[tool.uv.sources]
+atlas-book-engine = { path = "vendor/atlas_book_engine-0.4.0-py3-none-any.whl" }
 
 [project.entry-points."atlas.publishers"]
 tutor-atlas = "tutor_atlas.book:build_site"

@@ -35,12 +35,22 @@ wheels = [
 
 [[package]]
 name = "atlas-book-engine"
-version = "0.3.0"
-source = { git = "https://github.com/Jimmy-Jung/Atlas.git?rev=1f3d404b26e3f1d298a7ab774c0d9b0e687b64cc#1f3d404b26e3f1d298a7ab774c0d9b0e687b64cc" }
+version = "0.4.0"
+source = { path = "vendor/atlas_book_engine-0.4.0-py3-none-any.whl" }
 dependencies = [
     { name = "jsonschema" },
     { name = "markdown-it-py" },
     { name = "pyyaml" },
+]
+wheels = [
+    { filename = "atlas_book_engine-0.4.0-py3-none-any.whl", hash = "sha256:aefb9d478e962b71df87eceb5e7b70731f5e93d82760bbab2205be8907d04d42" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "jsonschema", specifier = ">=4.18,<5" },
+    { name = "markdown-it-py", specifier = ">=4,<5" },
+    { name = "pyyaml", specifier = ">=6,<7" },
 ]
 
 [[package]]
@@ -558,7 +568,7 @@ server = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "atlas-book-engine", git = "https://github.com/Jimmy-Jung/Atlas.git?rev=1f3d404b26e3f1d298a7ab774c0d9b0e687b64cc" }]
+requires-dist = [{ name = "atlas-book-engine", path = "vendor/atlas_book_engine-0.4.0-py3-none-any.whl" }]
 
 [package.metadata.requires-dev]
 server = [

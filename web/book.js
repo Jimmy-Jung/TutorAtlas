@@ -1,5 +1,6 @@
 // JunyoungJung · 2026-12-14
 export {makeBook} from './outline.js?v=7'
+import {introArticle as renderIntro,outline,toolPanel,bindBasics} from './reading-ui.js'
 import {preface} from './chapters.js?v=7'
 import {esc} from './html.js'
 import {bookDiagram,hasLab,labTitle,simulator,updateExperiment} from './loop-demo.js?v=2'
@@ -8,7 +9,7 @@ import {forConcept,showFoundations} from './foundations.js?v=7'
 import {conceptMap} from './knowledge-map.js?v=8'
 import {hasChapterLab} from './workshop.js?v=7'
 import {studySession} from './study.js?v=7'
-import {setupShelf,closeShelf,openOverlay,cycleTab,resizePanel,trackPanel,showPosition,showProgress} from './shelf.js'
+import {setupShelf,closeShelf,openOverlay,resizePanel,trackPanel,showPosition,showProgress} from './shelf.js'
 import {icon as I} from './icons.js?v=7'
 
 function basicsMenu(id,title,esc){
@@ -19,45 +20,6 @@ function basicsMenu(id,title,esc){
   <nav class="basics-list" aria-label="지식맵 탐색"><b>지식맵 탐색</b>
    ${row('foundations','기초 지식맵 전체 보기')}
    ${row('map/'+id,title+'의 네 관점 보기')}</nav>`
-}
-
-function plainLink(e){
- if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)return e.target.closest('a')
-}
-
-function openBasics(link,book,esc){
- const dialog=document.createElement('dialog')
- dialog.className='book-basics'
- dialog.innerHTML=`<header class="row spread"><b>기초 지식</b><button class="icon" aria-label="닫기">${I('close',21)}</button></header>
-  <div class="basics-content"></div>`
- const content=dialog.lastElementChild
- const close=dialog.querySelector('button')
- close.onclick=()=>dialog.close()
- function show(target){
-  dialog.setAttribute('aria-label',target.textContent.trim())
-  const [route,id]=target.hash.slice(1).split('/')
-  if(route==='map')conceptMap(content,book,{concept:Number(id)},esc)
-  else showFoundations(content,id,null,book,esc)
-  content.scrollTop=0
- }
- content.onclick=e=>{
-  const next=plainLink(e)
-  if(!next)return
-  if(!next.hash.startsWith('#foundations'))return dialog.close()
-  e.preventDefault()
-  show(next)
-  close.focus()
- }
- dialog.onkeydown=e=>{
-  // Esc는 브라우저가 모달에만 적용하게 하고, Tab은 주소창으로 빠져나가지 않게 한다.
-  e.stopPropagation()
-  cycleTab(e,dialog)
- }
- dialog.onclose=()=>dialog.remove()
- document.body.append(dialog)
- show(link)
- link.focus({preventScroll:true})
- dialog.showModal()
 }
 
 const storageKey='atlasBook1'
@@ -89,18 +51,13 @@ export const resumeBook=book=>book.byId.get(historyBook.last)??intro
 export const bookTitle=item=>item===intro?intro.title:item.label+' '+item.concept.title
 
 export function introArticle(first){
- const article=document.createElement('article')
- article.className='reading textbook book-intro'
- article.dataset.bookId=intro.id
  const body=paragraphs.map(text=>{
   if(text.startsWith('> '))return `<blockquote>${esc(text.slice(2))}</blockquote>`
   if(text.startsWith('## '))return `<h2>${esc(text.slice(3))}</h2>`
   return `<p>${esc(text)}</p>`
  }).join('')
- article.innerHTML=`<div class="book-part">Tutor Atlas · AI 학습 튜터 만들기</div>
-  <h1>${esc(intro.title)}</h1>${body}
-  <a class="textlink" href="#book/${first.id}">${esc(bookTitle(first))} ${I('arrow',16)}</a>`
- return article
+ return renderIntro({...intro,caption:'Tutor Atlas · AI 학습 튜터 만들기',html:body,
+  next:'#book/'+first.id,nextTitle:bookTitle(first)})
 }
 
 export function bookLink(book){
@@ -111,29 +68,16 @@ export function bookLink(book){
 const $=selector=>document.querySelector(selector)
 // 모든 부와 장을 한 목록에 둔다. 절은 현재 장 또는 검색 결과에만 표시한다.
 export function bookOutline(book,item,route,sectionLink,query=''){
- const q=query.trim().toLowerCase()
- const number=q.match(/^(\d+)\s*([부장])$/)
- function matchesQuery(s){
-  const {part,chapter,concept}=s
-  if(number)return (number[2]==='부'?part:chapter).number===Number(number[1])
-  return [part.number+'부',part.title,chapter.number+'장',chapter.title,s.label,concept.title,concept.name,labTitle(s.id)||concept.figure?.title].join(' ').toLowerCase().includes(q)
- }
- const opening=intro.title.includes(q)
-  ?`<a class="toc-intro" href="${route(intro.id)}" ${item===intro?'aria-current="page"':''}>${intro.title}</a>`:''
- return opening+book.parts.map(part=>{
-  const chapters=part.chapters.map(ch=>{
-   const active=ch===item.chapter
-   const matches=q?ch.items.filter(matchesQuery):active?ch.items:[]
-   if(q&&!matches.length)return ''
-   return `<a data-chapter="${ch.number}" class="toc-chapter${active?' current':''}" href="${route(ch.items[0].id)}">
-    <small>${ch.number}장</small><span>${ch.title}</span></a>
-    ${matches.length?`<div class="toc-sections">${matches.map(s=>sectionLink(s)).join('')}</div>`:''}`
-  }).join('')
-  if(!chapters)return ''
-  return `<div class="toc-part">
-   <a class="toc-heading-link${part===item.part?' current':''}" href="${route(part.chapters[0].items[0].id)}">
-    <small>${part.number}부</small><span>${part.title}</span></a>${chapters}</div>`
- }).join('')||'<p>일치하는 절이 없습니다.</p>'
+ const opening=intro.title.includes(query.trim().normalize('NFC'))
+  ?`<a class="toc-intro" href="${route(intro.id)}" ${item===intro?'aria-current="page"':''}>${esc(intro.title)}</a>`:''
+ return outline({parts:book.parts,activePart:item.part?.number,activeChapter:item.chapter?.number,
+  query,opening,href:s=>route(s.id),link:sectionLink,
+  matches(s,q){
+   const {part,chapter,concept}=s
+   return [part.number+'부',part.title,chapter.number+'장',chapter.title,s.label,concept.title,concept.name,
+    labTitle(s.id)||concept.figure?.title].join(' ').normalize('NFC').toLowerCase().includes(q)
+  }
+ })
 }
 function checkMark(id){
  return read.has(id)?I('check',15)+'<span class="sr-only">읽음</span>':''
@@ -275,9 +219,9 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
    c.figure.interactive?illustration(id,Number(session.figure??0)):title+`<p>${esc(c.ex)}</p>${practice(c)}`
   const jump=tab==='sim'&&hasChapterLab(id)
    ?`<p><button class="btn" data-jump-lab>${I('lab',16)} 본문 실험으로 이동 ${I('arrow',15)}</button></p>`:''
-  tools.innerHTML=`<header class="row spread"><b>학습 도구</b>${icon('close-tools','close','학습 도구 접기')}</header>
-   <div class="book-tabs">${[['sim','lab','실험'],['basics','book','기초 지식'],['words','blocks','관련 개념'],['memo','pen','메모']].map(([k,key,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${I(key,15)}${t}</button>`).join('')}</div>
-   <div class="tool-body">${jump}${panel}</div>`
+  tools.innerHTML=toolPanel([
+   ['sim','lab','실험'],['basics','book','기초 지식'],['words','blocks','관련 개념'],['memo','pen','메모']
+  ],tab,jump+panel)
   if(tab==='sim'&&c.figure.interactive&&!hasLab(id)){
    bindIllustration(id,tools,i=>{session.figure=i})
   }
@@ -286,14 +230,13 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
    editor.value=state.notes[id]||''
    editor.oninput=e=>saveNote(id,e.target.value)
   }
+  if(tab==='basics')bindBasics(tools,(content,link)=>{
+   const [route,id]=link.hash.slice(1).split('/')
+   if(route==='map')conceptMap(content,book,{concept:Number(id)},esc)
+   else showFoundations(content,id,null,book,esc)
+  })
  }
  tools.onclick=e=>{
-  const link=plainLink(e)
-  if(link?.matches('.basics-list a')){
-   e.preventDefault()
-   openBasics(link,book,esc)
-   return
-  }
   if(e.target.closest('[data-jump-lab]')){
    const lab=$(`[data-book-id="${item.id}"] .chapter-lab`)
    closeShelf()

@@ -1,18 +1,4 @@
 /* JunyoungJung · 2026-12-15 */
-.toc-intro{display:block;padding:9px 8px;margin-bottom:6px;font-size:15px;font-weight:650;border-radius:2px 6px 6px 2px}
-.toc-intro:hover,.toc-intro[aria-current]{background:var(--tint);color:var(--accent)}
-.toc-intro[aria-current]{box-shadow:inset 3px 0 var(--accent)}
-.book-mode #page-controls :is(#open-tools,#book-star)[hidden]{display:none}
-.book-intro blockquote{margin:22px 0;padding:2px 0 2px 17px;border-left:3px solid var(--accent);font-size:calc(var(--text-size) + 2px);line-height:1.65;font-weight:650;color:var(--blue-ink)}
-.book-intro>.textlink{margin:10px 0 16px}
-.map-choice,.map-switch{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.map-choice select{flex:1;min-width:0;max-width:100%;font:inherit;font-weight:600;border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--ink);background:white}
-.map-switch{gap:0;border-bottom:1px solid var(--line);margin-top:12px}
-.map-switch button{padding:12px 2px;justify-content:center;flex:1;color:var(--muted);border-bottom:3px solid transparent;font-size:clamp(13px,2vw,16px);white-space:nowrap}
-.map-switch button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:650}
-.map-context{padding:18px;background:var(--surface);border-radius:0 0 14px 14px;margin-bottom:20px;line-height:1.7}
-.map-context .row{margin:10px 0;gap:7px}
-.map-context .chip{background:white;white-space:normal}
 @media(max-width:620px){.map-choice select{flex:auto;width:100%}}
 .foundation-page{max-width:900px;margin:auto;word-break:keep-all;overflow-wrap:anywhere}
 .foundation-page h1{margin:18px 0}
@@ -28,17 +14,7 @@
 .foundation-path{padding:14px 16px;margin:20px 0;background:var(--surface);border-radius:12px}
 .foundation-path .row{gap:7px;margin-top:9px}
 .foundation-path .chip{white-space:normal;background:white}
-#book-tools .book-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:0 5px}
-#book-tools .book-tabs button{height:36px}
 #book-tools .tool-body .chip{max-width:100%}
 #book-tools .tool-body .textlink{margin-top:14px}
-.book-basics{width:min(960px,94vw);padding:0;overflow:hidden}
-.book-basics header{padding:10px 20px;border-bottom:1px solid var(--line)}
-.basics-content{padding:0 clamp(16px,4vw,32px) 24px;overflow:auto;overscroll-behavior:contain;max-height:calc(85vh - 56px)}
-.basics-list{display:grid;gap:8px;margin-top:20px}
-.basics-list b{font-size:14px;color:var(--muted)}
-.basics-list a{justify-content:space-between;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;line-height:1.5;color:var(--blue-ink)}
-.basics-list a:hover{background:var(--tint)}
-html:has(.book-basics[open]){overflow:hidden}
 .basics-content>h2{margin-top:18px}
 .basics-content>.map-context{margin-bottom:0}
