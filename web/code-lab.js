@@ -1,5 +1,5 @@
 // JunyoungJung · 2026-12-15
-import {esc} from './html.js'
+import {codeBlock} from './code-block.js'
 
 // 숫자 조건으로 계산을 바꾸고 실제로 실행한 함수를 펼쳐 보는 실험에 쓴다.
 export function codeLabs(labs){
@@ -8,7 +8,7 @@ export function codeLabs(labs){
   if(!lab)return ''
   return `${lab.controls(state)}<div role="status">${lab.result(state)}</div><p>${lab.note}</p>
    <details data-panel="lab-${id}-code"${state.showCode?' open':''}><summary>이 실험에서 실행한 JavaScript</summary>
-   <pre><code>${esc(lab.code.toString())}</code></pre></details>`
+   ${codeBlock(lab.code.toString(),'javascript')}</details>`
  }
 
  function bindLab(root,id,state){

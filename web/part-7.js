@@ -1,6 +1,7 @@
 // JunyoungJung · 2026-12-15
 import {lectureRun} from './loop-demo.js?v=2'
 import {esc} from './html.js'
+import {codeBlock} from './code-block.js'
 
 function canRetry(deadline,elapsed,delay){
  return deadline - elapsed > delay
@@ -75,7 +76,7 @@ export function renderLab(id,state){
   <div role="status">${report(state)}</div>
   <p>시간은 첫 자막 요청부터 잰다. 이 가상 실행기는 읽기만 한 번 더 시도한다. 기한은 자막 조회에만 적용한다. 교재 대기 중 취소하려면 모델을 두 번 이상 불러야 한다. 모델 한도는 첫 요청부터 최종 설명까지 센다. 점수 저장처럼 기록이 바뀌는 작업은 재전송 전에 원래 요청의 처리 여부도 확인해야 한다.</p>
   <details data-panel="retry-code"><summary>재시도 판단 코드 보기</summary>
-   <pre><code>${esc(canRetry.toString())}</code></pre>
+   ${codeBlock(canRetry.toString(),'javascript')}
    <p>deadline은 기한, elapsed는 이미 쓴 시간, delay는 재시도 전 대기 시간이다. 모두 초 단위다. 남은 시간이 대기 시간보다 길어야 새 조회를 시작할 수 있다. 시작만으로 완료까지 보장되지는 않는다.</p>
   </details>
   <p><a href="#book/103">자막과 교재가 모두 있을 때와 없을 때 비교하기</a> · <a href="#project/3">V3 프로젝트</a></p>`

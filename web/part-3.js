@@ -1,5 +1,5 @@
 // JunyoungJung · 2026-12-15
-import {esc} from './html.js'
+import {codeBlock} from './code-block.js'
 
 function choose(field,title,value,options){
  return `<label>${title} <select data-field="${field}">${options.map(number=>
@@ -39,7 +39,7 @@ export function renderLab(id,state){
  const [view,calculate]=labs[id]
  return view(state)+`<details data-panel="lab-${id}-code">
  <summary>이 실험에 쓰인 계산 코드</summary>
- <pre><code>${esc(calculate.toString())}</code></pre></details>
+ ${codeBlock(calculate.toString(),'javascript')}</details>
  <p><a href="#project/7">V7 모델 최적화</a>에서 같은 질문과 장치로 한 조건씩 바꾸고 근거 일치, 정답 노출, 지연과 비용을 함께 비교하자.</p>`
 }
 export function bindLab(root,id,state){

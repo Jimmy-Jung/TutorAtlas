@@ -1,5 +1,6 @@
 // JunyoungJung · 2026-12-15
 import {esc} from './html.js'
+import {codeBlock} from './code-block.js'
 import {lesson} from './retrieval-data.js'
 
 function requests(item){
@@ -58,10 +59,10 @@ export function renderLesson(topic,state){
  <details class="server-source"${state.sourceOpen?' open':''}>
   <summary>같은 요청을 보내는 Python 코드와 실행 방법</summary>
   <p>저장소 루트에서 Python 3.10 이상으로 가상 환경을 활성화하고 아래 명령을 실행한다. 처음 설치할 때만 인터넷이 필요하다.</p>
-  <pre><code>python3 -m pip install -r practice/requirements.txt
-python3 practice/foundations/server-turns.py</code></pre>
+  ${codeBlock(`python3 -m pip install -r practice/requirements.txt
+python3 practice/foundations/server-turns.py`,'bash')}
   <p>content/foundations/server.json에 있는 사례별로 TestClient가 V1 앱에 직접 요청한다. 요청 미도착은 POST를 생략하고 GET만 실행해 재현한다. status는 각 POST의 상태 코드이고 saved는 GET으로 확인한 시도 번호 목록이다. 웹에서 고른 사례 이름을 출력에서 찾아 두 값을 대조해 보자.</p>
-  <pre><code>${esc(topic.code)}</code></pre>
+  ${codeBlock(topic.code,'python')}
  </details>`
 }
 

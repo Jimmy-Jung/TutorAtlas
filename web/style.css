@@ -90,6 +90,21 @@ h1{font-size:27px}h2{font-size:19px}.grid2,.split{grid-template-columns:minmax(0
 .snippet .row{font-size:13px;color:#cfe2ff;border-bottom:1px solid #ffffff21;padding-bottom:14px}
 pre{overflow:auto;line-height:1.75;font-size:14px;letter-spacing:0}
 code{font-family:ui-monospace,Menlo,monospace}
+pre code{
+ --keyword:#8033a2;--string:#08684e;--name:#124fb5;--number:#a5450a;--comment:#566a80;
+}
+.snippet pre code{
+ --keyword:#e0afff;--string:#91e6be;--name:#8fcaff;--number:#ffbd86;--comment:#acbfd4;
+}
+pre :is(.hljs-keyword,.hljs-meta,.hljs-operator){color:var(--keyword)}
+pre :is(.hljs-string,.hljs-regexp){color:var(--string)}
+pre :is(.hljs-title,.hljs-built_in,.hljs-attr,.hljs-variable,.hljs-type){color:var(--name)}
+pre :is(.hljs-number,.hljs-literal){color:var(--number)}
+pre .language-bash .hljs-attr{color:var(--string)}
+pre .language-bash .hljs-variable{color:var(--keyword)}
+pre .hljs-comment{color:var(--comment)}
+pre .hljs-subst{color:var(--ink)}
+.snippet pre .hljs-subst{color:var(--surface)}
 .answer code,.answer var{font-size:.95em;background:var(--surface);color:var(--blue-ink);border-radius:5px;padding:2px 5px}
 @media(max-width:740px){.snippet{padding:14px}pre{font-size:12px}.snippet .row{font-size:12px}}
 /* 개념 사전 상세 읽기 */

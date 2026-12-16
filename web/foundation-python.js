@@ -1,5 +1,6 @@
 // JunyoungJung · 2026-12-15
 import {esc} from './html.js'
+import {codeBlock} from './code-block.js'
 
 function comparison(topic, choice) {
  if (!choice) return '예제의 출력 순서를 코드와 비교해 보자.'
@@ -17,7 +18,7 @@ export function renderLesson(topic, state) {
   ${body}
   <section aria-label="Python 예제">
    <h3>코드를 읽고 결과 예측하기</h3>
-   <pre><code>${esc(topic.code.trimEnd())}</code></pre>
+   ${codeBlock(topic.code.trimEnd(),'python')}
    <p>${esc(topic.question)}</p>
    <label>내 예측
     <select ${state.revealed ? 'disabled' : ''}><option value="">선택하지 않고 확인하기</option>${options}</select>
@@ -30,7 +31,7 @@ export function renderLesson(topic, state) {
    </div>
    <h3>내 컴퓨터에서 실행하기</h3>
    <p>웹에서는 미리 확인한 출력을 볼 수 있다. Python 3.10 이상을 설치했다면 저장소 최상위 폴더에서 다음 명령을 실행하자. 명령에 적힌 파일을 수정한 뒤 다시 실행하면 바뀐 결과도 볼 수 있다. 별도 패키지나 API 키는 필요 없다.</p>
-   <pre><code>python3 practice/foundations/${esc(topic.example)}.py</code></pre>
+   ${codeBlock(`python3 practice/foundations/${topic.example}.py`,'bash')}
   </section>
  </div>`
 }

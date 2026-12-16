@@ -1,5 +1,5 @@
 // JunyoungJung · 2026-12-15
-import {esc} from './html.js'
+import {codeBlock} from './code-block.js'
 
 const percent = new Intl.NumberFormat('ko-KR', {style: 'percent', minimumFractionDigits: 2})
 
@@ -106,7 +106,7 @@ export function renderLab(id, state) {
   ).join(' ')
   const code = lab.code ? `<details data-panel="lab-code">
     <summary>이 계산에 쓰인 JavaScript 보기</summary>
-    <pre><code>${esc(lab.code.toString())}</code></pre></details>` : ''
+    ${codeBlock(lab.code.toString(),'javascript')}</details>` : ''
   return `<h3>${lab.title}</h3><p>예측해 보기 · ${lab.prediction}</p>
     <p>${lab.description}</p>${controls}
     <div role="status">${lab.calculate(state)}</div><p>${lab.limit}</p>${code}`

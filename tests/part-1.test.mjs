@@ -38,6 +38,7 @@ test('같은 문장이 보여도 한도와 종료 토큰을 구별하고 선택�
 test('실험 아래에서 내적, 온도 적용, 반복 종료의 실제 실행 코드를 읽을 수 있다',()=>{
  for(const [id,fragment] of [[1,'Math.sqrt'],[6,'1/T'],[7,'break']]){
   const view=renderLab(id,{})
-  assert.ok(view.split('<code>')[1]?.split('</code>')[0].includes(fragment))
+  const code=view.match(/<code class="language-javascript">([\s\S]*?)<\/code>/)[1]
+  assert.ok(code.replace(/<[^>]+>/g,'').includes(fragment))
  }
 })

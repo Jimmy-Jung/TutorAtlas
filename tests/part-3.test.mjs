@@ -29,7 +29,8 @@ test('동시 질문 두 건에서 첫 학생의 대기와 전체 처리량은 �
 test('조건에 따른 계산 코드와 V7 비교 경로가 함께 열린다',()=>{
  for(const [id,fragment] of [[34,'perRequest'],[37,'Math.round'],[41,'prefill']]){
   const view=renderLab(id,{})
-  assert.ok(view.split('<code>')[1]?.split('</code>')[0].includes(fragment))
+  const code=view.match(/<code class="language-javascript">([\s\S]*?)<\/code>/)[1]
+  assert.ok(code.replace(/<[^>]+>/g,'').includes(fragment))
   assert.match(view,/href="#project\/7"/)
  }
 })

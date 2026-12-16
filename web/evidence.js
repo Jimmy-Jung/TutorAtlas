@@ -10,7 +10,7 @@ import {vectorExperiment,bindVectorExperiment} from './vector-lab.js'
 const steps=['실패 재현','벡터 비교','검색 실험','V2 구현','평가와 응용']
 
 export function showEvidence(main,index,{esc,codeSnippet,exampleBody,evidenceStart}){
- const shell=(label,command)=>codeSnippet('evidence',label,command)
+ const shell=(label,command)=>codeSnippet('evidence',label,command,'bash')
  const files=i=>`<details class="inline-sample"><summary>V${i} 시작 코드와 테스트</summary>${exampleBody(i,practice[i].command)}</details>`
  const question=JSON.stringify({attempt_id:1,question:lesson.question})
  const failure=()=>`

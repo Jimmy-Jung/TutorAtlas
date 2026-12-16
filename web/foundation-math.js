@@ -1,5 +1,6 @@
 // JunyoungJung · 2026-12-15
 import {esc} from './html.js'
+import {codeBlock} from './code-block.js'
 import {vectorExperiment,bindVectorExperiment} from './vector-lab.js'
 const paragraphs=text=>text.split(/\n\n+/).map(p=>'<p>'+esc(p)+'</p>').join('')
 const usesVectors=topic=>topic.example==='vectors'
@@ -118,7 +119,7 @@ export function renderLesson(topic,state){
   ${paragraphs(formula)}
   <h3>Python으로 확인하기</h3>
   <p>저장소 루트에서 <code>python3 practice/foundations/${topic.example}.py</code>를 실행해 그림과 비교해 보자.</p>
-  <pre><code>${esc(topic.code)}</code></pre>
+  ${codeBlock(topic.code,'python')}
   <h3>실제 활용</h3>
   ${paragraphs(application)}
  </div>`

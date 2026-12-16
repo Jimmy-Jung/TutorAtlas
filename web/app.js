@@ -1,5 +1,6 @@
 // JunyoungJung · 2026-12-14
 import {esc} from './html.js'
+import {codeBlock} from './code-block.js'
 import {showFoundations,foundationEntries,forConcept,projectFoundations} from './foundations.js?v=7'
 import {conceptMap} from './knowledge-map.js?v=8'
 import {firstTutorLab,bindFirstTutorLab} from './first-tutor.js?v=8'
@@ -514,25 +515,28 @@ function reader(sectionId=arg){
  $('#note').oninput=e=>{state.notes[id]=e.target.value;persist()}
 }
 
-function codeSnippet(i,label,code){
- return `<div class="snippet"><div class="row spread wrap"><b>${esc(label)}</b>${btn('snippet:'+i,I('copy',15)+'복사')}</div><pre><code>${esc(code)}</code></pre></div>`
+function codeSnippet(i,label,code,language='python'){
+ return `<div class="snippet"><div class="row spread wrap"><b>${esc(label)}</b>${btn('snippet:'+i,I('copy',15)+'복사')}</div>${codeBlock(code,language)}</div>`
 }
 function practiceGuide(folder,label='실습 안내'){
  return `<a class="textlink" href="https://github.com/Jimmy-Jung/TutorAtlas/blob/main/practice/${esc(folder)}/README.md" target="_blank" rel="noopener noreferrer">${label}</a>`
 }
 function exampleBody(i,command,example=examples[i]){
  const [,why,lang,source,after]=example
- const snippet=(label,code)=>codeSnippet(i,label,code)
+ const snippet=(label,code,language)=>codeSnippet(i,label,code,language)
  if(typeof source==='string')return `<p>${why}</p>${snippet(lang,source)}<p>${after}</p>`
  const {folder,starter,test,solution}=source
- const file=(label,item,open=false)=>`<details class="practice-file" data-panel="practice-${esc(item.name)}" ${open?'open':''}><summary>${label} · ${esc(item.name)}</summary>${snippet('V'+i+(item.name.endsWith('.js')?' · JavaScript':' · Python'),item.code)}</details>`
+ const file=(label,item,open=false)=>{
+  const language=item.name.endsWith('.js')?'JavaScript':'Python'
+  return `<details class="practice-file" data-panel="practice-${esc(item.name)}" ${open?'open':''}><summary>${label} · ${esc(item.name)}</summary>${snippet('V'+i+' · '+language,item.code,language.toLowerCase())}</details>`
+ }
  return `<p>${why}</p>
   ${command?`<p>내려받은 저장소의 <code>practice/${esc(folder)}/README.md</code>에서 실행 방법을 확인하세요.</p>`:`
   <p>저장소의 ${practiceGuide(folder)}(<code>practice/${esc(folder)}/README.md</code>)에서 실행 방법을 확인하세요. ${i===7?'로컬 CPU에서 실행하며 모델 다운로드나 로그인이 필요 없습니다.':'가상 모델은 로그인 없이 사용할 수 있습니다.'}</p>`}
   ${file('시작 코드',starter,true)}
   ${file('테스트 코드',test)}
   <p>이 폴더에서 다음 명령으로 실패한 테스트를 확인하고 시작 코드를 수정하세요.</p>
-  ${snippet('시작 코드 테스트',command??source.command)}
+  ${snippet('시작 코드 테스트',command??source.command,'bash')}
   <details class="practice-file" data-panel="practice-explanation"><summary>해설</summary><p>${after}</p></details>
   ${file('모범 구현',solution)}
   ${source.decoder?file('모델 코드',source.decoder):''}
