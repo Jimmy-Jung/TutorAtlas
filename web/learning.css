@@ -1,4 +1,10 @@
 /* JunyoungJung · 2026-12-15 */
+.toc-intro{display:block;padding:9px 8px;margin-bottom:6px;font-size:15px;font-weight:650;border-radius:2px 6px 6px 2px}
+.toc-intro:hover,.toc-intro[aria-current]{background:var(--tint);color:var(--accent)}
+.toc-intro[aria-current]{box-shadow:inset 3px 0 var(--accent)}
+.book-mode #page-controls :is(#open-tools,#book-star)[hidden]{display:none}
+.book-intro blockquote{margin:22px 0;padding:2px 0 2px 17px;border-left:3px solid var(--accent);font-size:calc(var(--text-size) + 2px);line-height:1.65;font-weight:650;color:var(--blue-ink)}
+.book-intro>.textlink{margin:10px 0 16px}
 .map-choice,.map-switch{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .map-choice select{flex:1;min-width:0;max-width:100%;font:inherit;font-weight:600;border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--ink);background:white}
 .map-switch{gap:0;border-bottom:1px solid var(--line);margin-top:12px}

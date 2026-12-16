@@ -11,7 +11,7 @@ import {curriculum} from './curriculum.js?v=7'
 import {navigation,rememberTab} from './navigation.js?v=7'
 import {closeShelf,resizePanel} from './shelf.js'
 import {scrollReader} from './scroll-reader.js'
-import {makeBook,historyBook,bookLink,bookArticle,setupBook,rememberSection} from './book.js?v=7'
+import {makeBook,historyBook,bookLink,bookArticle,setupBook,rememberSection,intro,introArticle,bookTitle,resumeBook} from './book.js?v=7'
 import {lectureRun} from './loop-demo.js?v=2'
 import {course,prompts} from './course.js?v=8'
 import {showCourse,continueLink,resume} from './guide.js?v=8'
@@ -30,6 +30,7 @@ const edition=new URL(import.meta.url).search
 const [md,refs,details]=await Promise.all(['Handbook.md','references.md','DeepDive.md'].map(s=>fetch(s+edition).then(r=>r.text())))
 const C=loadConcepts(md,details)
 const book=makeBook(C)
+const readingOrder=[intro,...book.sections]
 const conceptFor=id=>book.byId.get(id)?.concept
 for(const c of C){
  c.figure=figureIndex(c.id)
@@ -96,6 +97,7 @@ function search(){
  issues.forEach((r,i)=>add([r[0]],r,[['issue/'+i,'문제 해결']]))
  V.forEach((r,i)=>add(['V'+i+' '+r[0]],r,[['project/'+i,'실전 프로젝트']]))
  diagrams.forEach((r,i)=>add([r[0]],r,[['arch/'+i,'구조']]))
+ add([intro.title],['교재 서문'],[['book/'+intro.id,'교재']])
  for(const {concept:c,label,chapter,question} of book.sections){
   add([c.title,c.name],[c.search,M[c.m][0],state.notes[c.id],chapter.title,label,question],
    [['book/'+c.id,'교재 '+label],['read/'+c.id,'개념 사전']])
@@ -194,7 +196,8 @@ function learn(){
 // 교재의 본문 위치는 탭을 닫았다 돌아와도 이어 읽을 수 있게 보관한다.
 let bookTimer,pager,workspace,evidenceStart,foundationOrigin
 function textbook(){
- const start=book.byId.get(arg)
+ const start=arg===intro.id?intro:book.byId.get(arg)
+ document.title=bookTitle(start)+' · Tutor Atlas'
  workspace=setupBook(book,start,{
   state,esc,reading:activeSession,preserve:fn=>pager.preserve(fn),activate:article=>pager.activate(article),
   saveNote(id,text){state.notes[id]=text;persist()},
@@ -205,9 +208,9 @@ function textbook(){
   }
  })
  pager=scrollReader({
-  root:main,sections:book.sections,start:start.position,offset:activeSession.y,
+  root:main,sections:readingOrder,start:readingOrder.indexOf(start),offset:activeSession.y,
   top:()=>$('#bar').offsetHeight,
-  create:item=>reader(item.id),
+  create:item=>item===intro?introArticle(book.sections[0]):reader(item.id),
   leave(node,item){
    const session=studySession('book/'+item.id)
    captureReading(node,session,session.y??0)
@@ -219,7 +222,7 @@ function textbook(){
    activeSession=studySession(currentKey)
    history.replaceState(null,'','#'+currentKey)
    $('#workspace-rail [aria-current]').href=location.hash
-   document.title=item.label+' '+item.concept.title+' · Tutor Atlas'
+   document.title=bookTitle(item)+' · Tutor Atlas'
    workspace.show(item)
    scheduleBookSave()
   }
@@ -230,7 +233,7 @@ function saveBookView(){
  if(!pager)return
  activeSession.tool=workspace.tool
  captureReading(main.querySelector('[data-book-id="'+arg+'"]'),activeSession,pager.offset())
- rememberSection(arg,activeSession)
+ if(arg!==intro.id)rememberSection(arg,activeSession)
 }
 function scheduleBookSave(){
  if(page!=='book')return
@@ -280,14 +283,15 @@ function render(){
   view=arg==='folders'||arg==='list'?'folders':'map'
   if(arg==='list')history.replaceState(null,'','#map/folders')
  }
- if(page!=='foundations'||!arg||!/^[a-z][a-z0-9_-]*$/.test(arg))arg=arg!==undefined&&/^\d+$/.test(arg)?Number(arg):null
- if(page==='book'&&!book.byId.has(arg))arg=book.byId.has(historyBook.last)?historyBook.last:book.sections[0].id
+ const namedRoute=(page==='book'&&arg===intro.id)||(page==='foundations'&&arg&&/^[a-z][a-z0-9_-]*$/.test(arg))
+ if(!namedRoute)arg=/^\d+$/.test(arg)?Number(arg):null
+ if(page==='book'&&!namedRoute&&!book.byId.has(arg))arg=resumeBook(book).id
  if(page==='read'&&!book.byId.has(arg))arg=C[0].id
  if(page==='learn'&&!course[arg])arg=resume(guideProgress)
  currentKey=page==='map'&&view!=='map'?'map/'+view:page+(arg===null?'':'/'+arg)
  activeSession=studySession(page==='map'&&view==='map'?'map':currentKey)
  if(page==='book'&&arg===historyBook.last&&activeSession.y==null)Object.assign(activeSession,historyBook.view)
- const editMemo=page==='book'&&location.hash==='#'+currentKey+'/memo'
+ const editMemo=page==='book'&&arg!==intro.id&&location.hash==='#'+currentKey+'/memo'
  if((page==='learn'||page==='book')&&location.hash!=='#'+currentKey)history.replaceState(null,'','#'+currentKey)
  if(['book','learn','read'].includes(lastModule)&&['project','lab','sim'].includes(page))referenceFrom=from
  else if(!['project','lab','sim'].includes(page))referenceFrom=null
@@ -296,7 +300,6 @@ function render(){
   if(!book.byId.has(activeSession.concept))activeSession.concept=103
  }
  zoom=page==='map'?activeSession.zoom??1:1
- document.title=page==='book'?book.byId.get(arg).label+' '+conceptFor(arg).title+' · Tutor Atlas':'Tutor Atlas · AI Tutor Engineering'
  workspaceHeader();pages[page]()
  if(referenceFrom)main.insertAdjacentHTML('afterbegin',link(referenceFrom,I('back',16)+'읽던 '+(referenceFrom.startsWith('learn')?'수업으로':referenceFrom.startsWith('book')?'교재로':'개념으로'),'textlink return-study'))
  if(page==='book'){

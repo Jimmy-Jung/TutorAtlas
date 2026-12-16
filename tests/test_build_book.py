@@ -135,7 +135,7 @@ class PublishedBook(unittest.TestCase):
         tasks = (self.site / "workshop-data.js").read_text()
         for line in lines.values():
             self.assertGreater(tasks.count(line), 0, line)
-        for filename in ("DeepDive.md", "retrieval-data.js"):
+        for filename in ("DeepDive.md", "retrieval-data.js", "chapters.js"):
             self.assertIn(lines["question"], (self.site / filename).read_text())
 
     def test_workshop_rejects_unknown_or_unclosed_references(self):

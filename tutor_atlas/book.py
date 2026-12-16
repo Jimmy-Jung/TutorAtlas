@@ -311,6 +311,9 @@ def generate(root):
     dataset = json.loads((root / "practice/datasets/photosynthesis.json").read_text())
     dataset["pages"] = [page for page in dataset["pages"] if page.get("readable") is True]
     scenarios = scenarios or lesson_scenarios(content)
+    preface = markdown(content / "textbook/intro.md").replace("{{question}}", scenarios["question"])
+    if not preface.startswith("# 들어가며\n\n") or not preface.removeprefix("# 들어가며").strip():
+        raise ValueError("textbook/intro.md · 들어가며 제목과 본문 확인")
     workshops = workshop_files(root, index, header, scenarios)
     dataset["question"] = scenarios["question"]
     return {
@@ -321,7 +324,10 @@ def generate(root):
         "Handbook.md": handbook,
         "practice-excerpts.js": practice_excerpts(root),
         "references.md": module_references(content),
-        "chapters.js": f"{header}export const manuscript = `\n{manuscript}\n`\n",
+        "chapters.js": (
+            f"{header}export const preface = {json.dumps(preface, ensure_ascii=False)}\n"
+            f"export const manuscript = `\n{manuscript}\n`\n"
+        ),
         "curriculum.js": f"{header}export const curriculum = {json.dumps(links, ensure_ascii=False)}\n",
     }
 

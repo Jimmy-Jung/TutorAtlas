@@ -1,5 +1,7 @@
 // JunyoungJung · 2026-12-14
 export {makeBook} from './outline.js?v=7'
+import {preface} from './chapters.js?v=7'
+import {esc} from './html.js'
 import {bookDiagram,hasLab,labTitle,simulator,updateExperiment} from './loop-demo.js?v=2'
 import {illustration,bindIllustration} from './figures.js?v=7'
 import {forConcept,showFoundations} from './foundations.js?v=7'
@@ -80,9 +82,30 @@ export function rememberSection(id,session){
 
 const readCount=book=>`${book.sections.length}절 중 ${read.size}절 읽음`
 
+// 들어가며는 연속 읽기에만 포함하고 개념 ID와 읽음 진도에는 포함하지 않는다.
+const [heading,...paragraphs]=preface.split(/\n\n+/)
+export const intro={id:'intro',title:heading.slice(2)}
+export const resumeBook=book=>book.byId.get(historyBook.last)??intro
+export const bookTitle=item=>item===intro?intro.title:item.label+' '+item.concept.title
+
+export function introArticle(first){
+ const article=document.createElement('article')
+ article.className='reading textbook book-intro'
+ article.dataset.bookId=intro.id
+ const body=paragraphs.map(text=>{
+  if(text.startsWith('> '))return `<blockquote>${esc(text.slice(2))}</blockquote>`
+  if(text.startsWith('## '))return `<h2>${esc(text.slice(3))}</h2>`
+  return `<p>${esc(text)}</p>`
+ }).join('')
+ article.innerHTML=`<div class="book-part">Tutor Atlas · AI 학습 튜터 만들기</div>
+  <h1>${esc(intro.title)}</h1>${body}
+  <a class="textlink" href="#book/${first.id}">${esc(bookTitle(first))} ${I('arrow',16)}</a>`
+ return article
+}
+
 export function bookLink(book){
- const item=book.byId.get(historyBook.last)??book.sections[0]
- return `<a class="guide-resume" href="#book/${item.id}">${I('book',22)}<span><b>교재 ${historyBook.last==null?'읽기':'이어서 읽기'}</b>　${item.label} ${item.concept.title}</span><small>${readCount(book)}</small>${I('arrow')}</a>`
+ const item=resumeBook(book)
+ return `<a class="guide-resume" href="#book/${item.id}">${I('book',22)}<span><b>교재 ${item===intro?'읽기':'이어서 읽기'}</b>　${bookTitle(item)}</span><small>${readCount(book)}</small>${I('arrow')}</a>`
 }
 
 const $=selector=>document.querySelector(selector)
@@ -95,7 +118,9 @@ export function bookOutline(book,item,route,sectionLink,query=''){
   if(number)return (number[2]==='부'?part:chapter).number===Number(number[1])
   return [part.number+'부',part.title,chapter.number+'장',chapter.title,s.label,concept.title,concept.name,labTitle(s.id)||concept.figure?.title].join(' ').toLowerCase().includes(q)
  }
- return book.parts.map(part=>{
+ const opening=intro.title.includes(q)
+  ?`<a class="toc-intro" href="${route(intro.id)}" ${item===intro?'aria-current="page"':''}>${intro.title}</a>`:''
+ return opening+book.parts.map(part=>{
   const chapters=part.chapters.map(ch=>{
    const active=ch===item.chapter
    const matches=q?ch.items.filter(matchesQuery):active?ch.items:[]
@@ -119,7 +144,7 @@ function readButton(id){
 // 같은 장에서 절을 바꾸거나 앞 장의 절 목록이 사라져도 장 제목의 위치를 유지한다.
 function chapterOffset(chapter){
  const nav=$('#toc-list'),input=$('#toc-query')
- if(!nav?.clientHeight||!input||input.value.trim())return
+ if(!chapter||!nav?.clientHeight||!input||input.value.trim())return
  const row=nav.querySelector(`[data-chapter="${chapter.number}"]`)
  if(!row)return
  const offset=row.getBoundingClientRect().top-nav.getBoundingClientRect().top
@@ -131,7 +156,7 @@ function revealCurrent(){
  if(!nav.clientHeight)return
  const top=nav.getBoundingClientRect().top
  const y=a.getBoundingClientRect().top-top
- const heading=a.closest('.toc-part').querySelector('.toc-heading-link')
+ const heading=a.closest('.toc-part')?.querySelector('.toc-heading-link')??a
  const start=heading.getBoundingClientRect().top-top
  const end=y+a.offsetHeight
  if(y>=0&&end<=nav.clientHeight)return
@@ -140,7 +165,7 @@ function revealCurrent(){
 }
 export function setupBook(book,initial,{state,esc,preserve,activate,practice,saveNote,reading}){
  const experiment=s=>hasChapterLab(s.id)||hasLab(s.id)||s.concept.figure.interactive
- let item=initial,tab=reading.tool??(experiment(item)?'sim':'words')
+ let item=initial,tab=reading.tool??(experiment(item===intro?book.sections[0]:item)?'sim':'words')
  const initialOffset=chapterOffset(item.chapter)
  const bar=$('#bar'),tools=$('#book-tools'),body=document.body
  const icon=(id,key,name)=>`<button id="${id}" class="icon" aria-label="${name}" title="${name}">${I(key,19)}</button>`
@@ -325,10 +350,18 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
  function show(s){
   const changed=item.chapter!==s.chapter
   item=s
-  showPosition(item.label,item.concept.title)
+  showPosition(item.label??'',item===intro?intro.title:item.concept.title)
   const star=$('#book-star')
-  star.dataset.action='star:'+item.id
-  star.setAttribute('aria-pressed',state.saved.includes(item.id))
+  star.hidden=open.hidden=item===intro
+  if(item===intro){
+   body.classList.remove('tools-pinned')
+   open.setAttribute('aria-expanded','false')
+   tools.replaceChildren()
+  }else{
+   star.dataset.action='star:'+item.id
+   star.setAttribute('aria-pressed',state.saved.includes(item.id))
+   drawTools()
+  }
   if(!nav.children.length)drawTree(initialOffset)
   else if(changed&&!input.value.trim())drawTree(chapterOffset(item.chapter))
   else if(changed)drawTree()
@@ -338,7 +371,6 @@ export function setupBook(book,initial,{state,esc,preserve,activate,practice,sav
    if(a){a.setAttribute('aria-current','page');if(!input.value.trim())revealCurrent()}
    updateHere()
   }
-  drawTools()
  }
  progress()
  show(item)

@@ -76,7 +76,7 @@ uv가 [pyproject.toml](pyproject.toml)에 선언된 Python 3.11 이상과 패키
 | 하고 싶은 일 | 시작할 곳 |
 | --- | --- |
 | 한글 질문이 토큰과 벡터로 바뀌는 과정을 직접 따라가기 | [입문 수업 12개](https://jimmy-jung.github.io/TutorAtlas/#learn/0) |
-| 모델의 원리부터 서비스 운영까지 순서대로 읽기 | [교재 11부 42장 197절](https://jimmy-jung.github.io/TutorAtlas/#book/2) |
+| 모델의 원리부터 서비스 운영까지 순서대로 읽기 | [들어가며](https://jimmy-jung.github.io/TutorAtlas/#book/intro) · [교재 11부 42장 197절](https://jimmy-jung.github.io/TutorAtlas/#book/2) |
 | 질문이 앱, 검색 도구, 모델을 오가는 순서 보기 | [지식맵](https://jimmy-jung.github.io/TutorAtlas/#map) → **요청 흐름** |
 | 지시문 작성부터 응답 평가까지 단계별로 설계하기 | [실전 프로젝트 V0~V7](https://jimmy-jung.github.io/TutorAtlas/#project/0) |
 
